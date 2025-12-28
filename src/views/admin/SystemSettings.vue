@@ -83,11 +83,11 @@
         <!-- 保存按钮 -->
         <el-form-item>
           <el-button type="primary" @click="handleSubmit">
-            <FontAwesomeIcon name="fa-solid fa-floppy-disk"/>
+            <font-awesome-icon :icon="['fas', 'floppy-disk']"/>
             保存设置
           </el-button>
           <el-button @click="resetForm">
-            <FontAwesomeIcon name="fa-solid fa-rotate-right"/>
+            <font-awesome-icon :icon="['fas', 'rotate-right']"/>
             重置
           </el-button>
         </el-form-item>
@@ -99,7 +99,7 @@
 <script setup>
 import {ref, onMounted} from 'vue'
 import {ElMessage} from 'element-plus'
-import FontAwesomeIcon from '../../components/FontAwesomeIcon.vue'
+
 
 // 表单数据
 const settingsForm = ref({

@@ -6,7 +6,7 @@
     <el-card shadow="hover" class="search-card">
       <div class="card-header">
         <el-button type="primary" @click="handleAdd">
-          <FontAwesomeIcon name="fa-solid fa-plus"/>
+          <font-awesome-icon :icon="['fas', 'plus']"/>
           新增分类
         </el-button>
       </div>
@@ -27,11 +27,11 @@
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="scope">
             <el-button type="primary" size="default" @click="handleEdit(scope.row)">
-              <FontAwesomeIcon name="fa-solid fa-pen-to-square"/>
+              <font-awesome-icon :icon="['fas', 'pen-to-square']"/>
               编辑
             </el-button>
             <el-button type="danger" size="default" @click="handleDelete(scope.row.id)">
-              <FontAwesomeIcon name="fa-solid fa-trash-can"/>
+              <font-awesome-icon :icon="['fas', 'trash-can']"/>
               删除
             </el-button>
           </template>
@@ -84,9 +84,9 @@
 <script setup>
 import {ref, onMounted} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import {categoryApi} from '@/api/services/admin/admin-category.js'
+import {adminCategoryApi} from '@/api/services/admin/admin-category.js'
 import {formatDate} from '@/utils/dateUtils.js'
-import FontAwesomeIcon from '../../components/FontAwesomeIcon.vue'
+
 
 // 分类列表数据
 const categories = ref([])
@@ -119,7 +119,7 @@ const formRules = ref({
 const loadCategories = async () => {
   try {
     // 从后端获取分类列表(后台)
-    const response = await categoryApi.getAdminCategories(currentPage.value, pageSize.value)
+    const response = await adminCategoryApi.getAdminCategories(currentPage.value, pageSize.value)
     categories.value = response.data.record || []
     total.value = response.data.total || 0
   } catch (error) {
@@ -155,7 +155,7 @@ const handleDelete = (id) => {
   }).then(async () => {
     try {
       // 调用后端API删除分类
-      const response = await categoryApi.deleteCategory(id)
+      const response = await adminCategoryApi.deleteCategory(id)
       if (response.code === 200) {
         // 从列表中移除
         categories.value = categories.value.filter(category => category.id !== id)
@@ -182,7 +182,7 @@ const handleSubmit = async () => {
       try {
         if (formData.value.id) {
           // 编辑分类
-          const response = await categoryApi.updateCategory(formData.value.id, formData.value)
+          const response = await adminCategoryApi.updateCategory(formData.value.id, formData.value)
           if (response.code === 200) {
             // 更新列表中的数据
             const index = categories.value.findIndex(category => category.id === formData.value.id)
@@ -195,7 +195,7 @@ const handleSubmit = async () => {
           }
         } else {
           // 新增分类
-          const response = await categoryApi.createCategory(formData.value)
+          const response = await adminCategoryApi.createCategory(formData.value)
           if (response.code === 200) {
             // 添加到列表中
             categories.value.unshift(response.data)

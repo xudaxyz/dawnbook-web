@@ -66,11 +66,11 @@
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="scope">
             <el-button type="primary" size="small" @click="handleApprove(scope.row)" v-if="scope.row.status === 0">
-              <FontAwesomeIcon name="fa-solid fa-check"/>
+              <font-awesome-icon :icon="['fas', 'check']"/>
               审核通过
             </el-button>
             <el-button type="danger" size="small" @click="handleDelete(scope.row.id)">
-              <FontAwesomeIcon name="fa-solid fa-trash-can"/>
+              <font-awesome-icon :icon="['fas', 'trash-can']"/>
               删除
             </el-button>
           </template>
@@ -96,7 +96,7 @@
 <script setup>
 import {ref, onMounted} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import FontAwesomeIcon from '../../components/FontAwesomeIcon.vue'
+
 
 // 评论列表数据
 const comments = ref([])

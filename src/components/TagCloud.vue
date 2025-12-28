@@ -1,7 +1,7 @@
 <template>
   <div class="tag-cloud-container">
     <div class="tag-cloud-header">
-      <h3><i class="el-icon-tags"></i> 标签云</h3>
+      <h3><font-awesome-icon :icon="['fas', 'tags']" size="1x"></font-awesome-icon> 标签云</h3>
     </div>
     
     <div v-if="tags.length === 0" class="no-data">

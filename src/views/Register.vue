@@ -41,7 +41,7 @@
           </el-input>
         </el-form-item>
 
-        <!-- 邮箱输入�?-->
+        <!-- 邮箱输入-->
         <el-form-item class="form-item"
                       :prop="registerMethod === 'email' ? 'email' : undefined"
                       :rules="registerMethod === 'email' ? rules.email : []"

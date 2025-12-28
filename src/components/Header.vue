@@ -73,7 +73,7 @@
           <!-- 主题切换按钮 -->
           <el-tooltip :content="themeStore.isDarkMode ? '切换日间模式' : '切换夜间模式'" placement="bottom" effect="dark">
             <div class="theme-toggle" @click="themeStore.toggleTheme">
-              <font-awesome-icon :icon="themeStore.isDarkMode ? ['fas', 'fa-sun'] : ['fas', 'moon']" size="1x"></font-awesome-icon>
+              <font-awesome-icon :icon="themeStore.isDarkMode ? ['fas', 'sun'] : ['fas', 'moon']" size="1x"></font-awesome-icon>
             </div>
           </el-tooltip>
           
@@ -86,7 +86,7 @@
                   class="avatar-img"
               />
               <span class="username">{{ authStore.userInfo.username || '用户' }}</span>
-              <i class="el-icon-arrow-down"></i>
+              <font-awesome-icon :icon="['fas', 'chevron-down']" size="1x"></font-awesome-icon>
               
               <!-- 用户下拉菜单 -->
               <div class="dropdown-menu" v-show="showUserDropdown" @click.stop>
@@ -120,7 +120,7 @@
 
       <!-- 移动端菜单按钮-->
       <div class="mobile-menu-btn" @click="toggleMobileMenu">
-        <i class="el-icon-menu"></i>
+        <font-awesome-icon :icon="['fas', 'bars']" size="1x"></font-awesome-icon>
       </div>
     </div>
 

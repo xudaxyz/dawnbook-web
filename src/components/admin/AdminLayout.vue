@@ -14,35 +14,35 @@
           router
       >
         <el-menu-item index="/admin/dashboard">
-          <FontAwesomeIcon name="fa-solid fa-chart-pie"/>
+          <font-awesome-icon :icon="['fas', 'chart-pie']"/>
           <span>仪表盘</span>
         </el-menu-item>
         <el-menu-item index="/admin/articles">
-          <FontAwesomeIcon name="fa-solid fa-file-lines"/>
+          <font-awesome-icon :icon="['fas', 'file-lines']"/>
           <span>文章管理</span>
         </el-menu-item>
         <el-menu-item index="/admin/articles/audit">
-          <FontAwesomeIcon name="fa-solid fa-file-check"/>
+          <font-awesome-icon :icon="['fas', 'file-check']"/>
           <span>文章审核</span>
         </el-menu-item>
         <el-menu-item index="/admin/categories">
-          <FontAwesomeIcon name="fa-solid fa-folder"/>
+          <font-awesome-icon :icon="['fas', 'folder']"/>
           <span>分类管理</span>
         </el-menu-item>
         <el-menu-item index="/admin/tags">
-          <FontAwesomeIcon name="fa-solid fa-tags"/>
+          <font-awesome-icon :icon="['fas', 'tags']"/>
           <span>标签管理</span>
         </el-menu-item>
         <el-menu-item index="/admin/comments">
-          <FontAwesomeIcon name="fa-solid fa-comments"/>
+          <font-awesome-icon :icon="['fas', 'comments']"/>
           <span>评论管理</span>
         </el-menu-item>
         <el-menu-item index="/admin/users">
-          <FontAwesomeIcon name="fa-solid fa-users"/>
+          <font-awesome-icon :icon="['fas', 'users']"/>
           <span>用户管理</span>
         </el-menu-item>
         <el-menu-item index="/admin/settings">
-          <FontAwesomeIcon name="fa-solid fa-gear"/>
+          <font-awesome-icon :icon="['fas', 'gear']"/>
           <span>系统设置</span>
         </el-menu-item>
       </el-menu>
@@ -55,20 +55,20 @@
               @click="toggleSidebar"
               class="sidebar-toggle"
           >
-            <FontAwesomeIcon name="fa-solid fa-bars"/>
+            <font-awesome-icon :icon="['fas', 'bars']"/>
           </el-button>
         </div>
         <div class="admin-header-right">
           <el-dropdown trigger="click">
             <span class="admin-user-info">
-              <FontAwesomeIcon name="fa-solid fa-user"/>
+              <font-awesome-icon :icon="['fas', 'user']"/>
               <span>{{ userInfo?.username || '管理员' }}</span>
-              <FontAwesomeIcon class="el-icon--right" name="fa-solid fa-chevron-down"/>
+              <font-awesome-icon class="el-icon--right" :icon="['fas', 'chevron-down']"/>
             </span>
             <template #dropdown>
               <el-dropdown-menu>
                 <el-dropdown-item @click="handleLogout">
-                  <FontAwesomeIcon name="fa-solid fa-right-from-bracket"/>
+                  <font-awesome-icon :icon="['fas', 'sign-out']"/>
                   退出登录
                 </el-dropdown-item>
               </el-dropdown-menu>
@@ -86,12 +86,12 @@
 <script setup>
 import {ref, computed} from 'vue'
 import {useRoute, useRouter} from 'vue-router'
-import {useAuth} from '@/composables/useAuth.js'
-import FontAwesomeIcon from '../../components/FontAwesomeIcon.vue'
+import {useAuthStore} from '@/stores/auth'
 
 const route = useRoute()
 const router = useRouter()
-const {userInfo, logout} = useAuth()
+const authStore = useAuthStore()
+const {userInfo} = authStore
 
 const activeMenu = computed(() => route.path)
 const isSidebarCollapsed = ref(false)
@@ -101,7 +101,7 @@ const toggleSidebar = () => {
 }
 
 const handleLogout = async () => {
-  logout()
+  authStore.logout()
   await router.push('/admin/login')
 }
 </script>

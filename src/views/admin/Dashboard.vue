@@ -10,13 +10,13 @@
             <p class="stat-label">总文章数</p>
             <h3 class="stat-value">{{ stats.articleCount }}</h3>
             <p class="stat-change">
-              <FontAwesomeIcon name="fa-solid fa-arrow-up" class="text-success"/>
+              <font-awesome-icon :icon="['fas', 'arrow-up']" class="text-success"/>
               <span class="change-value positive">+{{ stats.articleGrowth }}%</span>
               <span class="change-label">较昨天</span>
             </p>
           </div>
           <div class="stat-icon article-icon">
-            <FontAwesomeIcon name="fa-solid fa-file-lines"/>
+            <font-awesome-icon :icon="['fas', 'file-lines']"/>
           </div>
         </div>
       </el-card>
@@ -27,13 +27,13 @@
             <p class="stat-label">总用户数</p>
             <h3 class="stat-value">{{ stats.userCount }}</h3>
             <p class="stat-change">
-              <FontAwesomeIcon name="fa-solid fa-arrow-up" class="text-success"/>
+              <font-awesome-icon :icon="['fas', 'arrow-up']" class="text-success"/>
               <span class="change-value positive">+{{ stats.userGrowth }}%</span>
               <span class="change-label">较昨天</span>
             </p>
           </div>
           <div class="stat-icon user-icon">
-            <FontAwesomeIcon name="fa-solid fa-users"/>
+            <font-awesome-icon :icon="['fas', 'users']"/>
           </div>
         </div>
       </el-card>
@@ -44,13 +44,13 @@
             <p class="stat-label">总评论数</p>
             <h3 class="stat-value">{{ stats.commentCount }}</h3>
             <p class="stat-change">
-              <FontAwesomeIcon name="fa-solid fa-arrow-up" class="text-success"/>
+              <font-awesome-icon :icon="['fas', 'arrow-up']" class="text-success"/>
               <span class="change-value positive">+{{ stats.commentGrowth }}%</span>
               <span class="change-label">较昨天</span>
             </p>
           </div>
           <div class="stat-icon comment-icon">
-            <FontAwesomeIcon name="fa-solid fa-comments"/>
+            <font-awesome-icon :icon="['fas', 'comments']"/>
           </div>
         </div>
       </el-card>
@@ -61,13 +61,13 @@
             <p class="stat-label">总访问量</p>
             <h3 class="stat-value">{{ stats.visitCount }}</h3>
             <p class="stat-change">
-              <FontAwesomeIcon name="fa-solid fa-arrow-down" class="text-danger"/>
+              <font-awesome-icon :icon="['fas', 'arrow-down']" class="text-danger"/>
               <span class="change-value negative">{{ stats.visitGrowth }}%</span>
               <span class="change-label">较昨天</span>
             </p>
           </div>
           <div class="stat-icon visit-icon">
-            <FontAwesomeIcon name="fa-solid fa-eye"/>
+            <font-awesome-icon :icon="['fas', 'eye']"/>
           </div>
         </div>
       </el-card>
@@ -141,7 +141,7 @@
 <script setup>
 import {ref, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
-import FontAwesomeIcon from '../../components/FontAwesomeIcon.vue'
+
 import {articleApi, userApi} from '@/api/all.js'
 import {formatDate} from "@/utils/dateUtils.js";
 

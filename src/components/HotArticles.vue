@@ -1,7 +1,7 @@
 <template>
   <div class="hot-articles-container">
     <div class="hot-articles-header">
-      <h3><i class="el-icon-fire"></i> 热门文章</h3>
+      <h3><font-awesome-icon :icon="['fas', 'fire']" size="1x"></font-awesome-icon> 热门文章</h3>
     </div>
     
     <div v-if="articles.length === 0" class="no-data">
@@ -25,7 +25,7 @@
           {{ truncateTitle(article.title, 30) }}
         </a>
         <span class="hot-article-views">
-          <i class="el-icon-view"></i> {{ formatNumber(article.viewCount) }}
+          <font-awesome-icon :icon="['fas', 'eye']" size="1x"></font-awesome-icon> {{ formatNumber(article.viewCount) }}
         </span>
       </li>
     </ul>

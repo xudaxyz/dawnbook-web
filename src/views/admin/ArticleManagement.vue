@@ -104,7 +104,7 @@
             <el-dropdown size="default" @command="(command) => handleMoreActions(command, scope.row)">
               <el-button size="default">
                 更多操作
-                <FontAwesomeIcon class="el-icon--right" name="fa-solid fa-chevron-down" />
+                <font-awesome-icon class="el-icon--right" :icon="['fas', 'chevron-down']" />
               </el-button>
               <template #dropdown>
                 <el-dropdown-menu>
@@ -147,7 +147,7 @@
 import { ref, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { adminArticleApi as articleApi } from '@/api/services/admin/admin-article.js'
-import FontAwesomeIcon from '../../components/FontAwesomeIcon.vue'
+
 import {formatDate} from '@/utils/dateUtils.js'
 
 // 搜索表单

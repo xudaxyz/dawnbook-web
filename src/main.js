@@ -9,9 +9,6 @@ import router from './router'
 // 导入vue-lazyload插件
 import VueLazyload from 'vue-lazyload'
 
-// 导入本地Font Awesome CSS
-import './assets/fontawesome/css/fontawesome.css'
-
 // 创建Pinia实例
 const pinia = createPinia()
 
@@ -35,8 +32,126 @@ app.use(VueLazyload, {
   listenEvents: ['scroll', 'wheel', 'mousewheel', 'resize', 'animationend', 'transitionend', 'touchmove']
 })
 
+// 配置Font Awesome
+import { library } from '@fortawesome/fontawesome-svg-core'
+import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
+import {
+  // 常用实心图标
+  faSearch,
+  faPenToSquare,
+  faBell,
+  faSun,
+  faMoon,
+  faUser,
+  faFile,
+  faChartLine,
+  faSignOut,
+  faThumbsUp,
+  faCommentDots,
+  faTrash,
+  faBars,
+  faChevronDown,
+  faHome,
+  faBook,
+  faFire,
+  faEye,
+  faFileLines,
+  faTags,
+  faChevronRight,
+  // 管理员相关图标
+  faChartPie,
+  faFolder,
+  faComments,
+  faUsers,
+  faGear,
+  // 其他常用图标
+  faChevronUp,
+  faFloppyDisk,
+  faRotateRight,
+  faCheck,
+  faTrashCan,
+  faPlus,
+  faLock,
+  faArrowUp,
+  faArrowDown,
+  // 缺失的图标
+  faClock,
+  faStar,
+  faShareAlt,
+  faFlag,
+  faFileAlt,
+  faTimes,
+  faShare,
+  // ArticleStats.vue中使用的图标
+  faHeart,
+  faComment,
+  faBookmark,
+  // 注册页面使用的图标
+  faEnvelope
+} from '@fortawesome/free-solid-svg-icons'
+import {
+  // 常用常规图标
+  faThumbsUp as farThumbsUp,
+  faFile as farFile,
+  faStar as farStar
+} from '@fortawesome/free-regular-svg-icons'
+
+// 添加图标到库
+library.add(
+  faSearch,
+  faPenToSquare,
+  faBell,
+  faSun,
+  faMoon,
+  faUser,
+  faFile,
+  faChartLine,
+  faSignOut,
+  faThumbsUp,
+  faCommentDots,
+  faTrash,
+  faBars,
+  faChevronDown,
+  faHome,
+  faBook,
+  faFire,
+  faEye,
+  faFileLines,
+  faTags,
+  faChevronRight,
+  // 管理员相关图标
+  faChartPie,
+  faFolder,
+  faComments,
+  faUsers,
+  faGear,
+  // 其他常用图标
+  faChevronUp,
+  faFloppyDisk,
+  faRotateRight,
+  faCheck,
+  faTrashCan,
+  faPlus,
+  faLock,
+  faArrowUp,
+  faArrowDown,
+  // 缺失的图标
+  faClock,
+  faStar,
+  faShareAlt,
+  faFlag,
+  faFileAlt,
+  faTimes,
+  faShare,
+  // 注册页面使用的图标
+  faEnvelope,
+  // 常规图标
+  farThumbsUp,
+  farFile,
+  farStar
+)
+
 // 注册全局Font Awesome组件
-import FontAwesomeIcon from './components/FontAwesomeIcon.vue'
 app.component('font-awesome-icon', FontAwesomeIcon)
 
 // 初始化 Pinia stores

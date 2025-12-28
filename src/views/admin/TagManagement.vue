@@ -6,7 +6,7 @@
     <el-card shadow="hover" class="search-card">
       <div class="card-header">
         <el-button type="primary" @click="handleAdd">
-          <FontAwesomeIcon name="fa-solid fa-plus"/>
+          <font-awesome-icon :icon="['fas', 'plus']"/>
           新增标签
         </el-button>
       </div>
@@ -28,11 +28,11 @@
         <el-table-column label="操作" width="200" fixed="right">
           <template #default="scope">
             <el-button type="primary" size="default" @click="handleEdit(scope.row)">
-              <FontAwesomeIcon name="fa-solid fa-pen-to-square"/>
+              <font-awesome-icon :icon="['fas', 'pen-to-square']"/>
               编辑
             </el-button>
             <el-button type="danger" size="default" @click="handleDelete(scope.row.id)">
-              <FontAwesomeIcon name="fa-solid fa-trash-can"/>
+              <font-awesome-icon :icon="['fas', 'trash-can']"/>
               删除
             </el-button>
           </template>
@@ -82,7 +82,7 @@ import {ref, onMounted} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
 import tagApi from '../../api/all.js'
 import {formatDate} from '@/utils/dateUtils.js'
-import FontAwesomeIcon from '../../components/FontAwesomeIcon.vue'
+
 
 // 标签列表数据
 const tags = ref([])

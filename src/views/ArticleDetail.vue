@@ -35,7 +35,7 @@
                 </div>
                 <div class="action-btn share-btn" @click="handleShare">
                   <font-awesome-icon
-                      icon="fas fa-share-alt"
+                      :icon="['fas', 'share-alt']"
                       class="icon-large"
                   ></font-awesome-icon>
                   <span class="action-text">{{ article.shareCount || 0 }}</span>
@@ -67,7 +67,7 @@
                     </span>
                     <span class="stat-item" @click="handleReport">
                       <font-awesome-icon
-                          icon="fas fa-flag"
+                          :icon="['fas', 'flag']"
                           class="icon-with-margin"
                       ></font-awesome-icon>
                       <span>举报</span>
@@ -76,7 +76,7 @@
                     <el-dropdown v-if="authStore.isLoggedIn && authStore.userInfo && authStore.userInfo.id === article.userId" trigger="click">
                       <el-button type="primary" size="small" class="edit-article-btn">
                         管理
-                        <FontAwesomeIcon icon="fas fa-chevron-down"/>
+                        <font-awesome-icon :icon="['fas', 'chevron-down']"/>
                       </el-button>
                       <template #dropdown>
                         <el-dropdown-menu>

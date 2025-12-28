@@ -50,7 +50,7 @@
           <!-- 阅读数-->
           <span class="view-count">
             <font-awesome-icon :icon="['fas', 'eye']" class="mr-1"></font-awesome-icon>
-            {{ article.viewCount || 0 }} 阅读
+            {{ article.viewCount || 0 }}
           </span>
 
           <!-- 评论数-->
@@ -75,7 +75,7 @@
                 :class="{ active: article.isLiked }"
                 class="mr-1"
             ></font-awesome-icon>
-            {{ article.likeCount || 0 }} 点赞
+            {{ article.likeCount || 0 }}
           </el-button>
           <el-button type="text" size="small" @click="handleCollect(article.id)">
             <font-awesome-icon
@@ -83,11 +83,11 @@
                 :class="{ active: article.isCollected }"
                 class="mr-1"
             ></font-awesome-icon>
-            {{ article.collectCount || 0 }} 收藏
+            {{ article.collectCount || 0 }}
           </el-button>
           <el-button type="text" size="small" @click="handleShare(article.id)">
             <font-awesome-icon :icon="['fas', 'share-alt']" class="mr-1"></font-awesome-icon>
-            {{ article.shareCount || 0 }} 分享
+            {{ article.shareCount || 0 }}
           </el-button>
         </div>
       </div>

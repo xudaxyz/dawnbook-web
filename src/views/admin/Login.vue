@@ -20,7 +20,7 @@
               autocomplete="off"
           >
             <template #prefix>
-              <FontAwesomeIcon name="fa-solid fa-user"/>
+              <font-awesome-icon :icon="['fas', 'user']"/>
             </template>
           </el-input>
         </el-form-item>
@@ -33,7 +33,7 @@
               show-password
           >
             <template #prefix>
-              <FontAwesomeIcon name="fa-solid fa-lock"/>
+              <font-awesome-icon :icon="['fas', 'lock']"/>
             </template>
           </el-input>
         </el-form-item>
@@ -57,14 +57,13 @@
 import {ref, reactive} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
-import FontAwesomeIcon from '../../components/FontAwesomeIcon.vue'
-import {useAuth} from '@/composables/useAuth.js'
-import {authApi} from "@/api/all.js";
+import {useAuthStore} from '@/stores/auth'
+import {authApi} from "@/api/services/admin/admin-auth.js";
 
 const router = useRouter()
 const loginFormRef = ref()
 const isLoading = ref(false)
-const {login} = useAuth()
+const authStore = useAuthStore()
 
 const loginForm = reactive({
   username: '',
@@ -94,8 +93,8 @@ const handleLogin = async () => {
 
         // 检查响应是否成功
         if (response.code === 200) {
-          // 登录成功, 更新本地状态        、
-          login(response.data.accessToken, response.data.refreshToken, response.data.user)
+          // 登录成功, 更新本地状态
+          authStore.login(response.data.accessToken, response.data.refreshToken, response.data.user)
           ElMessage.success('登录成功')
           // 登录成功后跳转到后台首页
           await router.push('/admin/dashboard')

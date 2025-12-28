@@ -24,7 +24,7 @@
       <div class="stats-cards">
         <div class="stat-card">
           <div class="stat-icon articles">
-            <i class="fas fa-file-alt"></i>
+            <font-awesome-icon :icon="['fas', 'file-alt']"></font-awesome-icon>
           </div>
           <div class="stat-content">
             <h3 class="stat-title">总文章数</h3>
@@ -34,7 +34,7 @@
 
         <div class="stat-card">
           <div class="stat-icon views">
-            <i class="fas fa-eye"></i>
+            <font-awesome-icon :icon="['fas', 'eye']"></font-awesome-icon>
           </div>
           <div class="stat-content">
             <h3 class="stat-title">总浏览量</h3>
@@ -44,7 +44,7 @@
 
         <div class="stat-card">
           <div class="stat-icon likes">
-            <i class="fas fa-heart"></i>
+            <font-awesome-icon :icon="['fas', 'heart']"></font-awesome-icon>
           </div>
           <div class="stat-content">
             <h3 class="stat-title">总点赞数</h3>
@@ -54,7 +54,7 @@
 
         <div class="stat-card">
           <div class="stat-icon comments">
-            <i class="fas fa-comment"></i>
+            <font-awesome-icon :icon="['fas', 'comment']"></font-awesome-icon>
           </div>
           <div class="stat-content">
             <h3 class="stat-title">总评论数</h3>
@@ -64,7 +64,7 @@
 
         <div class="stat-card">
           <div class="stat-icon collects">
-            <i class="fas fa-bookmark"></i>
+            <font-awesome-icon :icon="['fas', 'bookmark']"></font-awesome-icon>
           </div>
           <div class="stat-content">
             <h3 class="stat-title">总收藏数</h3>

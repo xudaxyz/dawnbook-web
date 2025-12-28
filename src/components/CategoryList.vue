@@ -25,8 +25,6 @@
         @click="selectCategory(category.id)"
       >
         <div class="category-link">
-          <font-awesome-icon v-if="category.icon" :icon="getFontAwesomeIcon(category.icon)"></font-awesome-icon>
-          <i v-else class="el-icon-document"></i>
           <span class="category-name">{{ category.name }}</span>
         </div>
       </li>
@@ -73,23 +71,6 @@ const props = defineProps({
 const emit = defineEmits(['category-selected', 'add-category'])
 
 const currentCategory = ref(props.selectedCategory)
-
-// 将字符串格式的FontAwesome图标转换为数组格式
-const getFontAwesomeIcon = (iconStr) => {
-  if (!iconStr) return null
-  
-  // 处理fa-solid fa-bars格式
-  const parts = iconStr.split(' ')
-  if (parts.length === 2) {
-    // 将fa-solid转换为fas，fa-regular转换为far，fa-brands转换为fab
-    const prefix = parts[0].replace('fa-solid', 'fas').replace('fa-regular', 'far').replace('fa-brands', 'fab')
-    const name = parts[1].replace('fa-', '')
-    return [prefix, name]
-  }
-  
-  // 如果格式不是预期的，返回null
-  return null
-}
 
 // 选择分类
 const selectCategory = (categoryId) => {

@@ -20,13 +20,13 @@
         <el-table-column label="操作" width="200" align="center">
           <template #default="scope">
             <el-button type="primary" size="small" @click="handleView(scope.row.id)">
-              <i class="fas fa-eye"></i> 查看
+              <font-awesome-icon :icon="['fas', 'eye']"></font-awesome-icon> 查看
             </el-button>
             <el-button type="success" size="small" @click="handleAudit(scope.row.id, 1)">
-              <i class="fas fa-check"></i> 通过
+              <font-awesome-icon :icon="['fas', 'check']"></font-awesome-icon> 通过
             </el-button>
             <el-button type="danger" size="small" @click="handleReject(scope.row.id)">
-              <i class="fas fa-times"></i> 拒绝
+              <font-awesome-icon :icon="['fas', 'times']"></font-awesome-icon> 拒绝
             </el-button>
           </template>
         </el-table-column>
