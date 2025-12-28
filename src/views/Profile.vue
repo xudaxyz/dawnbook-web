@@ -1,0 +1,1353 @@
+<template>
+  <MainLayout class="profile-layout">
+    <div class="profile-container">
+      <!-- 顶部个人资料区域 -->
+      <div class="profile-header">
+        <el-card class="profile-card" shadow="hover">
+          <div class="profile-content-wrapper">
+            <!-- 左侧个人资料 -->
+            <div class="profile-main-info">
+              <!-- 头像 -->
+              <div class="avatar-wrapper">
+                <img
+                    :src="userInfo.avatar || 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png'"
+                    alt="用户头像"
+                    class="profile-avatar"
+                />
+                <div class="avatar-upload" @click="handleAvatarUpload">
+                  <font-awesome-icon :icon="['fas', 'camera']"></font-awesome-icon>
+                  <input
+                      type="file"
+                      ref="avatarFile"
+                      accept="image/*"
+                      style="display: none;"
+                      @change="onAvatarChange"
+                  />
+                </div>
+              </div>
+
+              <!-- 基本信息 -->
+              <div class="basic-info">
+                <h1 class="username">{{ userInfo.nickname || userInfo.username || '用户' }}</h1>
+
+                <!-- 性别和个人简介-->
+                <div class="bio-gender">
+                  <div class="user-gender" v-if="userInfo.gender && userInfo.gender !== 'unknown'">
+                    <font-awesome-icon :icon="getGenderIcon(userInfo.gender)" class="gender-icon"
+                                       :style="getGenderIconStyle(userInfo.gender)"></font-awesome-icon>
+                  </div>
+                  <p class="user-bio">{{ userInfo.profile || '这个人很懒,还没有设置个人简介' }}</p>
+                </div>
+
+                <!-- 简单资料显示-->
+                <div class="simple-info" v-if="!showDetailedInfo">
+                  <el-button
+                      type="info"
+                      plain
+                      size="small"
+                      @click="toggleDetailedInfo"
+                      class="view-detail-btn"
+                  >
+                    查看详细资料
+                  </el-button>
+                </div>
+
+                <!-- 详细资料显示 -->
+                <div class="detailed-info" :class="{ active: showDetailedInfo }" v-else>
+                  <div class="info-row">
+                    <span class="info-label">邮箱: </span>
+                    <span class="info-value">{{ userInfo.email || '未绑定邮箱' }}</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-label">手机号: </span>
+                    <span class="info-value">{{ userInfo.phone || '未绑定手机号' }}</span>
+                  </div>
+                  <div class="info-row">
+                    <span class="info-label">加入时间: </span>
+                    <span class="info-value">{{ formatDate(registerTime) || '未知' }}</span>
+                  </div>
+                  <el-button
+                      type="info"
+                      plain
+                      size="small"
+                      @click="toggleDetailedInfo"
+                      class="toggle-btn"
+                  >
+                    收起详细资料
+                  </el-button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧操作按钮 -->
+            <div class="profile-actions">
+              <el-button
+                  type="primary"
+                  @click="goToEditProfile"
+                  class="edit-btn"
+              >
+                <font-awesome-icon :icon="['fas', 'edit']"></font-awesome-icon>
+                编辑个人资料
+              </el-button>
+            </div>
+          </div>
+
+          <!-- 用户数据统计 -->
+          <div class="user-stats">
+            <div class="stat-item">
+              <span class="stat-value">{{ userInfo.articleCount || 0 }}</span>
+              <span class="stat-label">文章</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ userInfo.followCount || 0 }}</span>
+              <span class="stat-label">关注</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ userInfo.fansCount || 0 }}</span>
+              <span class="stat-label">粉丝</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ userInfo.collectCount || 0 }}</span>
+              <span class="stat-label">收藏</span>
+            </div>
+          </div>
+        </el-card>
+      </div>
+
+      <!-- 主体内容区域 - 文章和收藏等 -->
+      <div class="profile-content">
+        <el-tabs v-model="activeTab" @tab-change="handleTabChange" class="profile-tabs">
+          <el-tab-pane label="我的文章">
+            <div class="articles-section">
+              <div class="articles-container">
+                <el-empty v-if="articles.length === 0" description="暂无文章"/>
+
+                <el-card
+                    v-for="article in articles"
+                    :key="article.articleId"
+                    class="article-item"
+                    shadow="hover"
+                >
+                  <div class="article-header">
+                    <h3 class="article-title">{{ article.title }}</h3>
+                    <div class="article-status" :class="getStatusClass(article.status)">
+                      {{ getStatusText(article.status) }}
+                    </div>
+                  </div>
+
+                  <div class="article-meta">
+                    <span class="meta-item">
+                      <font-awesome-icon :icon="['fas', 'calendar']"></font-awesome-icon>
+                      {{ formatDate(article.createTime) }}
+                    </span>
+                    <span class="meta-item">
+                      <font-awesome-icon :icon="['fas', 'eye']"></font-awesome-icon>
+                      {{ article.viewCount || 0 }} 阅读
+                    </span>
+                    <span class="meta-item">
+                      <font-awesome-icon :icon="['fas', 'comment-dots']"></font-awesome-icon>
+                      {{ article.commentCount || 0 }} 评论
+                    </span>
+                    <span class="meta-item" v-if="article.category">
+                      <el-tag size="small" effect="light">{{ article.category }}</el-tag>
+                    </span>
+                  </div>
+
+                  <div class="article-summary" v-if="article.summary">
+                    {{ article.summary }}
+                  </div>
+                  <div class="article-summary" v-else>
+                    暂无摘要
+                  </div>
+
+                  <div class="article-actions">
+                    <el-button
+                        type="success"
+                        link
+                        @click="viewArticle(article.id)"
+                    >
+                      <font-awesome-icon :icon="['fas', 'eye']"></font-awesome-icon>
+                      查看
+                    </el-button>
+                    <el-button
+                        type="default"
+                        link
+                        @click="editArticle(article.id)"
+                    >
+                      <font-awesome-icon :icon="['fas', 'pen-to-square']"></font-awesome-icon>
+                      编辑
+                    </el-button>
+                    <el-button
+                        type="danger"
+                        link
+                        @click="deleteArticle(article.id)"
+                    >
+                      <font-awesome-icon :icon="['fas', 'trash']"></font-awesome-icon>
+                      删除
+                    </el-button>
+                  </div>
+                </el-card>
+              </div>
+            </div>
+          </el-tab-pane>
+
+          <el-tab-pane label="我的收藏">
+            <div class="collections-section">
+              <div class="collections-container">
+                <el-empty v-if="collections.length === 0" description="暂无收藏文章"/>
+
+                <el-card
+                    v-for="article in collections"
+                    :key="article.id"
+                    class="collection-item"
+                    shadow="hover"
+                >
+                  <div class="collection-header">
+                    <h3 class="collection-title">{{ article.title }}</h3>
+                  </div>
+
+                  <div class="collection-meta">
+                    <span class="meta-item">
+                      <font-awesome-icon :icon="['fas', 'calendar']"></font-awesome-icon>
+                      收藏于 {{ formatDate(article.createTime) }}
+                    </span>
+                    <span class="meta-item">
+                      <font-awesome-icon :icon="['fas', 'eye']"></font-awesome-icon>
+                      {{ article.viewCount || 0 }} 阅读
+                    </span>
+                    <span class="meta-item" v-if="article.category">
+                      <el-tag size="small" effect="light">{{ article.category }}</el-tag>
+                    </span>
+                  </div>
+
+                  <div class="collection-summary" v-if="article.summary">
+                    {{ article.summary }}
+                  </div>
+
+                  <div class="collection-actions">
+                    <el-button
+                        type="danger"
+                        link
+                        @click="unCollectArticle(article.id)"
+                    >
+                      <font-awesome-icon :icon="['fas', 'trash']"></font-awesome-icon>
+                      取消收藏
+                    </el-button>
+                  </div>
+                </el-card>
+              </div>
+            </div>
+          </el-tab-pane>
+
+          <el-tab-pane label="账号安全">
+            <div class="security-section">
+              <div class="security-container">
+                <div class="security-item">
+                  <div class="item-info">
+                    <h4 class="item-title">修改密码</h4>
+                    <p class="item-desc">定期修改密码可提高账号安全</p>
+                  </div>
+                  <el-button type="primary" @click="changePassword">修改</el-button>
+                </div>
+
+                <div class="security-divider"></div>
+
+                <div class="security-item">
+                  <div class="item-info">
+                    <h4 class="item-title">绑定手机</h4>
+                    <p class="item-desc">绑定手机后可用于登录和找回密码</p>
+                  </div>
+                  <div class="item-actions">
+                    <span class="item-status">{{ userInfo.phone || '未绑定' }}</span>
+                    <el-button type="primary" @click="bindPhone">绑定</el-button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+
+      <!-- 修改密码对话框-->
+      <el-dialog
+          v-model="passwordDialogVisible"
+          title="修改密码"
+          width="500px"
+          center
+      >
+        <el-form
+            :model="passwordForm"
+            :rules="passwordRules"
+            ref="passwordForm"
+            label-position="top"
+        >
+          <el-form-item label="当前密码" prop="oldPassword">
+            <el-input v-model="passwordForm.oldPassword" type="password" show-password placeholder="请输入当前密码"/>
+          </el-form-item>
+          <el-form-item label="新密码" prop="newPassword">
+            <el-input v-model="passwordForm.newPassword" type="password" show-password placeholder="请输入新密码"/>
+          </el-form-item>
+          <el-form-item label="确认密码" prop="confirmPassword">
+            <el-input v-model="passwordForm.confirmPassword" type="password" show-password
+                      placeholder="请再次输入新密码"/>
+          </el-form-item>
+        </el-form>
+        <template #footer>
+          <span class="dialog-footer">
+            <el-button @click="passwordDialogVisible = false">取消</el-button>
+            <el-button type="primary" @click="submitChangePassword">确认修改</el-button>
+          </span>
+        </template>
+      </el-dialog>
+    </div>
+  </MainLayout>
+</template>
+
+<script setup>
+import {ref, reactive, onMounted} from 'vue'
+import {useRouter} from 'vue-router'
+import {ElMessage} from 'element-plus'
+import {articleApi, userApi, articleCollectionApi} from '../api/all.js'
+import MainLayout from '../components/layout/MainLayout.vue'
+import {formatDate} from '../utils/dateUtils'
+
+const router = useRouter()
+const activeTab = ref('0')
+const userInfo = reactive({})
+const registerTime = ref('')
+const lastLoginTime = ref('')
+
+// 详细资料显示控制
+const showDetailedInfo = ref(false)
+
+// 文章相关数据
+const articles = ref([])
+const articlesTotal = ref(0)
+const articlesPage = ref(1)
+const articlesPageSize = ref(10)
+
+// 收藏相关数据
+const collections = ref([])
+const collectionsTotal = ref(0)
+const collectionsPage = ref(1)
+const collectionsPageSize = ref(10)
+
+// 密码对话框
+const passwordDialogVisible = ref(false)
+const passwordForm = reactive({
+  oldPassword: '',
+  newPassword: '',
+  confirmPassword: ''
+})
+
+// 密码验证规则
+const passwordRules = reactive({
+  oldPassword: [
+    {required: true, message: '请输入当前密码', trigger: 'blur'}
+  ],
+  newPassword: [
+    {required: true, message: '请输入新密码', trigger: 'blur'},
+    {min: 6, message: '新密码长度不能少于6位', trigger: 'blur'}
+  ],
+  confirmPassword: [
+    {required: true, message: '请确认新密码', trigger: 'blur'},
+    {
+      validator: (_rule, value, callback) => {
+        if (value !== passwordForm.newPassword) {
+          callback(new Error('两次输入的密码不一致'))
+        } else {
+          callback()
+        }
+      },
+      trigger: 'blur'
+    }
+  ]
+})
+
+// 密码表单引用
+const passwordFormRef = ref(null)
+
+// 根据性别获取图标名称
+const getGenderIcon = (gender) => {
+  switch (gender) {
+    case 1:
+      return ['fas', 'mars']
+    case 2:
+      return ['fas', 'venus']
+    default:
+      return null
+  }
+}
+
+// 根据性别获取图标样式
+const getGenderIconStyle = (gender) => {
+  switch (gender) {
+    case 1:
+      return {color: '#409eff'} // 蓝色
+    case 2:
+      return {color: '#67c23a'} // 绿色
+    default:
+      return {}
+  }
+}
+
+// 切换详细资料显示
+const toggleDetailedInfo = () => {
+  showDetailedInfo.value = !showDetailedInfo.value
+}
+
+// 跳转到编辑个人资料页面
+const goToEditProfile = () => {
+  router.push('/profile/edit')
+}
+
+// 获取用户信息
+const getUserInfo = async () => {
+  try {
+    // 先尝试从API获取最新信息
+    const response = await userApi.getCurrentUserInfo()
+    if (response.code === 200) {
+      // 确保avatar是字符串
+      if (response.data.avatar && typeof response.data.avatar === 'object') {
+        response.data.avatar = response.data.avatar || ''
+      }
+      Object.assign(userInfo, response.data)
+
+      // 更新本地存储 - 使用sessionStorage存储用户信息，避免不同用户间的信息泄露
+      sessionStorage.setItem('userInfo', JSON.stringify(response.data))
+    } else {
+      // API获取失败，从本地存储获取 - 优先从sessionStorage获取
+      const userInfoStr = sessionStorage.getItem('userInfo') || localStorage.getItem('userInfo')
+
+      if (userInfoStr) {
+        const userData = JSON.parse(userInfoStr)
+        // 确保avatar是字符串
+        if (userData.avatar && typeof userData.avatar === 'object') {
+          userData.avatar = userData.avatar || ''
+        }
+        Object.assign(userInfo, userData)
+      }
+    }
+
+    // 设置时间信息
+    registerTime.value = userInfo.createTime ? new Date(userInfo.createTime).toLocaleString() : ''
+    lastLoginTime.value = userInfo.lastLoginTime ? new Date(userInfo.lastLoginTime).toLocaleString() : ''
+  } catch (e) {
+    ElMessage.error('获取用户信息失败')
+
+    // 从本地存储获取- 优先从sessionStorage获取
+    const userInfoStr = sessionStorage.getItem('userInfo') || localStorage.getItem('userInfo')
+    if (userInfoStr) {
+      const userData = JSON.parse(userInfoStr)
+      // 确保avatar是字符串
+      if (userData.avatar && typeof userData.avatar === 'object') {
+        userData.avatar = userData.avatar.url || ''
+      }
+      Object.assign(userInfo, userData)
+    }
+  }
+}
+
+// 获取用户文章列表
+const loadArticles = async () => {
+  try {
+    if (!userInfo.id) return
+
+    const response = await articleApi.getUserArticles(userInfo.id)
+    console.log(response)
+    if (response.code === 200) {
+      articles.value = response.data.record || []
+      articlesTotal.value = articles.value.length
+    } else {
+      ElMessage.error(response.message || '获取文章列表失败')
+    }
+  } catch (error) {
+    ElMessage.error('获取文章列表失败')
+  }
+}
+
+// 获取用户收藏文章列表
+const loadCollections = async () => {
+  try {
+    const response = await articleCollectionApi.getUserCollectedArticles(collectionsPage.value, collectionsPageSize.value)
+    if (response.code === 200) {
+      collections.value = response.data.record || []
+      collectionsTotal.value = response.data.total || 0
+    } else {
+      ElMessage.error(response.message || '获取收藏列表失败')
+    }
+  } catch (error) {
+    ElMessage.error('获取收藏列表失败')
+  }
+}
+
+// 处理标签页变化, 加载对应内容
+const handleTabChange = (tabName) => {
+  if (tabName === '0') {
+    // 我的文章
+    loadArticles()
+  } else if (tabName === '1') {
+    // 我的收藏
+    loadCollections()
+  }
+}
+
+// 编辑文章
+const editArticle = (id) => {
+  router.push(`/article/edit?id=${id}`)
+}
+
+// 查看文章
+const viewArticle = (id) => {
+  router.push(`/article/${id}`)
+}
+
+// 删除文章
+const deleteArticle = async (articleId) => {
+  try {
+    const response = await articleApi.deleteArticle(articleId)
+    if (response.code === 200) {
+      articles.value = articles.value.filter(article => article.articleId !== articleId)
+      articlesTotal.value = articlesTotal.value - 1
+      ElMessage.success('删除成功')
+    } else {
+      ElMessage.error(response.message || '删除文章失败')
+    }
+  } catch (error) {
+    ElMessage.error('删除文章失败')
+  }
+}
+
+// 取消收藏
+const unCollectArticle = async (articleId) => {
+  try {
+    await articleCollectionApi.unCollectArticle(articleId)
+    ElMessage.success('取消收藏成功')
+    // 重新加载收藏列表
+    await loadCollections()
+  } catch (error) {
+    ElMessage.error('取消收藏失败')
+  }
+}
+
+// 获取文章状态样式类
+const getStatusClass = (status) => {
+  const classMap = {
+    0: 'status-draft',
+    1: 'status-published',
+    2: 'status-recycled',
+    3: 'status-reviewing'
+  }
+  return classMap[status] || ''
+}
+
+// 获取文章状态
+const getStatusText = (status) => {
+  const textMap = {
+    0: '草稿',
+    1: '已发布',
+    2: '已删除',
+    3: '审核中'
+  }
+  return textMap[status] || '未知状态'
+}
+
+// 修改密码
+const changePassword = () => {
+  passwordDialogVisible.value = true
+}
+
+// 提交密码修改
+const submitChangePassword = async () => {
+  try {
+    // 密码表单验证和提交逻辑
+    ElMessage.success('密码修改功能开发中')
+    passwordDialogVisible.value = false
+  } catch (error) {
+    ElMessage.error('密码修改失败')
+  }
+}
+
+// 绑定手机
+const bindPhone = () => {
+  ElMessage.info('绑定手机功能开发中')
+}
+
+// 头像上传
+const avatarFile = ref(null)
+
+const handleAvatarUpload = () => {
+  avatarFile.value.click()
+}
+
+const onAvatarChange = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+
+  // 检查文件大小
+  if (file.size > 5 * 1024 * 1024) {
+    ElMessage.error('图片大小不能超过5MB')
+  }
+
+  try {
+    const formData = new FormData()
+    formData.append('avatar', file)
+
+    const response = await userApi.updateAvatar(formData)
+    if (response.code === 200) {
+      // 确保avatar是字符串
+      const avatarUrl = response.data.avatar || ''
+      userInfo.avatar = typeof avatarUrl === 'object' ? avatarUrl.url || '' : avatarUrl
+      ElMessage.success(response.message || '头像更新成功')
+
+      // 更新本地存储 - 使用sessionStorage存储用户信息, 避免不同用户间的信息泄露
+      sessionStorage.setItem('userInfo', JSON.stringify(userInfo))
+    } else {
+      ElMessage.error(response.message || '头像更新失败')
+    }
+  } catch (error) {
+    ElMessage.error('头像更新失败')
+  } finally {
+    // 清空文件选择
+    if (avatarFile.value) {
+      avatarFile.value.value = ''
+    }
+  }
+}
+
+// 组件挂载时获取用户信息和文章列表
+onMounted(async () => {
+  await getUserInfo()
+  await loadArticles()
+})
+</script>
+
+<style scoped>
+/* 隐藏左右侧边栏，只显示中间内容区 */
+.profile-layout :deep(.left-sidebar),
+.profile-layout :deep(.right-sidebar) {
+  display: none !important;
+}
+
+/* 调整中间内容区为100%宽度 */
+.profile-layout :deep(.main-content) {
+  grid-template-columns: 1fr !important;
+  gap: 0 !important;
+  background-color: #f5f7fa;
+}
+
+.profile-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 60px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  min-height: calc(100vh - 100px);
+}
+
+.profile-header {
+  margin-bottom: 24px;
+}
+
+.profile-card {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.profile-content-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 30px;
+  padding: 30px;
+}
+
+.profile-main-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  flex: 1;
+}
+
+.avatar-wrapper {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  flex-shrink: 0;
+}
+
+.profile-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.profile-avatar:hover {
+  transform: scale(1.02);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+}
+
+.avatar-upload {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px solid white;
+  font-size: 12px;
+  opacity: 0;
+}
+
+.avatar-wrapper:hover .avatar-upload {
+  opacity: 1;
+}
+
+.avatar-upload:hover {
+  background: rgba(0, 0, 0, 0.8);
+  transform: scale(1.1);
+}
+
+.basic-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.username {
+  margin: 0 0 12px 0;
+  font-size: 26px;
+  font-weight: 700;
+  color: #303133;
+  letter-spacing: -0.3px;
+  line-height: 1.3;
+}
+
+.bio-gender {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.user-gender {
+  font-size: 16px;
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.gender-icon {
+  transition: transform 0.3s ease;
+}
+
+.user-gender:hover .gender-icon {
+  transform: scale(1.1);
+}
+
+.user-bio {
+  margin: 0;
+  font-size: 15px;
+  color: #606266;
+  line-height: 1.6;
+  flex: 1;
+  min-width: 0;
+  word-break: break-word;
+}
+
+.detailed-info {
+  background-color: #fafafa;
+  border-radius: 8px;
+  padding: 20px;
+  margin-top: 12px;
+  border: 1px solid #f0f0f0;
+  transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  transform: translateY(-10px);
+}
+
+.detailed-info.active {
+  opacity: 1;
+  max-height: 300px;
+  transform: translateY(0);
+}
+
+.view-detail-btn {
+  border-color: #d9d9d9 !important;
+  color: #909399 !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.view-detail-btn:hover {
+  border-color: #c0c4cc !important;
+  color: #606266 !important;
+  background-color: rgba(0, 0, 0, 0.02) !important;
+  transform: translateY(-1px);
+}
+
+.toggle-btn {
+  border-color: #d9d9d9 !important;
+  color: #909399 !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.toggle-btn:hover {
+  border-color: #c0c4cc !important;
+  color: #606266 !important;
+  background-color: rgba(0, 0, 0, 0.02) !important;
+  transform: translateY(-1px);
+}
+
+.info-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.info-row:last-child {
+  margin-bottom: 0;
+}
+
+.info-label {
+  color: #909399;
+  font-weight: 500;
+  min-width: 70px;
+}
+
+.info-value {
+  color: #303133;
+  font-weight: 400;
+}
+
+.toggle-btn {
+  margin-top: 12px;
+}
+
+.profile-actions {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.edit-btn {
+  border-radius: 6px;
+  padding: 8px 20px;
+  font-size: 14px;
+  font-weight: 500;
+  background-color: #667eea;
+  border: none;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+}
+
+.edit-btn:hover {
+  background-color: #5c6bc0;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+}
+
+.user-stats {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+  padding: 20px 30px;
+  border-top: 1px solid #ebeef5;
+  background-color: #fafafa;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex: 1;
+}
+
+.stat-item:hover {
+  color: #667eea;
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: #303133;
+  margin-bottom: 6px;
+}
+
+.stat-label {
+  font-size: 14px;
+  color: #909399;
+  font-weight: 400;
+}
+
+.profile-content {
+  margin-top: 0;
+}
+
+.profile-tabs :deep(.el-tabs) {
+  --el-tabs-header-height: 56px;
+  --el-tabs-header-padding: 0;
+}
+
+.profile-tabs :deep(.el-tabs__nav-wrap) {
+  margin-bottom: 20px;
+  background-color: #ffffff;
+  padding: 0 30px;
+  border-radius: 8px 8px 0 0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.profile-tabs :deep(.el-tabs__content) {
+  background-color: #ffffff;
+  border-radius: 0 0 8px 8px;
+  padding: 30px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  min-height: 300px;
+}
+
+.profile-tabs :deep(.el-tabs__nav) {
+  border-bottom: 1px solid #ebeef5;
+}
+
+.profile-tabs :deep(.el-tabs__item) {
+  font-size: 16px;
+  font-weight: 500;
+  color: #606266;
+  padding: 18px 30px;
+  transition: all 0.3s ease;
+  border-bottom: 2px solid transparent;
+}
+
+.profile-tabs :deep(.el-tabs__item:hover) {
+  color: #667eea;
+}
+
+.profile-tabs :deep(.el-tabs__item.is-active) {
+  color: #667eea;
+  font-weight: 600;
+  border-bottom-color: #667eea;
+}
+
+.profile-tabs :deep(.el-tabs__active-bar) {
+  display: none;
+}
+
+.articles-section,
+.collections-section {
+  padding: 0;
+}
+
+.articles-container,
+.collections-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.article-item,
+.collection-item {
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  background-color: #ffffff;
+}
+
+.article-item:hover,
+.collection-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  border-color: #e0e6ed;
+}
+
+.article-header,
+.collection-header {
+  margin-bottom: 12px;
+}
+
+.article-title,
+.collection-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #303133;
+  margin: 0;
+  line-height: 1.5;
+  transition: color 0.3s ease;
+  word-break: break-word;
+}
+
+.article-title:hover,
+.collection-title:hover {
+  color: #667eea;
+}
+
+.article-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 8px;
+}
+
+.status-published {
+  background-color: #f0f9ff;
+  color: #1890ff;
+}
+
+.status-draft {
+  background-color: #f6ffed;
+  color: #52c41a;
+}
+
+.status-recycled {
+  background-color: #fff2e8;
+  color: #fa8c16;
+}
+
+.status-reviewing {
+  background-color: #fffbe6;
+  color: #faad14;
+}
+
+.article-meta,
+.collection-meta {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 12px;
+  color: #909399;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.2s ease;
+}
+
+.meta-item:hover {
+  color: #667eea;
+}
+
+.meta-icon {
+  font-size: 12px;
+  color: #c0c4cc;
+  transition: color 0.2s ease;
+}
+
+.meta-item:hover .meta-icon {
+  color: #667eea;
+}
+
+.article-summary,
+.collection-summary {
+  color: #606266;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 16px;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  word-break: break-word;
+}
+
+.article-actions,
+.collection-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f5f7fa;
+}
+
+.security-section {
+  padding: 0;
+}
+
+.security-container {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 24px 30px;
+  border: 1px solid #f0f0f0;
+}
+
+.security-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 0;
+  transition: all 0.2s ease;
+}
+
+.security-item:hover {
+  background-color: #fafafa;
+  border-radius: 6px;
+  padding: 20px 12px;
+  margin: 0 -12px;
+}
+
+.item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.item-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  color: #303133;
+}
+
+.item-desc {
+  margin: 0;
+  font-size: 13px;
+  color: #909399;
+  line-height: 1.5;
+}
+
+.item-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.item-status {
+  font-size: 14px;
+  color: #909399;
+}
+
+.security-divider {
+  height: 1px;
+  background-color: #ebeef5;
+  margin: 0 -12px;
+}
+
+.empty-articles,
+.empty-collections {
+  text-align: center;
+  padding: 60px 0;
+  color: #909399;
+  background-color: #fafafa;
+  border-radius: 8px;
+  border: 1px solid #f0f0f0;
+}
+
+:deep(.el-button--primary) {
+  background-color: #667eea;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+}
+
+:deep(.el-button--primary:hover) {
+  background-color: #5c6bc0;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+:deep(.el-button--primary.plain) {
+  background-color: transparent;
+  border: 1px solid #667eea;
+  color: #667eea;
+  box-shadow: none;
+}
+
+:deep(.el-button--primary.plain:hover) {
+  background-color: rgba(102, 126, 234, 0.05);
+  transform: translateY(-1px);
+}
+
+:deep(.el-button--text) {
+  color: #667eea;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+:deep(.el-button--text:hover) {
+  color: #5c6bc0;
+}
+
+@media (max-width: 768px) {
+  .profile-container {
+    padding: 20px;
+    background-color: #ffffff;
+  }
+
+  .profile-content-wrapper {
+    flex-direction: column;
+    gap: 20px;
+    padding: 20px;
+  }
+
+  .profile-main-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .avatar-wrapper {
+    width: 100px;
+    height: 100px;
+  }
+
+  .username {
+    font-size: 22px;
+  }
+
+  .bio-gender {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .user-bio {
+    font-size: 14px;
+    max-width: 100%;
+  }
+
+  .profile-actions {
+    width: 100%;
+  }
+
+  .edit-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .user-stats {
+    gap: 20px;
+    padding: 16px 20px;
+    justify-content: space-around;
+  }
+
+  .stat-value {
+    font-size: 18px;
+  }
+
+  .stat-label {
+    font-size: 13px;
+  }
+
+  .profile-tabs :deep(.el-tabs__nav-wrap) {
+    padding: 0 20px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .profile-tabs :deep(.el-tabs__content) {
+    padding: 20px;
+  }
+
+  .profile-tabs :deep(.el-tabs__item) {
+    font-size: 14px;
+    padding: 12px 16px;
+    white-space: nowrap;
+  }
+
+  .article-header {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .article-meta,
+  .collection-meta {
+    gap: 16px;
+    font-size: 12px;
+  }
+
+  .article-actions,
+  .collection-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .security-container {
+    padding: 20px;
+  }
+
+  .security-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px 0;
+  }
+
+  .item-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 480px) {
+  .profile-container {
+    padding: 15px;
+  }
+
+  .profile-content-wrapper {
+    padding: 16px;
+  }
+
+  .detailed-info {
+    padding: 16px;
+  }
+
+  .info-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .info-label {
+    min-width: auto;
+  }
+
+  .profile-tabs :deep(.el-tabs__content) {
+    padding: 16px;
+  }
+
+  .security-container {
+    padding: 16px;
+  }
+
+  .security-item:hover {
+    padding: 16px 8px;
+    margin: 0 -8px;
+  }
+}
+</style>

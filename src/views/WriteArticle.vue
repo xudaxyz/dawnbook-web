@@ -1,0 +1,1339 @@
+<template>
+  <div class="write-article-page">
+    <!-- 顶部Header区域 -->
+    <header class="article-header">
+      <div class="header-content">
+        <!-- 左侧Logo -->
+        <div class="header-left">
+          <router-link to="/index" class="site-logo">
+            <h1 class="page-title">Dawn-Book</h1>
+          </router-link>
+          <span class="header-divider">/</span>
+          <span class="header-path">{{ isEditMode ? '修改文章' : '写文章' }}</span>
+        </div>
+
+        <!-- 右侧功能按钮 -->
+        <div class="header-right">
+          <el-button class="action-btn cancel-btn" @click="handleCancel">取消</el-button>
+          <el-button class="action-btn draft-btn" type="warning" @click="saveDraft">保存草稿</el-button>
+          <el-button class="action-btn publish-btn" type="primary" @click="publishArticle">发布</el-button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 正文内容区域 -->
+    <main class="article-main">
+      <div class="article-container">
+        <!-- 第一部分: 标题输入框-->
+        <div class="title-section">
+          <input
+              v-model="article.title"
+              type="text"
+              class="title-input"
+              placeholder="请输入文章标题"
+              maxlength="100"
+          />
+          <div class="title-underline"></div>
+          <div class="title-counter">{{ article.title.length }}/100</div>
+        </div>
+
+        <!-- 第二部分: 分类与标签选择区域-->
+        <div class="category-tag-section">
+          <div class="category-wrapper">
+            <!-- 左侧分类选择 -->
+            <div class="category-section">
+              <div class="section-label">分类</div>
+              <el-select
+                  v-model="article.categoryId"
+                  placeholder="选择分类"
+                  class="category-select"
+              >
+                <el-option
+                    v-for="category in categories"
+                    :key="category.id"
+                    :label="category.name"
+                    :value="category.id"
+                />
+              </el-select>
+            </div>
+
+            <!-- 右侧标签选择 -->
+            <div class="tags-section">
+              <div class="section-label">标签</div>
+              <el-select
+                  ref="tagSelectRef"
+                  v-model="article.tagIds"
+                  multiple
+                  filterable
+                  allow-create
+                  default-first-option
+                  placeholder="添加或选择标签"
+                  class="tags-select"
+                  @change="handleTagChange"
+              >
+                <el-option
+                    v-for="tag in availableTags"
+                    :key="tag.value"
+                    :label="tag.label"
+                    :value="tag.value"
+                />
+              </el-select>
+              <div class="tags-preview">
+                <el-tag
+                    v-for="tag in selectedTags"
+                    :key="tag.value"
+                    class="tag-item"
+                    closable
+                    @close="removeTag(tag.value)"
+                >
+                  {{ tag.label }}
+                </el-tag>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 第三部分: 文章内容编辑区域-->
+        <div class="editor-section">
+          <div class="section-header">
+            <div class="section-label">内容</div>
+            <div class="editor-actions">
+              <el-tooltip content="帮助" placement="top">
+                <el-button class="editor-action-btn" text @click="showHelp = true">
+                  <font-awesome-icon :icon="['fas', 'question-circle']"/>
+                </el-button>
+              </el-tooltip>
+              <el-tooltip content="全屏" placement="top">
+                <el-button class="editor-action-btn" text @click="toggleFullscreen">
+                  <font-awesome-icon :icon="['fas', 'expand']"/>
+                </el-button>
+              </el-tooltip>
+            </div>
+          </div>
+          <div id="vditor-editor" class="vditor-container"></div>
+        </div>
+
+        <!-- 第四部分: 附加信息区域 -->
+        <div class="additional-section">
+          <div class="section-header">
+            <div class="section-label">附加信息</div>
+            <el-switch
+                v-model="showAdditionalInfo"
+                active-text="展开"
+                inactive-text="折叠"
+                size="small"
+            />
+          </div>
+          <transition>
+            <div v-show="showAdditionalInfo" class="additional-content">
+              <!-- 文章简介-->
+              <div class="additional-item">
+                <div class="item-label">文章简介</div>
+                <el-input
+                    v-model="article.summary"
+                    type="textarea"
+                    :rows="3"
+                    placeholder="请输入文章简介, 用于文章列表和分享展示"
+                    maxlength="300"
+                    show-word-limit
+                    class="summary-input"
+                />
+              </div>
+
+              <!-- 封面图片和发布设置的水平容器 -->
+              <div class="cover-and-settings-container">
+                <!-- 封面图片上传 -->
+                <div class="additional-item cover-section">
+                  <div class="item-label">封面图片</div>
+                  <div class="cover-upload">
+                    <div class="cover-preview" v-if="coverPreviewUrl">
+                      <img :src="coverPreviewUrl" alt="封面预览" class="cover-image"/>
+                      <div class="cover-actions">
+                        <el-button class="cover-action-btn" size="small" @click="removeCoverImg">
+                          <font-awesome-icon :icon="['fas', 'trash']"/>
+                        </el-button>
+                      </div>
+                    </div>
+                    <el-upload
+                        v-else
+                        class="cover-uploader"
+                        action="#"
+                        :show-file-list="false"
+                        :before-upload="handleCoverImgUpload"
+                        accept="image/*"
+                    >
+                      <font-awesome-icon :icon="['fas', 'plus']" class="cover-upload-icon"/>
+                      <div class="cover-upload-text">点击上传封面</div>
+                      <div class="cover-upload-hint">建议尺寸: 1200 x 630px</div>
+                    </el-upload>
+                  </div>
+                </div>
+
+                <!-- 单选框选项 -->
+                <div class="additional-item settings-section">
+                  <div class="item-label">发布设置</div>
+                  <div class="options-row">
+                    <div class="option-item">
+                      <div class="option-label">文章来源:</div>
+                      <el-radio-group v-model="article.original" class="option-radios">
+                        <el-radio :label="true">原创</el-radio>
+                        <el-radio :label="false">转载</el-radio>
+                      </el-radio-group>
+                    </div>
+                    <div class="option-item">
+                      <div class="option-label">是否公开:</div>
+                      <el-radio-group v-model="article.visible" class="option-radios">
+                        <el-radio :label="true">公开</el-radio>
+                        <el-radio :label="false">私密</el-radio>
+                      </el-radio-group>
+                    </div>
+                    <div class="option-item">
+                      <div class="option-label">是否置顶:</div>
+                      <el-radio-group v-model="article.top" class="option-radios">
+                        <el-radio :label="true">置顶</el-radio>
+                        <el-radio :label="false">不置顶</el-radio>
+                      </el-radio-group>
+                    </div>
+                    <div class="option-item">
+                      <div class="option-label">是否允许转发:</div>
+                      <el-radio-group v-model="article.allowForward" class="option-radios">
+                        <el-radio :label="true">允许</el-radio>
+                        <el-radio :label="false">禁止</el-radio>
+                      </el-radio-group>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </transition>
+        </div>
+      </div>
+    </main>
+
+    <!-- 帮助对话框-->
+    <el-dialog
+        v-model="showHelp"
+        title="Markdown编辑帮助"
+        width="600px"
+        center
+    >
+      <div class="help-content">
+        <h3>常用语法</h3>
+        <ul>
+          <li><strong>标题:</strong> # 一级标题 ## 二级标题 ### 三级标题</li>
+          <li><strong>加粗:</strong> **加粗文本**</li>
+          <li><strong>斜体:</strong> *斜体文本*</li>
+          <li><strong>链接:</strong> [链接文本](URL)</li>
+          <li><strong>图片:</strong> ![图片描述](图片URL)</li>
+          <li><strong>列表:</strong> - 列表 -</li>
+          <li><strong>代码:</strong> ```语言 代码 ```</li>
+          <li><strong>引用:</strong> > 引用文本</li>
+        </ul>
+        <p>工具栏提供常用格式化按钮, 鼠标悬停可查看功能说明</p>
+      </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="showHelp = false">关闭</el-button>
+        </span>
+      </template>
+    </el-dialog>
+  </div>
+</template>
+
+<script setup>
+import {ref, reactive, onMounted, onUnmounted, nextTick, computed, watch} from 'vue'
+import {useRouter, useRoute} from 'vue-router'
+// 导入本地Vditor资源
+import Vditor from '../assets/vditor/js/index.min.js'
+import '../assets/vditor/css/index.css'
+import {ElMessageBox, ElMessage} from "element-plus";
+import {articleApi, categoryApi, tagApi, fileApi} from '../api/all.js';
+import {useAuth} from '../composables/useAuth';
+
+// 路由
+const router = useRouter()
+const route = useRoute()
+
+// 判断是否为编辑模式
+const isEditMode = computed(() => !!route.query.id)
+
+// 使用登录状态管理composable
+const {isLoggedIn, checkLoginStatus, ensureLoggedIn} = useAuth()
+
+// 文章数据
+const article = reactive({
+  title: '',
+  categoryId: null,
+  tagIds: [],
+  content: '',
+  summary: '',
+  coverImage: '',
+  articleStatus: 1, // 0-DRAFT:草稿, 1-PUBLISHED:已发布 2-OFFLINE:已下架
+  original: true, // 是否原创(false:否 true:是
+  visible: true, // 可见性(false:私有, true:公开)
+  top: true, // 是否置顶(false:不置顶 true:置顶)
+  allowForward: true, // 是否允许转发(false:不允许 true:允许)
+  publishTime: null // 发布时间
+})
+
+// 保存原始文件对象，用于后续上传
+const coverFile = ref(null)
+// 保存本地预览URL
+const coverPreviewUrl = ref('')
+
+// 控制组件卸载时是否保存草稿的标志位
+const shouldSaveDraftOnUnmount = ref(true)
+
+// 分类列表
+const categories = ref([])
+
+// 可用标签列表
+const availableTags = ref([])
+
+const selectedTags = computed(() => {
+  return article.tagIds.map(tagId => {
+    // 查找标签在availableTags中的位置
+    const tag = availableTags.value.find(tag => tag.value === tagId)
+    if (tag) {
+      return tag
+    } else {
+      // 自定义标签，直接使用tagId作为标签名称
+      // 注意：el-select在allow-create模式下, 创建的新标签value就是标签名称
+      return {
+        label: tagId,
+        value: tagId
+      }
+    }
+  })
+})
+
+// 编辑器实例
+let vditor = null
+const showHelp = ref(false)
+// 从localStorage读取附加信息区域的状态 默认折叠
+const showAdditionalInfo = ref(JSON.parse(localStorage.getItem('writeArticle-showAdditionalInfo') || 'false'))
+const editorMode = ref('wysiwyg')
+// 标签选择器ref, 用于清空输入框
+const tagSelectRef = ref(null)
+
+watch(showAdditionalInfo, (newValue) => {
+  localStorage.setItem('writeArticle-showAdditionalInfo', JSON.stringify(newValue))
+})
+
+// 初始化编辑器
+const initEditor = () => {
+
+  nextTick(() => {
+    vditor = new Vditor('vditor-editor', {
+      mode: editorMode.value,
+      height: 500,
+      width: '100%',
+      lang: 'zh_CN',
+      placeholder: '开始撰写你的文章...',
+      theme: 'classic',
+      counter: {
+        enable: true,
+        type: 'markdown'
+      },
+      preview: {
+        mode: 'editor',
+        markdown: {
+          toc: true,
+          mark: true,
+          footnotes: true,
+          autoSpace: true
+        },
+        theme: {
+          current: 'light',
+          list: {
+            'light': './assets/vditor/vditor-light.css',
+            'dark': './assets/vditor/vditor-dark.css'
+          }
+        },
+        actions: []
+      },
+      toolbar: [
+        'emoji',
+        'headings',
+        'bold',
+        'italic',
+        'strike',
+        'link',
+        '|',
+        'list',
+        'ordered-list',
+        'check',
+        'outdent',
+        'indent',
+        '|',
+        'quote',
+        'line',
+        'code',
+        'inline-code',
+        'insert-before',
+        'insert-after',
+        '|',
+        'table',
+        'upload',
+        '|',
+        'undo',
+        'redo',
+        '|',
+        'fullscreen',
+        'edit-mode',
+        {
+          name: 'more',
+          toolbar: [
+            'both',
+            'code-theme',
+            'content-theme',
+            'export',
+            'outline',
+            'preview',
+            'devtools',
+            'info',
+            'help'
+          ]
+        }
+      ],
+      cache: {
+        enable: false,
+        id: 'article-editor'
+      },
+      after: () => {
+        // 编辑器加载完成后
+
+        // 如果是编辑模式且article.content已经有值(从服务器加载的), 则优先使用该模式
+        if (isEditMode.value && article.content) {
+          vditor.setValue(article.content)
+
+        } else {
+          // 新建文章时不加载之前的草稿内容
+          vditor.setValue('')
+          article.content = ''
+        }
+      },
+      input: (content) => {
+        article.content = content;
+        // 只有在编辑模式下才自动保存草稿
+        if (isEditMode.value) {
+          localStorage.setItem('article-draft-content', content);
+        }
+      }
+    })
+  })
+}
+
+// 移除标签
+const removeTag = (tag) => {
+  const index = article.tagIds.indexOf(tag)
+  if (index !== -1) {
+    article.tagIds.splice(index, 1)
+  }
+}
+
+// 处理标签变化事件, 清空输入框内容
+const handleTagChange = () => {
+  // 标签变化后，清空输入框内容
+  // 注意：el-select的allow-create模式下, 创建标签后输入框会自动清除
+  // 但为了确保输入框内容不残留, 这里添加一个额外的处理
+  nextTick(() => {
+    if (tagSelectRef.value) {
+      // 清空输入内容
+      const inputElement = tagSelectRef.value.$el.querySelector('.el-select__input')
+      if (inputElement) {
+        inputElement.value = ''
+      }
+    }
+  })
+}
+
+// 封面图片上传 - 只进行本地预览,不立即上传到服务器
+const handleCoverImgUpload = (file) => {
+  try {
+    // 保存原始文件对象，用于后续上传
+    coverFile.value = file
+
+    // 生成本地预览URL
+    const reader = new FileReader()
+    reader.onload = (e) => {
+      coverPreviewUrl.value = e.target.result
+    }
+    reader.readAsDataURL(file)
+
+    // 重置article.coverImage, 因为现在只在提交时上传
+    article.coverImage = ''
+  } catch (error) {
+    ElMessage.error('封面图片预览失败: ' + error.message)
+  }
+  return false // 阻止默认上传行为
+}
+
+// 移除封面
+const removeCoverImg = () => {
+  article.coverImage = ''
+  coverFile.value = null
+  coverPreviewUrl.value = ''
+}
+
+// 导航到首页
+const goToHome = () => {
+  router.push('/')
+}
+
+// 取消编辑
+const handleCancel = () => {
+  // 检查是否有内容需要保存
+  const hasContent = article.title.trim() || article.content.trim() || article.summary.trim() || article.coverImage
+
+  if (!hasContent) {
+    // 没有内容, 直接离开
+    shouldSaveDraftOnUnmount.value = false
+    localStorage.removeItem('article-draft-content')
+    localStorage.removeItem('article-draft')
+    goToHome()
+    return
+  }
+
+  // 有内容, 显示确认提示
+  ElMessageBox.confirm(
+      '您有未保存的内容, 确定要离开吗？',
+      '确认离开',
+      {
+        confirmButtonText: '确定',
+        cancelButtonText: '取消',
+        type: 'warning'
+      }
+  ).then(() => {
+    shouldSaveDraftOnUnmount.value = false
+    localStorage.removeItem('article-draft-content')
+    localStorage.removeItem('article-draft')
+    goToHome()
+  }).catch(() => {
+    // 用户取消
+  })
+}
+
+// 加载文章数据（编辑模式）
+const loadArticleData = async (id) => {
+  try {
+    const result = await articleApi.getArticleDetailById(id)
+    if (result.code === 200) {
+      const articleData = result.data
+
+      // 先清空localStorage中的草稿内容, 避免覆盖编辑内容
+      localStorage.removeItem('article-draft-content')
+
+      let categoryId = articleData.categoryId || articleData.category?.id || null
+      if (categoryId !== null) {
+        categoryId = Number(categoryId)
+      }
+      let tagIds = []
+      if (articleData.tagList && Array.isArray(articleData.tagList)) {
+        tagIds = articleData.tagList.map(tag => tag.id ? Number(tag.id) : tag)
+      } else if (articleData.tagIds && Array.isArray(articleData.tagIds)) {
+        tagIds = articleData.tagIds.map(tagId => Number(tagId))
+      }
+
+      Object.assign(article, {
+        title: articleData.title || '',
+        content: articleData.content || '',
+        categoryId: categoryId,
+        tagIds: tagIds,
+        summary: articleData.summary || '',
+        coverImage: articleData.coverImage || '',
+        status: articleData.status || 0,
+        original: articleData.original !== undefined ? Boolean(articleData.original) : true,
+        visible: articleData.visible !== undefined ? Boolean(articleData.visible) : true,
+        top: articleData.top !== undefined ? Boolean(articleData.top) : false,
+        allowForward: articleData.allowForward !== undefined ? Boolean(articleData.allowForward) : true,
+        publishTime: articleData.publishTime || null
+      })
+
+      if (vditor && articleData.content) {
+        vditor.setValue(articleData.content)
+
+      } else {
+        article.content = articleData.content
+
+      }
+
+      ElMessage.success('文章数据加载成功')
+    } else {
+      ElMessage.error(result.message || '加载文章数据失败')
+    }
+  } catch (error) {
+    ElMessage.error('加载文章数据失败, 请刷新页面重试')
+  }
+}
+
+// 保存草稿
+const saveDraft = () => {
+  // 从编辑器获取最新内容
+  if (vditor) {
+    article.content = vditor.getValue()
+  }
+
+  article.articleStatus = 0 // 设置文章状态为草稿
+
+  // 保存到localStorage
+  localStorage.setItem('article-draft', JSON.stringify(article))
+  localStorage.setItem('article-draft-content', article.content)
+
+  // 显示成功消息
+  if (isEditMode.value) {
+    ElMessage.success('文章草稿已保存')
+  } else {
+    ElMessage.success('草稿保存成功')
+  }
+
+}
+
+const publishArticle = async () => {
+  if (!ensureLoggedIn()) {
+    return
+  }
+
+  if (vditor) {
+    article.content = vditor.getValue()
+  }
+
+  if (!article.title.trim()) {
+    ElMessage.warning('请输入文章标题')
+    return
+  }
+
+  if (!article.content.trim()) {
+    ElMessage.warning('请输入文章内容')
+    return
+  }
+
+  article.articleStatus = 1 // 设置文章状态为已发布
+  try {
+    if (coverFile.value) {
+      // 上传图片到服务器
+      const uploadResponse = await fileApi.uploadFile(coverFile.value)
+      if (uploadResponse.code === 200) {
+        article.coverImage = uploadResponse.data
+      } else {
+        ElMessage.error('封面图片上传失败')
+        return
+      }
+    }
+
+    // 获取文章ID
+    const articleId = route.query.id
+    article.id = articleId
+    let response
+
+    const tagsToSend = article.tagIds || []
+
+    const tagList = []
+
+    for (const tagId of tagsToSend) {
+      // 查找标签在availableTags中的位置
+      const tagIndex = availableTags.value.findIndex(tag => tag.value === tagId)
+      if (tagIndex >= 0) {
+        // 已有标签包含id和name
+        const tag = availableTags.value[tagIndex]
+        tagList.push({
+          id: tag.value,
+          name: tag.label
+        })
+      } else {
+        tagList.push({
+          id: null,
+          name: tagId
+        })
+      }
+    }
+    article.tagList = tagList
+
+    const articleData = {
+      ...article,
+      original: article.original ? 1 : 0,
+      visible: article.visible ? 1 : 0,
+      top: article.top ? 1 : 0,
+      allowForward: article.allowForward ? 1 : 0
+    }
+    if (articleId) {
+      // 更新现有文章
+      response = await articleApi.updateArticle(articleId, articleData)
+    } else {
+      // 创建新文章
+      response = await articleApi.createArticle(articleData)
+    }
+
+    if (response.code !== 200) {
+      ElMessage.error(response.message)
+      return
+    }
+
+    // 显示成功消息
+    if (articleId) {
+      ElMessage.success('文章更新成功')
+    } else {
+      ElMessage.success('文章发布成功')
+    }
+
+    shouldSaveDraftOnUnmount.value = false
+    // 清除草稿缓存
+    localStorage.removeItem('article-draft-content')
+    localStorage.removeItem('article-draft')
+
+    goToHome()
+  } catch (error) {
+    ElMessage.error(error.message || '服务器异�? 请重�?')
+  }
+}
+
+// 切换全屏
+const toggleFullscreen = () => {
+  if (vditor) {
+    vditor.toggleFullscreen()
+  }
+}
+
+// 生命周期
+onMounted(async () => {
+  await checkLoginStatus()
+  if (!isLoggedIn.value) {
+    ElMessage.warning('请先登录后再写文章')
+    await router.push({path: '/login', query: {redirect: '/write-article'}})
+    return
+  }
+
+  try {
+    const [categoriesData, tagsData] = await Promise.all([
+      categoryApi.getAllCategories(),
+      tagApi.getAllTags()
+    ])
+    if (categoriesData.code !== 200) {
+      ElMessage.error(categoriesData.message || '获取分类列表失败, 请刷新页面重试')
+      return
+    }
+    if (tagsData.code !== 200) {
+      ElMessage.error(tagsData.message || '获取标签列表失败, 请刷新页面重试')
+      return
+    }
+
+    categories.value = categoriesData.data.map(category => ({
+      ...category,
+      id: Number(category.id)
+    }))
+    availableTags.value = tagsData.data.map(tag => ({
+      name: Number(tag.id),
+      value: Number(tag.id),
+      label: tag.name
+    }))
+  } catch (error) {
+    ElMessage.error('获取分类和标签列表失败, 请刷新页面重试')
+    return
+  }
+
+  // 检查是否有文章ID参数(编辑模式)
+  const articleId = route.query.id
+  if (articleId) {
+    await loadArticleData(articleId)
+  } else {
+    // 新建文章: 初始化空的article数据
+    Object.assign(article, {
+      title: '',
+      categoryId: null,
+      tagIds: [],
+      content: '',
+      summary: '',
+      coverImage: '',
+      articleStatus: 1,
+      original: true,
+      visible: true,
+      top: true,
+      allowForward: true,
+      publishTime: null
+    })
+  }
+
+  // 在分类和标签列表加载完成后初始化编辑器
+  initEditor()
+})
+
+onUnmounted(() => {
+  if (vditor) {
+    // 只有当标志位为true时才保存草稿
+    if (shouldSaveDraftOnUnmount.value) {
+      article.content = vditor.getValue()
+      localStorage.setItem('article-draft-content', article.content)
+      localStorage.setItem('article-draft', JSON.stringify(article))
+    }
+    vditor.destroy()
+  }
+})
+</script>
+
+<style scoped>
+.write-article-page {
+  height: 100%;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+}
+
+.article-header {
+  width: 100%;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid #e6e4e4;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.header-content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.site-logo {
+  display: flex;
+  align-items: center;
+}
+
+.site-logo:hover {
+  background-color: rgba(0, 0, 0, 0.02);
+}
+
+.page-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #333333;
+  letter-spacing: 0;
+}
+
+.header-divider {
+  color: #9e9e9e;
+  font-size: 18px;
+  font-weight: 300;
+}
+
+.header-path {
+  color: #616161;
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.action-btn {
+  font-weight: 500;
+  padding: 8px 20px;
+  border-radius: 6px;
+  transition: all 0.2s;
+  justify-content: flex-end;
+}
+
+.cancel-btn {
+  border-color: #8a8b8c;
+  color: #5b5d60;
+}
+
+.cancel-btn:hover {
+  border-color: #4f5153;
+  background-color: #c2c3c5;
+  color: #475569;
+}
+
+
+.publish-btn {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  border: none;
+}
+
+.publish-btn:hover {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+
+.article-main {
+  flex: 1;
+  padding: 10px 0;
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.article-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.title-section {
+  position: relative;
+}
+
+.title-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  font-size: 32px;
+  font-weight: 700;
+  color: #0f172a;
+  background: transparent;
+  padding: 8px 0;
+  line-height: 1.3;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+.title-input::placeholder {
+  color: #94a3b8;
+  font-weight: 500;
+}
+
+.title-underline {
+  height: 2px;
+  background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+  transform: scaleX(0);
+  transition: transform 0.3s ease;
+  margin-top: 4px;
+}
+
+.title-input:focus + .title-underline {
+  transform: scaleX(1);
+}
+
+.title-counter {
+  text-align: right;
+  font-size: 12px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.category-tag-section {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  min-height: 100px;
+  overflow: auto;
+}
+
+.category-wrapper {
+  display: flex;
+  gap: 30px;
+}
+
+@media (max-width: 768px) {
+  .category-wrapper {
+    flex-direction: column;
+    gap: 20px;
+  }
+}
+
+.category-section, .tags-section {
+  flex: 1;
+}
+
+.category-section {
+  flex: 0 0 25%;
+}
+
+.tags-section {
+  flex: 0 0 70%;
+  max-height: 150px;
+  overflow: auto;
+}
+
+.section-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 8px;
+}
+
+.category-select, .tags-select {
+  width: 100%;
+}
+
+.category-select .el-select__wrapper,
+.tag-select .el-select__wrapper {
+  border-radius: 4px;
+  border: 1px solid #e0e0e0;
+  transition: all 0.3s ease;
+  box-shadow: none;
+}
+
+.category-select .el-select__wrapper:hover,
+.tag-select .el-select__wrapper:hover {
+  border-color: #9e9e9e;
+}
+
+.category-select .el-select__wrapper.is-focus,
+.tag-select .el-select__wrapper.is-focus {
+  border-color: #0077ff;
+  box-shadow: 0 0 0 1px rgba(0, 119, 255, 0.1);
+}
+
+.tags-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.tag-item {
+  background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+  border: none;
+  color: #475569;
+  font-weight: 500;
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+
+.tag-item:hover {
+  background: linear-gradient(135deg, #e2e8f0, #cbd5e1);
+}
+
+.editor-section {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.editor-section .section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+}
+
+.editor-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.editor-action-btn {
+  color: #64748b;
+  transition: color 0.2s;
+}
+
+.editor-action-btn:hover {
+  color: #3b82f6;
+}
+
+.vditor-container {
+  padding: 0;
+}
+
+
+.vditor-container ::v-deep(.vditor-reset) {
+  padding: 10px 30px !important;
+}
+
+:deep(#vditor-editor) {
+  border: none !important;
+}
+
+:deep(#vditor-editor .vditor-toolbar) {
+  border: none !important;
+  background-color: #f8fafc !important;
+  border-radius: 8px !important;
+  padding: 8px !important;
+}
+
+:deep(#vditor-editor .vditor-toolbar__item) {
+  border-radius: 4px !important;
+}
+
+:deep(#vditor-editor .vditor-toolbar__item:hover) {
+  background-color: #e2e8f0 !important;
+}
+
+:deep(#vditor-editor .vditor-content) {
+  border: none !important;
+  border-top: 1px solid #e2e8f0 !important;
+}
+
+.additional-section {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.additional-section .section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px dashed #eae9e9;
+}
+
+.additional-section .section-header .section-label {
+  font-size: 18px;
+}
+
+.additional-content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  margin-top: 15px;
+}
+
+.cover-and-settings-container {
+  display: flex;
+  gap: 200px;
+}
+
+.cover-section {
+  width: 40%;
+}
+
+.settings-section {
+  width: 40%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+}
+
+.cover-section .cover-upload {
+  width: 100%;
+}
+
+.cover-section .cover-uploader {
+  max-width: 100%;
+}
+
+.cover-section .cover-preview {
+  max-width: 100%;
+}
+
+.additional-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.item-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.cover-upload {
+  width: 100%;
+}
+
+.cover-preview {
+  position: relative;
+  width: 100%;
+  max-width: 400px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.cover-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+}
+
+.cover-actions {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
+
+.cover-action-btn {
+  background: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+}
+
+.cover-action-btn:hover {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.cover-uploader {
+  border: 2px dashed #e2e8f0;
+  border-radius: 12px;
+  padding: 48px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  background-color: #f8fafc;
+  max-width: 400px;
+}
+
+.cover-uploader:hover {
+  border-color: #3b82f6;
+  background-color: rgba(59, 130, 246, 0.02);
+}
+
+.cover-upload-icon {
+  font-size: 48px;
+  color: #94a3b8;
+}
+
+.cover-upload-text {
+  font-size: 16px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.cover-upload-hint {
+  font-size: 12px;
+  color: #94a3b8;
+  margin-left: 10px;
+}
+
+.summary-input :deep(.el-textarea__inner) {
+  border-radius: 8px;
+  border: 1px solid #e2e8f0;
+  padding: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  background-color: #f8fafc;
+  resize: vertical;
+}
+
+.summary-input :deep(.el-textarea__inner:hover) {
+  border-color: #cbd5e1;
+}
+
+.summary-input :deep(.el-textarea__inner:focus) {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+}
+
+.options-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+@media (max-width: 768px) {
+  .options-row {
+    flex-direction: column;
+    gap: 15px;
+  }
+}
+
+.option-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.option-label {
+  font-size: 14px;
+  color: #64748b;
+  white-space: nowrap;
+  width: 100px;
+}
+
+.option-radios {
+  display: flex;
+  gap: 20px;
+  justify-content: flex-start;
+}
+
+.help-content h3 {
+  margin-bottom: 16px;
+  color: #1e293b;
+}
+
+.help-content ul {
+  margin-bottom: 16px;
+  padding-left: 20px;
+}
+
+.help-content li {
+  margin-bottom: 8px;
+  color: #475569;
+  line-height: 1.6;
+}
+
+.help-content p {
+  color: #64748b;
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .header-content {
+    padding: 0 16px;
+  }
+
+  .article-main {
+    padding: 10px 0;
+  }
+
+  .title-input {
+    font-size: 28px;
+  }
+
+  .category-tag-section, .editor-section, .additional-section {
+    padding: 20px;
+  }
+
+  .editor-section .section-header,
+  .additional-section .section-header {
+    padding: 0;
+  }
+
+  .vditor-container {
+    padding: 0;
+  }
+
+  .action-btn {
+    padding: 8px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-right {
+    gap: 8px;
+  }
+
+  .action-btn {
+    padding: 8px 12px;
+    font-size: 14px;
+  }
+
+  .title-input {
+    font-size: 24px;
+  }
+
+  .options-row {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .option-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .option-radios {
+    width: 100%;
+  }
+}
+</style>

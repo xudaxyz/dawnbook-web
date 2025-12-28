@@ -1,0 +1,1142 @@
+<template>
+  <div class="article-detail-page">
+    <!-- 头部组件 -->
+    <Header/>
+
+    <!-- 中间正文区域 -->
+    <main class="article-detail-main">
+      <div class="article-detail-container">
+        <!-- 左侧文章内容区域 -->
+        <div class="article-content-main">
+          <!-- 文章内容区域 -->
+          <!-- 文章内容 -->
+          <div class="article-content-container" v-if="article">
+            <!-- 文章内容容器，包含固定操作按钮和正文内容 -->
+            <div class="article-content-wrapper">
+              <!-- 左侧固定操作按钮 -->
+              <div class="fixed-actions">
+                <div class="action-btn like-btn" @click="handleLike">
+                  <font-awesome-icon
+                      :icon="article.isLiked ? ['fas', 'thumbs-up'] : ['far', 'thumbs-up']"
+                      :class="{ 'active': article.isLiked }"
+                      class="icon-large"
+                  ></font-awesome-icon>
+                  <span class="action-text">{{ article.likeCount || 0 }}</span>
+                  <span class="action-label">点赞</span>
+                </div>
+                <div class="action-btn collect-btn" @click="handleCollect">
+                  <font-awesome-icon
+                      :icon="article.isCollected ? ['fas', 'star'] : ['far', 'star']"
+                      :class="{ 'active': article.isCollected }"
+                      class="icon-large"
+                  ></font-awesome-icon>
+                  <span class="action-text">{{ article.articleCollectCount || 0 }}</span>
+                  <span class="action-label">收藏</span>
+                </div>
+                <div class="action-btn share-btn" @click="handleShare">
+                  <font-awesome-icon
+                      icon="fas fa-share-alt"
+                      class="icon-large"
+                  ></font-awesome-icon>
+                  <span class="action-text">{{ article.shareCount || 0 }}</span>
+                  <span class="action-label">分享</span>
+                </div>
+              </div>
+
+              <!-- 文章正文内容 -->
+              <div class="article-main-content">
+                <!-- 文章标题 -->
+                <h1 class="article-title">{{ article.title }}</h1>
+
+                <!-- 作者信息栏 -->
+                <div class="article-meta">
+                  <div class="meta-left">
+                    <span class="user-name">{{ article.nickname || article.username || '' }}</span>
+                    <el-tag size="small" type="primary">{{ article.original ? '原创' : '转载' }}</el-tag>
+                    <span class="article-category">{{ article.categoryName }}</span>
+                    <span class="publish-time">{{ formatDate(article.publishTime) }}</span>
+                  </div>
+                  <div class="meta-right">
+                    <span class="stat-item">
+                      <i class="icon icon-eye icon-with-margin"></i>
+                      <span>{{ article.viewCount || 0 }} 浏览</span>
+                    </span>
+                    <span class="stat-item">
+                      <i class="icon icon-comment icon-with-margin"></i>
+                      <span>{{ article.commentCount || 0 }} 评论</span>
+                    </span>
+                    <span class="stat-item" @click="handleReport">
+                      <font-awesome-icon
+                          icon="fas fa-flag"
+                          class="icon-with-margin"
+                      ></font-awesome-icon>
+                      <span>举报</span>
+                    </span>
+                    <!-- 文章管理下拉菜单, 仅作者可见-->
+                    <el-dropdown v-if="isLoggedIn && userInfo && userInfo.id === article.userId" trigger="click">
+                      <el-button type="primary" size="small" class="edit-article-btn">
+                        管理
+                        <FontAwesomeIcon icon="fas fa-chevron-down"/>
+                      </el-button>
+                      <template #dropdown>
+                        <el-dropdown-menu>
+                          <el-dropdown-item @click="editArticle">
+                            修改
+                          </el-dropdown-item>
+                          <el-dropdown-item @click="deleteArticle" danger>
+                            删除
+                          </el-dropdown-item>
+                        </el-dropdown-menu>
+                      </template>
+                    </el-dropdown>
+                  </div>
+                </div>
+
+                <!-- 正文内容 -->
+                <div class="article-body vditor-reset" v-html="htmlContent" ref="articleBodyRef"></div>
+                <!-- 文章标签 -->
+                <div class="article-tags">
+                  <el-tag v-for="tag in article.tagList" :key="tag.id" size="default" effect="plain">
+                    {{ tag.name }}
+                  </el-tag>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-else class="loading-container">
+            <el-skeleton :rows="15" animated/>
+          </div>
+
+          <!-- 评论组件 -->
+          <div class="comments-section">
+            <Comments :article-id="articleId" :comment-count="article?.commentCount || 0"/>
+          </div>
+        </div>
+
+        <!-- 右侧作者相关信息区域-->
+        <div class="article-sidebar">
+          <!-- 作者信息卡片-->
+          <div class="sidebar-card user-card">
+            <el-skeleton :loading="userLoading" :rows="3" animated>
+              <div class="user-avatar">
+                <!-- 使用默认头像当用户头像为null或空字符串时 -->
+                <el-avatar :size="80" :src="article?.avatar"></el-avatar>
+              </div>
+              <div class="user-details">
+                <!-- 显示用户名或昵称, 如果有昵称优先显示昵称-->
+                <h3 class="user-name">{{ article?.nickname || article?.username || '未知用户' }}</h3>
+                <p class="user-bio">{{ article?.profile || '暂无简介' }}</p>
+                <el-button
+                    type="primary"
+                    size="small"
+                    class="follow-btn"
+                    @click="handleFollow"
+                    :loading="followLoading"
+                    :disabled="!article"
+                >
+                  {{ isFollowing ? '已关注' : '关注' }}
+                </el-button>
+              </div>
+            </el-skeleton>
+          </div>
+
+          <!-- 作者统计信息-->
+          <div class="sidebar-card stats-card">
+            <ElSkeleton :loading="userLoading" :rows="3" animated>
+              <div class="stats-container">
+                <div class="stats-item">
+                  <span class="stats-label">文章</span>
+                  <span class="stats-value">{{ formatNumber(article?.articleCount || 0) }}</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">粉丝</span>
+                  <span class="stats-value">{{ formatNumber(article?.fansCount || 0) }}</span>
+                </div>
+                <div class="stats-item">
+                  <span class="stats-label">关注</span>
+                  <span class="stats-value">{{ formatNumber(article?.followCount || 0) }}</span>
+                </div>
+              </div>
+            </ElSkeleton>
+          </div>
+
+          <!-- 相关文章 -->
+          <div class="sidebar-card related-card">
+            <h3 class="sidebar-title">相关文章</h3>
+            <div v-if="relatedArticles" class="related-articles">
+              <div v-for="item in relatedArticles" :key="item.id" class="related-article-item">
+                <a :href="`/article/${item.id}`" class="related-article-link" target="_blank">
+                  <h4 class="related-article-title">{{ item.title }}</h4>
+                  <p class="related-article-meta">
+                    <span class="related-date">{{ formatDate(item.publishTime) }}</span>
+                    <span class="related-views">{{ item.viewCount || 0 }} 浏览</span>
+                    <span class="related-views">{{ item.commentCount || 0 }} 评论</span>
+                  </p>
+                </a>
+              </div>
+            </div>
+            <div v-else class="no-related-articles">
+              <p>暂无相关文章</p>
+            </div>
+          </div>
+
+          <!-- 文章目录 -->
+          <div class="sidebar-card toc-card" v-if="tocItems.length > 0">
+            <h3 class="sidebar-title">文章目录</h3>
+            <div class="toc-content">
+              <ul class="toc-list">
+                <li
+                    v-for="item in tocItems"
+                    :key="item.id"
+                    class="toc-item"
+                    :class="{ 'active': activeTocId === item.id }"
+                    :style="{ paddingLeft: `${(item.level - 1) * 16}px` }"
+                    @click="scrollToHeading(item.id)"
+                >
+                  {{ item.text }}
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- 底部组件 -->
+    <Footer/>
+  </div>
+
+  <!-- 举报文章对话框-->
+  <el-dialog
+      v-model="showReportDialog"
+      title="举报文章"
+      width="500px"
+      destroy-on-close
+  >
+    <el-form>
+      <el-form-item label="举报原因" required>
+        <el-select v-model="reportReason" placeholder="请选择举报原因">
+          <el-option
+              v-for="reason in reportReasons"
+              :key="reason.value"
+              :label="reason.label"
+              :value="reason.value"
+          ></el-option>
+        </el-select>
+      </el-form-item>
+      <el-form-item label="举报描述">
+        <el-input
+            v-model="reportDescription"
+            type="textarea"
+            :rows="4"
+            placeholder="请详细描述您的举报原因，以便我们更好地处理"
+        ></el-input>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <span class="dialog-footer">
+        <el-button @click="showReportDialog = false">取消</el-button>
+        <el-button type="primary" @click="submitReport">提交举报</el-button>
+      </span>
+    </template>
+  </el-dialog>
+</template>
+
+<script setup>
+import {ref, computed, watchEffect, nextTick} from 'vue'
+import {useRoute, useRouter} from 'vue-router'
+import {
+  ElMessage,
+  ElTag,
+  ElAvatar,
+  ElInput,
+  ElButton,
+  ElSkeleton,
+  ElDropdown,
+  ElDropdownMenu,
+  ElDropdownItem
+} from 'element-plus'
+import Header from '../components/Header.vue'
+import Footer from '../components/Footer.vue'
+import Comments from '../components/Comments.vue'
+import {useAuth} from '../composables/useAuth'
+import {articleApi, userApi, articleLikeApi, articleCollectionApi} from '../api/all.js'
+import Vditor from 'vditor'
+// 引入Vditor样式文件以支持文章内容的正确显示
+import '../assets/vditor/css/index.css'
+import '../assets/vditor/vditor-light.css'
+import {formatDate} from "../utils/dateUtils.js";
+
+const route = useRoute()
+const router = useRouter()
+const article = ref(null)
+const loading = ref(true)
+const userLoading = ref(false)
+const relatedArticles = ref([])
+const articleId = computed(() => route.params.id)
+const htmlContent = ref('') // 用于存储转换后的HTML内容
+
+// 目录导航相关
+const tocItems = ref([]) // 目录项列表
+const activeTocId = ref('') // 当前激活的目录ID
+const articleBodyRef = ref(null) // 文章内容引用
+const headingObserver = ref(null) // 标题观察者
+
+// 关注状态
+const isFollowing = ref(false)
+const followLoading = ref(false)
+
+// 使用登录状态管理composable
+const {isLoggedIn, ensureLoggedIn, userInfo} = useAuth()
+
+// 将Markdown转换为HTML
+const renderVditorMarkdown = async (mdContent) => {
+  if (!mdContent) return ''
+  try {
+    return await Vditor.md2html(mdContent, {
+      markdown: {
+        mark: true, // 标记语法支持
+        footnotes: true, // 脚注支持
+        autoSpace: true, // 中英文自动加空格
+        codeSyntaxHighlight: true, // 代码语法高亮(核心)
+        listItemAlign: true, // 列表对齐
+        fixTermTypo: true, // 修正术语拼写
+        sanitize: true, // 防XSS注入(安全必备)
+        heading: true, // 标题渲染
+      }
+    })
+  } catch (error) {
+
+    return mdContent
+  }
+}
+
+// 提取文章标题生成目录
+const extractToc = () => {
+  if (!articleBodyRef.value) return
+
+  const headings = articleBodyRef.value.querySelectorAll('h1, h2, h3, h4, h5, h6')
+  const items = []
+
+  headings.forEach((heading, index) => {
+    const id = `heading-${index}`
+    const level = parseInt(heading.tagName.charAt(1))
+    const text = heading.textContent.trim()
+
+    // 为标题添加ID
+    heading.id = id
+
+    items.push({
+      id,
+      text,
+      level
+    })
+  })
+
+  tocItems.value = items
+
+  // 初始化标题观察者
+  initHeadingObserver()
+}
+
+// 滚动到指定标题
+const scrollToHeading = (id) => {
+  const heading = document.getElementById(id)
+  if (heading) {
+    heading.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    })
+  }
+}
+
+// 初始化标题观察观察者
+const initHeadingObserver = () => {
+  if (headingObserver.value) {
+    headingObserver.value.disconnect()
+  }
+
+  const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            activeTocId.value = entry.target.id
+          }
+        })
+      },
+      {
+        root: null,
+        rootMargin: '-80px 0px -80% 0px',
+        threshold: 0.1
+      }
+  )
+
+  if (articleBodyRef.value) {
+    const headings = articleBodyRef.value.querySelectorAll('h1, h2, h3, h4, h5, h6')
+    headings.forEach(heading => {
+      observer.observe(heading)
+    })
+  }
+
+  headingObserver.value = observer
+}
+
+
+watchEffect(() => {
+  if (htmlContent.value && articleBodyRef.value) {
+    nextTick(() => {
+      extractToc()
+    })
+  }
+})
+
+// 格式化数字, 超过1万显示为1.xx万
+const formatNumber = (num) => {
+  const number = Number(num) || 0
+
+  if (number >= 10000) {
+    // 保留1位小数
+    return (number / 10000).toFixed(1) + '万'
+  } else {
+    return number.toString()
+  }
+}
+
+// 编辑文章
+const editArticle = () => {
+  // 跳转到写文章页面, 并带上文章ID参数
+  router.push({
+    path: '/write-article',
+    query: {id: articleId.value}
+  })
+}
+
+// 删除文章
+const deleteArticle = async () => {
+  try {
+    const result = await articleApi.deleteArticle(articleId.value)
+    if (result.code === 200) {
+      ElMessage.success('文章删除成功')
+      // 删除成功后跳转到首页
+      await router.push('/')
+    } else {
+      ElMessage.error(result.message || '删除失败')
+    }
+  } catch (error) {
+    ElMessage.error('删除文章失败')
+  }
+}
+
+// 点赞文章
+const handleLike = async () => {
+  if (!ensureLoggedIn()) {
+    return
+  }
+
+  try {
+    const result = await articleLikeApi.likeArticle(articleId.value)
+    if (result.code === 200) {
+      article.value.isLiked = !article.value.isLiked
+      article.value.likeCount = (article.value.likeCount || 0) + (article.value.isLiked ? 1 : -1)
+      ElMessage.success(article.value.isLiked ? '点赞成功' : '取消点赞成功')
+    } else {
+      ElMessage.error(result.message || '操作失败')
+    }
+  } catch (error) {
+
+    ElMessage.error('点赞失败, 请稍后重试')
+  }
+}
+
+// 收藏文章
+const handleCollect = async () => {
+  if (!ensureLoggedIn()) {
+    return
+  }
+
+  try {
+    let result
+    if (article.value.isCollected) {
+      result = await articleCollectionApi.unCollectArticle(articleId.value)
+    } else {
+      result = await articleCollectionApi.collectArticle(articleId.value)
+    }
+
+    if (result.code === 200) {
+      article.value.isCollected = !article.value.isCollected
+      article.value.collectCount = (article.value.collectCount || 0) + (article.value.isCollected ? 1 : -1)
+      ElMessage.success(article.value.isCollected ? '收藏成功' : '取消收藏成功')
+    } else {
+      ElMessage.error(result.message || '操作失败')
+    }
+  } catch (error) {
+
+    ElMessage.error('收藏失败, 请稍后重试')
+  }
+}
+
+// 分享文章
+const handleShare = async () => {
+  try {
+    const result = await articleApi.shareArticle(articleId.value)
+
+    if (result.code === 200) {
+      // 更新本地文章的分享数
+      article.value.shareCount = (article.value.shareCount || 0) + 1
+
+      // 实现复制链接功能
+      const articleUrl = `${window.location.origin}/article/${articleId.value}`
+      await navigator.clipboard.writeText(articleUrl)
+
+      ElMessage.success('分享成功, 链接已复制到剪贴板')
+    } else {
+      ElMessage.error(result.message || '分享失败')
+    }
+  } catch (error) {
+
+    ElMessage.error('分享失败, 请稍后重试')
+  }
+}
+
+// 举报文章
+const showReportDialog = ref(false)
+const reportReason = ref(null)
+const reportDescription = ref('')
+const reportReasons = [
+  {value: 0, label: '违规内容'},
+  {value: 1, label: '广告垃圾'},
+  {value: 2, label: '政治敏感'},
+  {value: 3, label: '其他'}
+]
+
+// 打开举报对话框
+const handleReport = () => {
+  if (!ensureLoggedIn()) {
+    return
+  }
+  reportReason.value = null
+  reportDescription.value = ''
+  showReportDialog.value = true
+}
+
+// 提交举报
+const submitReport = async () => {
+  if (!reportReason.value) {
+    ElMessage.warning('请选择举报原因')
+    return
+  }
+
+  try {
+    const result = await articleApi.submitReport(
+        articleId.value,
+        reportReason.value,
+        reportDescription.value
+    )
+
+    if (result.code === 200) {
+      ElMessage.success('举报提交成功, 我们会尽快处理')
+      showReportDialog.value = false
+    } else {
+      ElMessage.error(result.message || '举报提交失败, 请稍后重试')
+    }
+  } catch (error) {
+    ElMessage.error('举报提交失败, 请稍后重试')
+  }
+}
+
+// 关注/取消关注用户
+const handleFollow = async () => {
+  if (!ensureLoggedIn()) {
+    return
+  }
+
+  try {
+    followLoading.value = true
+
+    let result
+    if (isFollowing.value) {
+      // 取消关注
+      result = await userApi.unfollowUser(article.value.userId)
+    } else {
+      // 关注
+      result = await userApi.followUser(article.value.userId)
+    }
+
+    if (result.code === 200) {
+      isFollowing.value = !isFollowing.value
+      ElMessage.success(isFollowing.value ? '关注成功' : '取消关注成功')
+    } else {
+      ElMessage.error(result.message || '操作失败')
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '关注操作失败, 请稍后再试')
+  } finally {
+    followLoading.value = false
+  }
+}
+
+// 检查关注状态
+const checkFollowStatus = async () => {
+  if (!isLoggedIn.value || !article.value) {
+    return
+  }
+
+  try {
+    const result = await userApi.checkFollowStatus(article.value.userId)
+    if (result.code === 200) {
+      isFollowing.value = result.data
+    }
+  } catch (error) {
+
+  }
+}
+
+// 加载文章详情
+const loadArticleDetail = async () => {
+  loading.value = true
+  userLoading.value = true
+  try {
+    const result = await articleApi.getArticleDetailById(articleId.value)
+    console.log("result", result)
+    // 检查返回结果格�?
+    if (result.code !== 200) {
+      ElMessage.error(result.message || '加载失败: 数据格式错误')
+      return
+    }
+    article.value = result.data
+    relatedArticles.value = result.data.relatedArticles || [] // 当前用户的相关文章
+
+    // 检查关注状态
+    await checkFollowStatus()
+  } catch (error) {
+    ElMessage.error('加载文章详情失败')
+  } finally {
+    loading.value = false
+    userLoading.value = false
+  }
+}
+
+// 监听路由参数变化, 重新加载文章详情
+watchEffect(async () => {
+  if (articleId.value) {
+    // 优先获取文章详情
+    await loadArticleDetail()
+    // 转换Markdown为HTML
+    if (article.value && article.value.content !== null) {
+      htmlContent.value = await renderVditorMarkdown(article.value.content)
+    } else {
+      htmlContent.value = ''
+    }
+  }
+})
+</script>
+
+<style scoped>
+.article-detail-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #f5f7fa;
+}
+
+.article-detail-main {
+  flex: 1;
+  padding: 20px 0;
+}
+
+.article-detail-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 20px;
+  display: flex;
+  flex-direction: row;
+  gap: 24px;
+}
+
+.article-content-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.article-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 20px;
+  line-height: 1.5;
+}
+
+.article-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #e7eaea;
+  font-size: 14px;
+  color: #606266;
+  width: 100%;
+}
+
+.meta-left, .meta-right {
+  display: flex;
+  align-items: center;
+}
+
+.meta-left > * {
+  margin-right: 12px;
+}
+
+.meta-right > * {
+  margin-left: 12px;
+}
+
+.user-name {
+  font-weight: 500;
+  color: #303133;
+}
+
+.publish-time {
+  color: #909399;
+}
+
+.article-category {
+  color: #606266;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #606266;
+}
+
+.icon {
+  color: #c0c4cc;
+  font-size: 16px;
+}
+
+.article-tags {
+  margin: 0 12px 12px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.article-body {
+  font-size: 16px;
+  line-height: 2;
+  color: #303133;
+  margin-bottom: 40px;
+}
+
+/* 文章内容容器 */
+.article-content-container {
+  display: flex;
+  gap: 20px;
+}
+
+/* 右侧边栏目录样式 */
+.toc-card {
+  background-color: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  margin-bottom: 10px;
+}
+
+.toc-card .sidebar-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.toc-content {
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.toc-item {
+  padding: 6px 0;
+  cursor: pointer;
+  font-size: 14px;
+  color: #606266;
+  transition: all 0.3s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toc-item:hover {
+  color: #1890ff;
+}
+
+.toc-item.active {
+  color: #1890ff;
+  font-weight: 500;
+}
+
+/* 文章主要内容样式 */
+.article-main-content {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+
+.article-content-wrapper {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.fixed-actions {
+  position: sticky;
+  top: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  z-index: 100;
+  background: transparent;
+  padding: 10px 5px;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  flex-shrink: 0;
+  min-width: 60px;
+  margin-left: 0;
+  margin-right: 15px;
+}
+
+.action-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  min-width: 50px;
+}
+
+.action-btn:hover {
+  background-color: #f5f5f5;
+  transform: translateY(0);
+}
+
+.icon-large {
+  font-size: 18px;
+  color: #888;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover .icon-large {
+  transform: scale(1.05);
+  color: #1890ff;
+}
+
+.action-btn .icon-large.active {
+  color: #1890ff;
+}
+
+.action-text {
+  font-size: 14px;
+  font-weight: 500;
+  color: #666;
+  line-height: 1;
+}
+
+.action-label {
+  font-size: 11px;
+  color: #999;
+  text-align: center;
+  line-height: 1;
+}
+
+@media (max-width: 768px) {
+  .fixed-actions {
+    display: none;
+  }
+}
+
+.article-body h1,
+.article-body h2,
+.article-body h3,
+.article-body h4,
+.article-body h5,
+.article-body h6 {
+  margin: 32px 0 16px;
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.article-body h1 {
+  font-size: 24px;
+}
+
+.article-body h2 {
+  font-size: 22px;
+}
+
+.article-body h3 {
+  font-size: 20px;
+}
+
+.article-body h4 {
+  font-size: 18px;
+}
+
+.article-body h5 {
+  font-size: 16px;
+}
+
+.article-body h6 {
+  font-size: 14px;
+}
+
+.article-body p {
+  margin-bottom: 20px;
+  text-align: justify;
+}
+
+.article-body ul,
+.article-body ol {
+  margin-bottom: 20px;
+  padding-left: 28px;
+}
+
+.article-body li {
+  margin-bottom: 10px;
+}
+
+.article-body img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 24px auto;
+  border-radius: 4px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.article-sidebar {
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar-card {
+  background-color: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+  margin-bottom: 10px;
+}
+
+.sidebar-card:last-child {
+  margin-bottom: 0;
+}
+
+.sidebar-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.user-avatar {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.user-details {
+  text-align: center;
+}
+
+.user-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #303133;
+}
+
+.user-bio {
+  font-size: 14px;
+  color: #606266;
+  margin-bottom: 16px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.follow-btn {
+  width: 100%;
+}
+
+.stats-card {
+  background-color: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 0 20px;
+}
+
+.stats-container {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  width: 100%;
+}
+
+.stats-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 33.33%;
+  padding: 10px 0;
+}
+
+.stats-label {
+  color: #606266;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+
+.stats-value {
+  color: #303133;
+  font-weight: 500;
+  font-size: 18px;
+}
+
+.related-articles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.related-article-item {
+  border-bottom: 1px dotted #ebeef5;
+}
+
+.related-article-item:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.related-article-link {
+  text-decoration: none;
+  color: #303133;
+  transition: color 0.3s;
+}
+
+.related-article-link:hover {
+  color: #409eff;
+}
+
+.related-article-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.6;
+  margin-bottom: 8px;
+  display: -webkit-box;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.related-article-meta {
+  font-size: 12px;
+  color: #909399;
+  display: flex;
+  justify-content: space-between;
+}
+
+.loading-container {
+  background-color: #ffffff;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  padding: 24px;
+}
+
+.no-related-articles {
+  text-align: center;
+  padding: 40px 0;
+  color: #909399;
+  font-size: 14px;
+}
+
+.comments-section {
+  margin-top: 32px;
+  padding: 24px 5px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+  width: 100%;
+}
+
+@media (max-width: 1024px) {
+  .article-detail-container {
+    gap: 16px;
+  }
+
+  .article-sidebar {
+    width: 250px;
+  }
+
+  .article-title {
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 768px) {
+  .article-detail-container {
+    flex-direction: column;
+    padding: 0 15px;
+  }
+
+  .article-sidebar {
+    width: 100%;
+  }
+
+  .article-title {
+    font-size: 24px;
+  }
+
+  .article-meta {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .meta-left, .meta-right {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .meta-left > * {
+    margin-right: 8px;
+  }
+
+  .meta-right > * {
+    margin-left: 8px;
+  }
+}
+</style>

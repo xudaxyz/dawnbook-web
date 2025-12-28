@@ -1,0 +1,52 @@
+// 认证相关API服务（前后台共用）
+import { request } from '../../core/request';
+
+/**
+ * 获取验证码
+ * @returns {Promise} - 验证码数据
+ */
+export const getCaptcha = () => {
+    return request({
+        url: '/auth/captcha',
+        method: 'GET'
+    });
+};
+
+/**
+ * 发送邮箱验证码
+ * @param {Object} data - 邮箱验证码请求数据
+ * @returns {Promise} - 发送结果
+ */
+export const sendEmailVerificationCode = (data) => {
+    return request({
+        url: '/auth/send-email-code',
+        method: 'POST',
+        data
+    });
+};
+
+/**
+ * 刷新访问令牌
+ * @returns {Promise} - 刷新结果
+ */
+export const refreshToken = () => {
+    return request({
+        url: `/auth/refresh`,
+        method: 'POST',
+        headers: {
+            // 使用RefreshToken进行认证
+            'Authorization': `Bearer ${localStorage.getItem('refreshToken')}`
+        },
+        data: {}
+    });
+};
+
+// 认证相关API集合
+export const authApi = {
+    getCaptcha,
+    sendEmailVerificationCode,
+    refreshToken
+};
+
+// 默认导出
+export default authApi;

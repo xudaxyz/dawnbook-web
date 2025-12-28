@@ -1,0 +1,814 @@
+<template>
+  <MainLayout class="my-articles-layout">
+    <div class="my-articles-container">
+      <!-- 顶部标题和操作区 -->
+      <div class="page-header">
+        <h1 class="page-title">我的创作</h1>
+        <el-button
+            type="primary"
+            @click="createArticle"
+            class="create-btn"
+        >
+          <font-awesome-icon :icon="['fas', 'pen-to-square']"></font-awesome-icon>
+          发布文章
+        </el-button>
+      </div>
+
+      <!-- 筛选和搜索-->
+      <div class="article-filter">
+        <el-card class="filter-card" shadow="never">
+          <!-- 状态标签页和搜索栏 -->
+          <div class="filter-header">
+            <!-- 状态标签页 -->
+            <el-tabs v-model="activeTab" @tab-change="handleTabChange" class="status-tabs">
+              <el-tab-pane label="全部创作" name="全部创作"></el-tab-pane>
+              <el-tab-pane label="已发布" name="已发布"></el-tab-pane>
+              <el-tab-pane label="草稿箱" name="草稿箱"></el-tab-pane>
+              <el-tab-pane label="回收站" name="回收站"></el-tab-pane>
+            </el-tabs>
+
+            <!-- 搜索-->
+            <div class="search-container">
+              <el-input
+                  v-model="searchQuery"
+                  placeholder="搜索创作标题或内容"
+                  clearable
+                  @keyup.enter="handleSearch"
+                  class="search-input"
+              >
+                <template #append>
+                  <el-button type="primary" @click="handleSearch">
+                    搜索
+                  </el-button>
+                </template>
+              </el-input>
+            </div>
+          </div>
+        </el-card>
+      </div>
+
+      <!-- 文章列表 -->
+      <div class="article-list">
+        <el-empty v-if="articles.length === 0" description="暂无创作" class="empty-articles"/>
+
+        <el-card
+            v-for="article in articles"
+            :key="article.articleId"
+            class="article-item"
+            shadow="hover"
+        >
+          <div class="article-header">
+            <h3 class="article-title">{{ article.title }}</h3>
+            <div class="article-status" :class="getStatusClass(article.status)">
+              {{ getStatusText(article.status) }}
+            </div>
+          </div>
+
+          <div class="article-meta">
+            <span class="meta-item">
+              <font-awesome-icon :icon="['fas', 'calendar']" class="meta-icon"></font-awesome-icon>
+              {{ formatDate(article.createTime) }}
+            </span>
+            <span class="meta-item">
+              <font-awesome-icon :icon="['fas', 'eye']" class="meta-icon"></font-awesome-icon>
+              {{ article.viewCount || 0 }} 阅读
+            </span>
+            <span class="meta-item">
+              <font-awesome-icon :icon="['fas', 'comment-dots']" class="meta-icon"></font-awesome-icon>
+              {{ article.commentCount || 0 }} 评论
+            </span>
+            <span class="meta-item" v-if="article.category">
+              <el-tag size="small" effect="light">{{ article.category }}</el-tag>
+            </span>
+          </div>
+
+          <div class="article-summary" v-if="article.summary">
+            {{ article.summary }}
+          </div>
+          <div class="article-summary" v-else>
+            暂无简介
+          </div>
+
+          <div class="article-actions">
+            <el-button
+                type="success"
+                link
+                @click="viewArticle(article.id)"
+                class="action-btn view-btn"
+            >
+              <font-awesome-icon :icon="['fas', 'eye']" class="btn-icon"></font-awesome-icon>
+              查看
+            </el-button>
+            <el-button
+                type="primary"
+                link
+                @click="editArticle(article.id)"
+                class="action-btn edit-btn"
+            >
+              <font-awesome-icon :icon="['fas', 'pen-to-square']" class="btn-icon"></font-awesome-icon>
+              编辑
+            </el-button>
+            <el-button
+                type="danger"
+                link
+                @click="deleteArticle(article.id)"
+                class="action-btn delete-btn"
+            >
+              <font-awesome-icon :icon="['fas', 'trash']" class="btn-icon"></font-awesome-icon>
+              删除
+            </el-button>
+          </div>
+        </el-card>
+      </div>
+
+      <!-- 分页 -->
+      <div class="pagination" v-if="articles.length > 0">
+        <el-pagination
+            v-model:current-page="currentPage"
+            v-model:page-size="pageSize"
+            :page-sizes="[10, 20, 50]"
+            layout="total, sizes, prev, pager, next, jumper"
+            :total="total"
+            @size-change="handleSizeChange"
+            @current-change="handleCurrentChange"
+            background
+        />
+      </div>
+    </div>
+  </MainLayout>
+</template>
+
+<script setup>
+import {ref, reactive, onMounted} from 'vue'
+import {useRouter} from 'vue-router'
+import {ElMessage, ElMessageBox} from 'element-plus'
+
+import {articleApi} from '../api/all.js'
+import {useAuth} from '../composables/useAuth.js'
+import MainLayout from '../components/layout/MainLayout.vue'
+import {formatDate} from '../utils/dateUtils.js'
+
+const router = useRouter()
+const activeTab = ref('全部创作')
+const searchQuery = ref('')
+const articles = ref([])
+const currentPage = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
+
+// 获取当前登录用户信息
+const {userInfo, isLoggedIn, checkLoginStatus} = useAuth()
+
+// 获取文章列表
+const getArticles = async () => {
+  try {
+    // 检查用户是否已登录
+    if (!userInfo.value || !userInfo.value.id) {
+      ElMessage.error('用户未登录')
+      return
+    }
+
+    // 根据标签获取对应的状态
+    let status = null
+    let isRecycled = false
+    if (activeTab.value === '已发布') {
+      status = 1
+    } else if (activeTab.value === '草稿箱') {
+      status = 0
+    } else if (activeTab.value === '回收站') {
+      isRecycled = true
+    } // 全部创作则status为null
+
+    // 调用后端 API 获取文章列表 - 传递当前登录用户的ID、状态、搜索关键词和分页参数
+    const response = await articleApi.getUserArticles(userInfo.value.id, {
+      pageNum: currentPage.value,
+      pageSize: pageSize.value,
+      status: status,
+      keyword: searchQuery.value,
+      isRecycled: isRecycled
+    })
+
+    if (response.code === 200) {
+      articles.value = response.data.record || []
+      total.value = response.data.total || 0
+    } else {
+      ElMessage.error(response.message || '获取文章列表失败')
+    }
+  } catch (error) {
+    ElMessage.error('获取文章列表失败' + error.message)
+  }
+}
+
+// 发布新文章
+const createArticle = () => {
+  router.push('/article/edit')
+}
+
+// 编辑文章
+const editArticle = (id) => {
+  router.push(`/article/edit?id=${id}`)
+}
+
+// 查看文章
+const viewArticle = (id) => {
+  router.push(`/article/${id}`)
+}
+
+// 预览文章
+const previewArticle = (id) => {
+  router.push(`/article/preview/${id}`)
+}
+
+// 删除文章(逻辑删除, 移至回收站)
+const deleteArticle = (id) => {
+  ElMessageBox.confirm('确定要删除这篇文章吗？删除后将移至回收站', '删除确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'warning'
+  }).then(async () => {
+    try {
+      const response = await articleApi.deleteArticle(id)
+
+      if (response.code === 200) {
+        // 重新加载最新的文章列表, 确保数据一致
+        await getArticles()
+        ElMessage.success('文章已删除至回收站')
+      } else {
+        ElMessage.error(response.message || '删除文章失败')
+      }
+    } catch (error) {
+      ElMessage.error('删除文章失败' + error.message)
+    }
+  }).catch(() => {
+    // 取消删除
+  })
+}
+
+// 恢复文章（从回收站恢复）
+const restoreArticle = (id) => {
+  ElMessageBox.confirm('确定要恢复这篇文章吗?', '恢复确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'info'
+  }).then(async () => {
+    try {
+      // 调用后端 API 恢复文章
+      const response = await articleApi.restoreArticle(id)
+
+      if (response.code === 200) {
+        // 重新加载最新的文章列表, 确保数据一致
+        await getArticles()
+        ElMessage.success('文章已恢复')
+      } else {
+        ElMessage.error(response.message || '恢复文章失败')
+      }
+    } catch (error) {
+      ElMessage.error('恢复文章失败' + error.message)
+    }
+  }).catch(() => {
+    // 取消恢复
+  })
+}
+
+// 彻底删除文章（物理删除）
+const permanentlyDeleteArticle = (id) => {
+  ElMessageBox.confirm('确定要彻底删除这篇文章吗？此操作不可恢复', '彻底删除确认', {
+    confirmButtonText: '确定',
+    cancelButtonText: '取消',
+    type: 'danger'
+  }).then(async () => {
+    try {
+      // 调用后端 API 彻底删除文章
+      const response = await articleApi.permanentlyDeleteArticle(id)
+
+      if (response.code === 200) {
+        // 重新加载最新的文章列表，确保数据一致
+        await getArticles()
+        ElMessage.success('文章已彻底删除')
+      } else {
+        ElMessage.error(response.message || '彻底删除文章失败')
+      }
+    } catch (error) {
+      ElMessage.error('彻底删除文章失败, 请联系管理员' + error.message)
+    }
+  }).catch(() => {
+    // 取消彻底删除
+  })
+}
+
+// 处理标签切换
+const handleTabChange = () => {
+  currentPage.value = 1
+  getArticles()
+}
+
+// 处理搜索
+const handleSearch = () => {
+  currentPage.value = 1
+  getArticles()
+}
+
+// 处理分页大小变化
+const handleSizeChange = (size) => {
+  pageSize.value = size
+  getArticles()
+}
+
+// 处理页码变化
+const handleCurrentChange = (current) => {
+  currentPage.value = current
+  getArticles()
+}
+
+// 获取状态样式类
+const getStatusClass = (status) => {
+  const classMap = {
+    0: 'status-draft',
+    1: 'status-published',
+    2: 'status-recycled',
+    3: 'status-reviewing'
+  }
+  return classMap[status] || ''
+}
+
+// 获取文章状态
+const getStatusText = () => {
+  const textMap = {
+    0: '草稿箱',
+    1: '已发布',
+    2: '已删除',
+    3: '审核中'
+  }
+  return textMap || '未知状态'
+}
+
+// 组件挂载时获取文章列表
+onMounted(async () => {
+  // 确保用户信息已加载
+  const loginResult = await checkLoginStatus()
+
+  // 只有登录后才获取文章列表
+  if (isLoggedIn.value && userInfo.value && userInfo.value.id) {
+    await getArticles()
+  } else {
+
+    ElMessage.warning('请先登录')
+    // 跳转到登录页
+    await router.push('/login')
+  }
+})
+</script>
+
+<style scoped>
+/* 隐藏左右侧边栏，只显示中间内容区 */
+.my-articles-layout :deep(.left-sidebar),
+.my-articles-layout :deep(.right-sidebar) {
+  display: none !important;
+}
+
+/* 调整中间内容区为100%宽度 */
+.my-articles-layout :deep(.main-content) {
+  grid-template-columns: 1fr !important;
+  gap: 0 !important;
+  background-color: #f5f7fa;
+}
+
+.my-articles-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 60px;
+  min-height: calc(100vh - 100px);
+}
+
+/* 页面头部 */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ebeef5;
+}
+
+.page-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: #303133;
+  letter-spacing: -0.3px;
+}
+
+.create-btn {
+  border-radius: 6px;
+  padding: 10px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  background-color: #667eea;
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.create-btn:hover {
+  background-color: #5c6bc0;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.article-filter {
+  margin-bottom: 24px;
+}
+
+.filter-card {
+  border: none;
+  border-radius: 8px;
+  background-color: #ffffff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.filter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 20px;
+}
+
+/* 状态标签页 */
+.status-tabs {
+  flex: 1;
+  min-width: 300px;
+}
+
+.status-tabs :deep(.el-tabs__nav) {
+  border-bottom: 1px solid #ebeef5;
+}
+
+.status-tabs :deep(.el-tabs__item) {
+  font-size: 15px;
+  font-weight: 500;
+  color: #606266;
+  padding: 12px 24px;
+  transition: all 0.2s ease;
+}
+
+.status-tabs :deep(.el-tabs__item:hover) {
+  color: #667eea;
+}
+
+.status-tabs :deep(.el-tabs__item.is-active) {
+  color: #667eea;
+  font-weight: 600;
+}
+
+.status-tabs :deep(.el-tabs__active-bar) {
+  background-color: #667eea;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.search-container {
+  display: flex;
+  align-items: center;
+}
+
+.search-input {
+  width: 400px;
+}
+
+.search-input :deep(.el-input__wrapper) {
+  height: 40px;
+  border-radius: 20px;
+  border: 1px solid #e4e7ed;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  background-color: #ffffff;
+  padding: 0 16px;
+}
+
+.search-input :deep(.el-input__wrapper:hover) {
+  border-color: #667eea;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+}
+
+.search-input :deep(.el-input__wrapper.is-focus) {
+  border-color: #667eea;
+  box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+
+.search-input :deep(.el-input__inner) {
+  height: 40px;
+  line-height: 40px;
+  font-size: 14px;
+  color: #303133;
+  border: none;
+  background: transparent;
+}
+
+.search-input :deep(.el-button) {
+  height: 42px;
+  padding: 0 24px;
+  margin-left: -40px;
+  border-radius: 0 20px 20px 0;
+  background-color: #667eea;
+  color: #ffffff;
+  border: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  box-shadow: none;
+}
+
+.search-input :deep(.el-button:hover) {
+  background-color: #5c6bc0;
+  transform: none;
+  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+}
+
+.search-input :deep(.el-button:active) {
+  background-color: #4c51bf;
+  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+}
+
+.search-input :deep(.el-input-group__append) {
+  background-color: transparent;
+  border: none;
+  padding: 0;
+}
+
+.article-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.empty-articles {
+  background-color: #ffffff;
+  border-radius: 8px;
+  padding: 60px 0;
+  margin-top: 20px;
+}
+
+.article-item {
+  border-radius: 8px;
+  border: 1px solid #ebeef5;
+  box-shadow: none;
+  transition: all 0.3s ease;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.article-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  border-color: #e0e6ed;
+}
+
+.article-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  gap: 20px;
+}
+
+.article-title {
+  font-size: 19px;
+  font-weight: 600;
+  color: #303133;
+  flex: 1;
+  margin: 0;
+  line-height: 1.5;
+  transition: color 0.2s ease;
+}
+
+.article-title:hover {
+  color: #667eea;
+}
+
+.article-status {
+  padding: 6px 14px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 500;
+  align-self: center;
+  transition: all 0.2s ease;
+}
+
+.status-published {
+  background-color: #f0f9ff;
+  color: #1890ff;
+}
+
+.status-draft {
+  background-color: #f6ffed;
+  color: #52c41a;
+}
+
+.status-recycled {
+  background-color: #fff2e8;
+  color: #fa8c16;
+}
+
+.status-reviewing {
+  background-color: #fffbe6;
+  color: #faad14;
+}
+
+.article-meta {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 16px;
+  color: #909399;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: color 0.2s ease;
+}
+
+.meta-item:hover {
+  color: #667eea;
+}
+
+.meta-icon {
+  font-size: 12px;
+  color: #c0c4cc;
+  transition: color 0.2s ease;
+}
+
+.meta-item:hover .meta-icon {
+  color: #667eea;
+}
+
+.article-summary {
+  color: #606266;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  font-size: 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.article-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #f5f7fa;
+}
+
+.action-btn {
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  padding: 4px 0;
+}
+
+.action-btn .btn-icon {
+  font-size: 12px;
+  margin-right: 4px;
+}
+
+.edit-btn {
+  color: #667eea;
+}
+
+.edit-btn:hover {
+  color: #5c6bc0;
+}
+
+.view-btn {
+  color: #67c23a;
+}
+
+.view-btn:hover {
+  color: #529b2e;
+}
+
+.preview-btn {
+  color: #e6a23c;
+}
+
+.preview-btn:hover {
+  color: #d48806;
+}
+
+.delete-btn {
+  color: #f56c6c;
+}
+
+.delete-btn:hover {
+  color: #cf4647;
+}
+
+.pagination {
+  margin-top: 32px;
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+  background-color: #ffffff;
+  border-radius: 8px;
+  margin-bottom: 20px;
+}
+
+.pagination :deep(.el-pagination__total) {
+  color: #606266;
+  font-size: 13px;
+}
+
+.pagination :deep(.el-pagination__sizes .el-input__wrapper) {
+  border-radius: 6px;
+}
+
+@media (max-width: 768px) {
+  .my-articles-container {
+    padding: 20px;
+    background-color: #ffffff;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 16px;
+  }
+
+  .page-title {
+    font-size: 24px;
+  }
+
+  .create-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .filter-card {
+    padding: 20px;
+  }
+
+  .search-input {
+    width: 100%;
+  }
+
+  .article-header {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .article-title {
+    font-size: 17px;
+  }
+
+  .article-meta {
+    gap: 16px;
+    font-size: 12px;
+  }
+
+  .article-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .pagination {
+    padding: 20px;
+    margin-bottom: 0;
+  }
+
+  .status-tabs :deep(.el-tabs__item) {
+    font-size: 14px;
+    padding: 12px 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .my-articles-container {
+    padding: 15px;
+  }
+
+  .filter-card {
+    padding: 16px;
+  }
+
+  .article-meta {
+    gap: 12px;
+  }
+
+  .article-actions {
+    gap: 10px;
+  }
+
+  .action-btn {
+    font-size: 12px;
+  }
+}
+</style>
