@@ -178,7 +178,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElButton, ElInput, ElAvatar, ElMessage } from 'element-plus'
 
-import { useAuth } from '../composables/useAuth'
+import { useAuthStore } from '../stores/auth'
 import { commentApi } from '../api/all.js'
 import { formatRelativeTime } from '../utils/dateUtils.js'
 
@@ -199,8 +199,7 @@ const newComment = ref({content: '', replies: {}})
 const replyingCommentId = ref(null)
 const editComment = ref('')
 
-// 使用登录状态管理composable
-const { isLoggedIn, ensureLoggedIn, userInfo } = useAuth()
+const authStore = useAuthStore()
 
 // 加载文章评论
 const loadComments = async () => {
@@ -263,7 +262,7 @@ const findComment = (commentId) => {
 // 回复评论
 const replyComment = async (commentId) => {
   // 检查用户是否登录, 未登录则跳转到登录页面
-  if (!ensureLoggedIn()) {
+  if (!authStore.ensureLoggedIn()) {
     return
   }
 
@@ -314,7 +313,7 @@ const replyComment = async (commentId) => {
 // 点赞评论
 const likeCommentAction = async (commentId) => {
   // 检查用户是否登录, 未登录则跳转到登录页面
-  if (!ensureLoggedIn()) {
+  if (!authStore.ensureLoggedIn()) {
     return
   }
 
@@ -355,7 +354,7 @@ const likeCommentAction = async (commentId) => {
 
 // 取消点赞评论
 const unlikeCommentAction = async (commentId) => {
-  if (!ensureLoggedIn()) {
+  if (!authStore.ensureLoggedIn()) {
     return
   }
 
@@ -487,7 +486,7 @@ const findCommentById = (commentId) => {
 
 // 切换回复模式
 const toggleReply = (commentId) => {
-  if (!ensureLoggedIn()) {
+  if (!authStore.ensureLoggedIn()) {
     return
   }
   
@@ -517,7 +516,7 @@ const toggleEdit = (comment) => {
 
 // 提交评论
 const submitComment = async () => {
-  if (!ensureLoggedIn()) {
+  if (!authStore.ensureLoggedIn()) {
     return
   }
 

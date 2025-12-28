@@ -55,7 +55,7 @@
 
       <div class="user-actions">
         <!-- 未登录状态显示登录注册按钮-->
-        <template v-if="!isLoggedIn">
+        <template v-if="!authStore.isLoggedIn">
           <el-button type="primary" size="default" @click="handleLogin">登录</el-button>
           <el-button type="success" size="default" @click="handleRegister">注册</el-button>
         </template>
@@ -71,9 +71,9 @@
           </el-tooltip>
           
           <!-- 主题切换按钮 -->
-          <el-tooltip :content="isDarkMode ? '切换日间模式' : '切换夜间模式'" placement="bottom" effect="dark">
-            <div class="theme-toggle" @click="toggleTheme">
-              <font-awesome-icon :icon="isDarkMode ? ['fas', 'fa-sun'] : ['fas', 'moon']" size="1x"></font-awesome-icon>
+          <el-tooltip :content="themeStore.isDarkMode ? '切换日间模式' : '切换夜间模式'" placement="bottom" effect="dark">
+            <div class="theme-toggle" @click="themeStore.toggleTheme">
+              <font-awesome-icon :icon="themeStore.isDarkMode ? ['fas', 'fa-sun'] : ['fas', 'moon']" size="1x"></font-awesome-icon>
             </div>
           </el-tooltip>
           
@@ -81,11 +81,11 @@
             <div class="user-avatar" @click.stop="toggleUserDropdown">
               <!-- 使用用户头像，如果没有则显示默认头像 -->
               <img
-                  :src="userInfo.avatar"
+                  :src="authStore.userInfo.avatar"
                   alt="用户头像"
                   class="avatar-img"
               />
-              <span class="username">{{ userInfo.username || '用户' }}</span>
+              <span class="username">{{ authStore.userInfo.username || '用户' }}</span>
               <i class="el-icon-arrow-down"></i>
               
               <!-- 用户下拉菜单 -->
@@ -144,7 +144,7 @@
               </router-link>
             </li>
             <!-- 移动端未登录状态-->
-            <template v-if="!isLoggedIn">
+            <template v-if="!authStore.isLoggedIn">
               <li>
                 <el-button type="primary" size="small" @click="handleLogin; showMobileMenu = false">登录</el-button>
               </li>
@@ -190,8 +190,8 @@
 <script setup>
 import {ref, computed, watch, onMounted, onBeforeUnmount} from 'vue'
 import {useRouter, useRoute} from 'vue-router'
-import {useAuth} from '../composables/useAuth'
-import {useTheme} from '../composables/useTheme'
+import { useAuthStore } from '../stores/auth'
+import { useThemeStore } from '../stores/theme'
 
 // 导入相关API
 import * as notificationApi from '../api/services/front/notification'
@@ -206,11 +206,11 @@ const showMobileMenu = ref(false)
 const showUserDropdown = ref(false)
 const unreadCount = ref(0)
 
-// 使用登录状态管理composable
-const {isLoggedIn, userInfo, checkLoginStatus, logout} = useAuth()
+// 使用登录状态管理Pinia store
+const authStore = useAuthStore()
 
-// 使用主题管理composable
-const {isDarkMode, toggleTheme} = useTheme()
+// 使用主题管理Pinia store
+const themeStore = useThemeStore()
 
 // 计算当前激活的导航栏
 const activeNav = computed(() => {
@@ -228,7 +228,7 @@ const activeNav = computed(() => {
 
 // 获取未读通知数量
 const fetchUnreadCount = async () => {
-  if (isLoggedIn.value) {
+  if (authStore.isLoggedIn) {
     try {
       const response = await notificationApi.getUnreadCount()
       if (response.code === 200) {
@@ -264,7 +264,7 @@ const handleRegister = () => {
 
 // 导航到写文章页面
 const navigateToWriteArticle = () => {
-  if (isLoggedIn.value) {
+  if (authStore.isLoggedIn) {
     router.push('/write-article')
   } else {
     router.push('/login')
@@ -303,7 +303,7 @@ const handleClickOutside = (event) => {
 
 // 组件挂载时添加事件监听器
 onMounted(() => {
-  checkLoginStatus()
+  authStore.checkLoginStatus()
   fetchUnreadCount()
   document.addEventListener('click', handleClickOutside)
 })
@@ -315,7 +315,7 @@ onBeforeUnmount(() => {
 
 // 处理登出
 const handleLogout = () => {
-  logout()
+  authStore.logout()
   showUserDropdown.value = false
   unreadCount.value = 0
 }
@@ -339,7 +339,7 @@ watch(
     () => {
       showMobileMenu.value = false
       // 路由变化时重新检查登录状态，确保用户登录后UI能及时更新
-      checkLoginStatus()
+      authStore.checkLoginStatus()
       // 路由变化时更新未读通知数量
       fetchUnreadCount()
     }
@@ -357,7 +357,7 @@ watch(
 
 // 监听登录状态变化，更新未读通知数量
 watch(
-    isLoggedIn,
+    () => authStore.isLoggedIn,
     () => {
       fetchUnreadCount()
     }

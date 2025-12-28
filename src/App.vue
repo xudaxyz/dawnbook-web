@@ -1,8 +1,10 @@
 <script setup>
 // 基础应用组件
-import { useTheme } from './composables/useTheme'
+import { useThemeStore } from './stores/theme'
 
-// 初始化主题useTheme()
+// 初始化主题
+const themeStore = useThemeStore()
+themeStore.init()
 </script>
 
 <template>

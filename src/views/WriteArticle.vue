@@ -248,7 +248,7 @@ import Vditor from '../assets/vditor/js/index.min.js'
 import '../assets/vditor/css/index.css'
 import {ElMessageBox, ElMessage} from "element-plus";
 import {articleApi, categoryApi, tagApi, fileApi} from '../api/all.js';
-import {useAuth} from '../composables/useAuth';
+import { useAuthStore } from '../stores/auth';
 
 // 路由
 const router = useRouter()
@@ -258,7 +258,7 @@ const route = useRoute()
 const isEditMode = computed(() => !!route.query.id)
 
 // 使用登录状态管理composable
-const {isLoggedIn, checkLoginStatus, ensureLoggedIn} = useAuth()
+const authStore = useAuthStore()
 
 // 文章数据
 const article = reactive({
@@ -590,7 +590,7 @@ const saveDraft = () => {
 }
 
 const publishArticle = async () => {
-  if (!ensureLoggedIn()) {
+  if (!authStore.ensureLoggedIn()) {
     return
   }
 
@@ -696,8 +696,8 @@ const toggleFullscreen = () => {
 
 // 生命周期
 onMounted(async () => {
-  await checkLoginStatus()
-  if (!isLoggedIn.value) {
+  await authStore.checkLoginStatus()
+  if (!authStore.isLoggedIn) {
     ElMessage.warning('请先登录后再写文章')
     await router.push({path: '/login', query: {redirect: '/write-article'}})
     return

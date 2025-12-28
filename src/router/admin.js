@@ -6,7 +6,7 @@ import Dashboard from '../views/admin/Dashboard.vue'
 import ArticleManagement from '../views/admin/ArticleManagement.vue'
 import ArticleAudit from '../views/admin/ArticleAudit.vue'
 import UserManagement from '../views/admin/UserManagement.vue'
-import { useAuth } from '../composables/useAuth'
+import { useAuthStore } from '../stores/auth'
 
 // 后台路由
 const adminRoutes = [
@@ -59,10 +59,10 @@ const adminRouter = createRouter({
 
 // 后台路由守卫
 adminRouter.beforeEach(async (to, from, next) => {
-  const { isLoggedIn, checkLoginStatus, userInfo } = useAuth()
+  const authStore = useAuthStore()
   
   // 检查登录状态
-  await checkLoginStatus()
+  await authStore.checkLoginStatus()
   
   // 登录页面直接放行
   if (to.path === '/admin/login') {
@@ -72,7 +72,7 @@ adminRouter.beforeEach(async (to, from, next) => {
   
   // 检查是否需要登录
   if (to.matched.some(record => record.meta.requiresAuth)) {
-    if (!isLoggedIn.value) {
+    if (!authStore.isLoggedIn) {
       // 未登录，跳转到登录页面
       next({ path: '/admin/login', query: { redirect: to.fullPath } })
       return
@@ -81,7 +81,7 @@ adminRouter.beforeEach(async (to, from, next) => {
     // 检查是否需要管理员权限
     if (to.matched.some(record => record.meta.isAdmin)) {
       // 检查用户角色是否为管理员
-      if (userInfo.value && userInfo.value.role === 'ADMIN') {
+      if (authStore.userInfo && authStore.userInfo.role === 'ADMIN') {
         next()
         return
       } else {

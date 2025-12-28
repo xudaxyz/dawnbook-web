@@ -2,7 +2,7 @@ import {createRouter, createWebHistory} from 'vue-router'
 import {ElMessage} from 'element-plus'
 
 // 导入权限验证相关
-import {useAuth} from '../composables/useAuth'
+import { useAuthStore } from '../stores/auth'
 
 // 路由配置
 const routes = [
@@ -214,13 +214,13 @@ router.beforeEach(async (to, from, next) => {
     }
 
     // 权限控制
-    const {isLoggedIn, checkLoginStatus, userInfo} = useAuth()
+    const authStore = useAuthStore()
 
     // 检查登录状态
-    await checkLoginStatus()
+    await authStore.checkLoginStatus()
 
     if (to.meta.requiresAuth) {
-        if (!isLoggedIn.value) {
+        if (!authStore.isLoggedIn) {
             ElMessage.warning('请先登录后再进行操作')
             if (to.path.startsWith('/admin')) {
                 next({path: '/admin/login', query: {redirect: to.fullPath}})
@@ -233,7 +233,7 @@ router.beforeEach(async (to, from, next) => {
         // 检查是否需要管理员权限
         if (to.meta.isAdmin) {
             // 检查用户角色是否为管理员
-            if (userInfo.value && userInfo.value.role === 0) {
+            if (authStore.userInfo && authStore.userInfo.role === 0) {
                 next()
                 return
             } else {

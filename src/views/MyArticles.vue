@@ -144,7 +144,7 @@ import {useRouter} from 'vue-router'
 import {ElMessage, ElMessageBox} from 'element-plus'
 
 import {articleApi} from '../api/all.js'
-import {useAuth} from '../composables/useAuth.js'
+import { useAuthStore } from '../stores/auth'
 import MainLayout from '../components/layout/MainLayout.vue'
 import {formatDate} from '../utils/dateUtils.js'
 
@@ -157,13 +157,13 @@ const pageSize = ref(10)
 const total = ref(0)
 
 // 获取当前登录用户信息
-const {userInfo, isLoggedIn, checkLoginStatus} = useAuth()
+const authStore = useAuthStore()
 
 // 获取文章列表
 const getArticles = async () => {
   try {
     // 检查用户是否已登录
-    if (!userInfo.value || !userInfo.value.id) {
+    if (!authStore.isLoggedIn || !authStore.userInfo || !authStore.userInfo.id) {
       ElMessage.error('用户未登录')
       return
     }
@@ -180,7 +180,7 @@ const getArticles = async () => {
     } // 全部创作则status为null
 
     // 调用后端 API 获取文章列表 - 传递当前登录用户的ID、状态、搜索关键词和分页参数
-    const response = await articleApi.getUserArticles(userInfo.value.id, {
+    const response = await articleApi.getUserArticles(authStore.userInfo.id, {
       pageNum: currentPage.value,
       pageSize: pageSize.value,
       status: status,
@@ -345,16 +345,17 @@ const getStatusText = () => {
 // 组件挂载时获取文章列表
 onMounted(async () => {
   // 确保用户信息已加载
-  const loginResult = await checkLoginStatus()
+  const loginResult = await authStore.checkLoginStatus()
 
   // 只有登录后才获取文章列表
-  if (isLoggedIn.value && userInfo.value && userInfo.value.id) {
+  if (authStore.isLoggedIn && authStore.userInfo && authStore.userInfo.id) {
     await getArticles()
   } else {
-
     ElMessage.warning('请先登录')
     // 跳转到登录页
-    await router.push('/login')
+    setTimeout(() => {
+      router.push('/login')
+    }, 1500)
   }
 })
 </script>

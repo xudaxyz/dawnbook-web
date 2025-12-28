@@ -137,7 +137,7 @@ import {useRouter, useRoute} from 'vue-router'
 import {ElMessage} from 'element-plus'
 
 import {authApi} from '../api/all.js';
-import {useAuth} from '../composables/useAuth.js';
+import { useAuthStore } from '../stores/auth';
 
 const router = useRouter()
 const route = useRoute()
@@ -145,7 +145,7 @@ const loginFormRef = ref(null)
 const loading = ref(false)
 const captchaImage = ref('')
 const captchaId = ref('') // 用于存储验证码ID, 用于后端验证
-const {login: authLogin} = useAuth()
+const authStore = useAuthStore()
 
 // 登录方式 (password: 用户名/邮箱+密码, email: 邮箱+验证码
 const loginMethod = ref('password')
@@ -311,8 +311,8 @@ const handleLogin = async () => {
         const userInfo = response.data?.user || {};
 
         if (accessToken && refreshToken) {
-          // 使用useAuth的login函数, 根据是否记住登录状态选择refreshToken的存储位置
-          authLogin(accessToken, refreshToken, userInfo, formData.remember);
+          // 使用authStore的login函数, 根据是否记住登录状态选择refreshToken的存储位置
+          authStore.login(accessToken, refreshToken, userInfo, formData.remember);
         }
 
         loading.value = false;

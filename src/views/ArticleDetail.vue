@@ -73,7 +73,7 @@
                       <span>举报</span>
                     </span>
                     <!-- 文章管理下拉菜单, 仅作者可见-->
-                    <el-dropdown v-if="isLoggedIn && userInfo && userInfo.id === article.userId" trigger="click">
+                    <el-dropdown v-if="authStore.isLoggedIn && authStore.userInfo && authStore.userInfo.id === article.userId" trigger="click">
                       <el-button type="primary" size="small" class="edit-article-btn">
                         管理
                         <FontAwesomeIcon icon="fas fa-chevron-down"/>
@@ -259,7 +259,7 @@ import {
 import Header from '../components/Header.vue'
 import Footer from '../components/Footer.vue'
 import Comments from '../components/Comments.vue'
-import {useAuth} from '../composables/useAuth'
+import { useAuthStore } from '../stores/auth'
 import {articleApi, userApi, articleLikeApi, articleCollectionApi} from '../api/all.js'
 import Vditor from 'vditor'
 // 引入Vditor样式文件以支持文章内容的正确显示
@@ -287,7 +287,7 @@ const isFollowing = ref(false)
 const followLoading = ref(false)
 
 // 使用登录状态管理composable
-const {isLoggedIn, ensureLoggedIn, userInfo} = useAuth()
+const authStore = useAuthStore()
 
 // 将Markdown转换为HTML
 const renderVditorMarkdown = async (mdContent) => {
@@ -429,7 +429,7 @@ const deleteArticle = async () => {
 
 // 点赞文章
 const handleLike = async () => {
-  if (!ensureLoggedIn()) {
+  if (!authStore.ensureLoggedIn()) {
     return
   }
 
@@ -450,7 +450,7 @@ const handleLike = async () => {
 
 // 收藏文章
 const handleCollect = async () => {
-  if (!ensureLoggedIn()) {
+  if (!authStore.ensureLoggedIn()) {
     return
   }
 
@@ -511,7 +511,7 @@ const reportReasons = [
 
 // 打开举报对话框
 const handleReport = () => {
-  if (!ensureLoggedIn()) {
+  if (!authStore.ensureLoggedIn()) {
     return
   }
   reportReason.value = null
@@ -546,7 +546,7 @@ const submitReport = async () => {
 
 // 关注/取消关注用户
 const handleFollow = async () => {
-  if (!ensureLoggedIn()) {
+  if (!authStore.ensureLoggedIn()) {
     return
   }
 
@@ -577,7 +577,7 @@ const handleFollow = async () => {
 
 // 检查关注状态
 const checkFollowStatus = async () => {
-  if (!isLoggedIn.value || !article.value) {
+  if (!authStore.isLoggedIn || !article.value) {
     return
   }
 
