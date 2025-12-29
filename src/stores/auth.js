@@ -1,7 +1,15 @@
-import { defineStore } from 'pinia'
-import { ElMessage } from 'element-plus'
-import { authApi } from '../api/services/front/auth'
-import { userApi } from '../api/services/front/user'
+import {defineStore} from 'pinia'
+import {ElMessage} from 'element-plus'
+// 合并前后台和通用认证API
+import {authApi as frontAuthApi} from '../api/services/front/auth'
+import {authApi as commonAuthApi} from '../api/services/common/auth'
+import {userApi} from '../api/services/front/user'
+
+// 合并所有认证API
+const authApi = {
+  ...frontAuthApi,
+  ...commonAuthApi
+}
 
 export const useAuthStore = defineStore('auth', {
   state: () => ({
@@ -11,26 +19,25 @@ export const useAuthStore = defineStore('auth', {
   }),
 
   actions: {
-    // 自动登录 - 使用localStorage中的refreshToken获取新的accessToken
     async autoLogin() {
-      const refreshToken = localStorage.getItem('refreshToken')
+      const refreshToken = localStorage.getItem('refreshToken') || sessionStorage.getItem('refreshToken')
       if (!refreshToken) return false
       
       try {
         // 调用后端刷新token
         const refreshResponse = await authApi.refreshToken()
         if (refreshResponse.code === 200) {
-          // 刷新成功, 获取新的accessToken
           const newAccessToken = refreshResponse.data.accessToken
           
-          // 存储新的accessToken
           sessionStorage.setItem('accessToken', newAccessToken)
           
           // 获取最新的用户信息
           const userInfoResponse = await userApi.getCurrentUserInfo()
           if (userInfoResponse.code === 200 && userInfoResponse.data) {
-            // 存储最新的用户信息
             sessionStorage.setItem('userInfo', JSON.stringify(userInfoResponse.data))
+            if (localStorage.getItem('refreshToken')) {
+              localStorage.setItem('userInfo', JSON.stringify(userInfoResponse.data))
+            }
             
             // 更新登录状态
             this.userInfo = userInfoResponse.data
@@ -38,77 +45,73 @@ export const useAuthStore = defineStore('auth', {
             
             return true
           } else {
-            // 获取用户信息失败, 清除localStorage中的refreshToken
-            localStorage.removeItem('refreshToken')
+            console.error('获取用户信息失败:', userInfoResponse.message)
             return false
           }
         } else {
-          // 刷新失败, 清除localStorage中的refreshToken
-          localStorage.removeItem('refreshToken')
+          console.error('刷新token失败:', refreshResponse.message || 'Unknown error')
+          if (refreshResponse.code === 401 || refreshResponse.code === 1004) {
+            this.clearLoginInfo()
+          }
           return false
         }
       } catch (error) {
         console.error('自动登录失败:', error)
-        // 清除可能无效的refreshToken
-        localStorage.removeItem('refreshToken')
         return false
       }
     },
 
     // 检查用户登录状态
     async checkLoginStatus() {
-      const accessToken = sessionStorage.getItem('accessToken')
-      // 同时检查localStorage和sessionStorage中的refreshToken
-      const refreshToken = localStorage.getItem('refreshToken') || sessionStorage.getItem('refreshToken')
-      const userInfoStr = sessionStorage.getItem('userInfo')
+      const lastActiveTimeStr = localStorage.getItem('lastActiveTime')
+      const now = Date.now()
+      const thirtyDaysInMs = 30 * 24 * 60 * 60 * 1000
       
-      // 如果sessionStorage中有完整的登录信息, 先恢复基本登录状态, 然后获取最新用户信息
-      if (accessToken && refreshToken) {
-        try {
-          // 先恢复基本登录状态
-          if (userInfoStr) {
+      if (lastActiveTimeStr) {
+        const lastActiveTime = parseInt(lastActiveTimeStr)
+        if (now - lastActiveTime > thirtyDaysInMs) {
+          console.log('长期未访问, 清除登录信息')
+          this.clearLoginInfo()
+          this.isLoggedIn = false
+          this.userInfo = null
+          return false
+        }
+      }
+      
+      // 2. 获取存储的认证信息
+      const accessToken = sessionStorage.getItem('accessToken')
+      const refreshToken = localStorage.getItem('refreshToken') || sessionStorage.getItem('refreshToken')
+      const userInfoStr = sessionStorage.getItem('userInfo') || localStorage.getItem('userInfo')
+      
+      if (refreshToken) {
+        // 更新最后活动时间
+        if (localStorage.getItem('refreshToken')) {
+          localStorage.setItem('lastActiveTime', now.toString())
+        }
+        
+        if (userInfoStr) {
+          try {
             const parsedUserInfo = JSON.parse(userInfoStr)
             if (parsedUserInfo && parsedUserInfo.id) {
               this.userInfo = parsedUserInfo
               this.isLoggedIn = true
             }
+          } catch (e) {
+            console.error('解析用户信息失败:', e)
           }
-          
-          // 获取最新的用户信息
-          const userInfoResponse = await userApi.getCurrentUserInfo()
-          if (userInfoResponse.code === 200 && userInfoResponse.data) {
-            // 更新用户信息
-            sessionStorage.setItem('userInfo', JSON.stringify(userInfoResponse.data))
-            this.userInfo = userInfoResponse.data
-            this.isLoggedIn = true
-          } else {
-            // 获取用户信息失败, 清除登录状态
-            this.isLoggedIn = false
-            this.userInfo = null
-            // 清除本地存储
-            localStorage.removeItem('refreshToken')
-            sessionStorage.removeItem('accessToken')
-            sessionStorage.removeItem('userInfo')
-            sessionStorage.removeItem('refreshToken')
-          }
-        } catch (e) {
-          console.error('检查登录状态失败:', e)
-          // 清除登录状态
-          this.isLoggedIn = false
-          this.userInfo = null
-          // 清除本地存储
-          localStorage.removeItem('refreshToken')
-          sessionStorage.removeItem('accessToken')
-          sessionStorage.removeItem('userInfo')
-          sessionStorage.removeItem('refreshToken')
         }
+        
+        if (!accessToken) {
+          return await this.autoLogin()
+        }
+        
+        this.fetchLatestUserInfo().catch(e => {
+          console.error('获取最新用户信息失败:', e)
+          // 不影响当前登录状态
+        })
+        
         return this.isLoggedIn
       } 
-      // 如果sessionStorage中没有accessToken, 但localStorage中有refreshToken, 尝试自动登录
-      else if (!accessToken && localStorage.getItem('refreshToken')) {
-        return await this.autoLogin()
-      } 
-      // 其他情况视为未登录
       else {
         this.isLoggedIn = false
         this.userInfo = null
@@ -116,52 +119,66 @@ export const useAuthStore = defineStore('auth', {
       }
     },
     
+    async fetchLatestUserInfo() {
+      try {
+        const userInfoResponse = await userApi.getCurrentUserInfo()
+        if (userInfoResponse.code === 200 && userInfoResponse.data) {
+          sessionStorage.setItem('userInfo', JSON.stringify(userInfoResponse.data))
+          if (localStorage.getItem('refreshToken')) {
+            localStorage.setItem('userInfo', JSON.stringify(userInfoResponse.data))
+          }
+          this.userInfo = userInfoResponse.data
+          this.isLoggedIn = true
+        } else {
+          await this.autoLogin()
+        }
+      } catch (e) {
+        console.error('获取最新用户信息失败:', e)
+      }
+    },
+    
     // 处理用户登录
     login(accessToken, refreshToken, userData, rememberMe = false) {
-      // AccessToken总是存储在sessionStorage中, 仅在当前会话有效
       sessionStorage.setItem('accessToken', accessToken)
       
-      // RefreshToken根据是否记住登录状态选择存储位置
       if (rememberMe) {
         localStorage.setItem('refreshToken', refreshToken)
+        localStorage.setItem('userInfo', JSON.stringify(userData))
+        localStorage.setItem('lastActiveTime', Date.now().toString())
       } else {
-        // 不记住登录时, RefreshToken也存储在sessionStorage中
         sessionStorage.setItem('refreshToken', refreshToken)
       }
       
-      // 用户信息存储在sessionStorage中
       sessionStorage.setItem('userInfo', JSON.stringify(userData))
       
-      // 更新登录状态
       this.isLoggedIn = true
       this.userInfo = userData
     },
     
-    // 处理用户登出
-    logout() {
-      // 清除本地存储的RefreshToken
+    // 统一清除登录信息
+    clearLoginInfo() {
       localStorage.removeItem('refreshToken')
+      localStorage.removeItem('userInfo')
+      localStorage.removeItem('lastActiveTime')
       
-      // 清除sessionStorage的AccessToken和用户信息
       sessionStorage.removeItem('accessToken')
       sessionStorage.removeItem('userInfo')
       sessionStorage.removeItem('refreshToken')
+    },
+
+    // 处理用户登出
+    logout() {
+      this.clearLoginInfo()
       
-      // 更新登录状态
       this.isLoggedIn = false
       this.userInfo = null
       
-      // 跳转到首页
-      // 注意：这里不能直接使用router.push, 因为store不应该依赖router
-      // 应该在组件中处理跳转
     },
     
-    // 解析JWT token, 获取过期时间
     parseTokenExpiry(token) {
       if (!token) return null
       
       try {
-        // 解析token的payload部分
         const payload = JSON.parse(atob(token.split('.')[1]))
         return payload.exp * 1000 // 转换为毫秒
       } catch (error) {
@@ -169,41 +186,33 @@ export const useAuthStore = defineStore('auth', {
       }
     },
 
-    // 静默刷新AccessToken
     async silentRefreshToken() {
       try {
         const refreshResponse = await authApi.refreshToken()
         
         if (refreshResponse.code === 200) {
-          // 刷新成功, 获取新的accessToken
           const newAccessToken = refreshResponse.data.accessToken
           
-          // 存储新的accessToken到sessionStorage
           sessionStorage.setItem('accessToken', newAccessToken)
           
-          // 获取最新的用户信息
           const userInfoResponse = await userApi.getCurrentUserInfo()
           if (userInfoResponse.code === 200 && userInfoResponse.data) {
-            // 更新用户信息
             sessionStorage.setItem('userInfo', JSON.stringify(userInfoResponse.data))
             this.userInfo = userInfoResponse.data
           }
           
           return newAccessToken
         } else {
-          // 刷新失败, 触发登出
           this.logout()
           return null
         }
       } catch (error) {
         console.error('静默刷新token失败:', error)
-        // 刷新失败, 触发登出
         this.logout()
         return null
       }
     },
 
-    // 检查并执行token静默刷新
     checkAndRefreshToken() {
       const accessToken = sessionStorage.getItem('accessToken')
       if (!accessToken) return
@@ -214,13 +223,11 @@ export const useAuthStore = defineStore('auth', {
       const now = Date.now()
       const timeUntilExpiry = expiryTime - now
       
-      // 如果剩余时间不足5分钟(300000毫秒), 则刷新token
       if (timeUntilExpiry < 300000 && timeUntilExpiry > 0) {
         this.silentRefreshToken().then(_r => ('/'))
       }
     },
 
-    // 确保用户已登录, 未登录则提示用户登录
     ensureLoggedIn() {
       if (!this.isLoggedIn) {
         ElMessage.warning('请先登录后再进行操作')
@@ -230,22 +237,95 @@ export const useAuthStore = defineStore('auth', {
       return true
     },
     
-    // 初始化认证状态
     init() {
-      // 检查登录状态
       this.checkLoginStatus()
       
-      // 启动定时器, 每60秒检查一次token有效期
       if (!this.tokenCheckInterval) {
         this.tokenCheckInterval = setInterval(() => {
           this.checkAndRefreshToken()
         }, 60000)
         
-        // 在应用卸载时清除定时器
         window.addEventListener('beforeunload', () => {
           this.clearTokenCheckInterval()
         })
       }
+      
+      this.setupLocalStorageListener()
+      
+      this.setupUserActivityListener()
+    },
+    
+    // 设置localStorage事件监听
+    setupLocalStorageListener() {
+      // 监听localStorage变化
+      window.addEventListener('storage', (event) => {
+        // 只处理同源的localStorage变化
+        if (event.storageArea !== localStorage) return
+        
+        const { key, newValue, oldValue } = event
+        
+        // 处理登录相关键的变化
+        if (['refreshToken', 'userInfo', 'lastActiveTime'].includes(key)) {
+          if (key === 'refreshToken' && newValue === null) {
+            this.logout()
+          }
+          else if (key === 'userInfo' && newValue) {
+            try {
+                this.userInfo = JSON.parse(newValue)
+              this.isLoggedIn = true
+            } catch (e) {
+              console.error('解析用户信息失败:', e)
+            }
+          }
+          else if (key === 'userInfo' && newValue === null) {
+            this.logout()
+          }
+          // 其他情况, 重新检查登录状态
+          else {
+            this.checkLoginStatus()
+          }
+        }
+      })
+    },
+    
+    // 更新用户最后活动时间
+    updateLastActiveTime() {
+      // 只有记住登录状态的用户才更新最后活动时间
+      if (localStorage.getItem('refreshToken')) {
+        const now = Date.now().toString()
+        localStorage.setItem('lastActiveTime', now)
+      }
+    },
+    
+    // 设置用户活动监听
+    setupUserActivityListener() {
+      // 监听用户活动事件
+      const activityEvents = [
+        'click', 'mousemove', 'keydown', 'scroll', 'touchstart',
+        'visibilitychange', 'focus', 'blur'
+      ]
+      
+      // 防抖处理, 避免频繁更新
+      let activityTimeout
+      const handleActivity = () => {
+        clearTimeout(activityTimeout)
+        activityTimeout = setTimeout(() => {
+          this.updateLastActiveTime()
+        }, 30000) // 30秒更新一次
+      }
+      
+      // 添加事件监听
+      activityEvents.forEach(event => {
+        window.addEventListener(event, handleActivity, { passive: true })
+      })
+      
+      // 在应用卸载时清除事件监听
+      window.addEventListener('beforeunload', () => {
+        activityEvents.forEach(event => {
+          window.removeEventListener(event, handleActivity)
+        })
+        clearTimeout(activityTimeout)
+      })
     },
     
     // 清除token检查定时器

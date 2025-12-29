@@ -88,12 +88,9 @@ service.interceptors.response.use(
     async error => {
         const originalRequest = error.config;
 
-        // 处理401错误 - Token过期或无效
-        if (error.response && error.response.status === 401) {
-            // 检查错误信息, 判断是否是AccessToken过期
-            const errorData = error.response.data;
+        if (error.response && error.response.code === 401) {
+            const errorData = error.response;
             if (errorData && (errorData.message === 'AccessToken expired' || errorData.message === 'Token expired')) {
-                // 如果正在刷新token, 将当前请求加入队列等待
                 if (isRefreshing) {
                     return new Promise(resolve => {
                         addRefreshSubscriber(newToken => {
@@ -103,31 +100,23 @@ service.interceptors.response.use(
                     });
                 }
 
-                // 标记开始刷新token
                 isRefreshing = true;
 
                 try {
-                    // 动态导入refreshToken, 避免循环依赖
                     const {refreshToken} = await import('../services/common/auth.js');
                     
-                    // 调用刷新token的API
                     const refreshResponse = await refreshToken();
-
+                    console.log("调用刷新token的API refreshResponse", refreshResponse);
                     if (refreshResponse.code === 200) {
-                        // 刷新成功, 获取新的accessToken
                         const newAccessToken = refreshResponse.data.accessToken;
 
-                        // 存储新的accessToken到sessionStorage
                         sessionStorage.setItem('accessToken', newAccessToken);
 
-                        // 通知所有等待的请求使用新的token重试
                         onTokenRefreshed(newAccessToken);
 
-                        // 更新当前请求的token并重新发送
                         originalRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
                         return service(originalRequest);
                     } else {
-                        // 刷新token失败, 清除本地存储的token
                         localStorage.removeItem('refreshToken');
                         sessionStorage.removeItem('accessToken');
                         sessionStorage.removeItem('userInfo');
@@ -136,7 +125,6 @@ service.interceptors.response.use(
                         return Promise.reject(new Error('登录已过期, 请重新登录'));
                     }
                 } catch (refreshError) {
-                    // 刷新token过程中发生错误
                     localStorage.removeItem('refreshToken');
                     sessionStorage.removeItem('accessToken');
                     sessionStorage.removeItem('userInfo');
@@ -145,40 +133,33 @@ service.interceptors.response.use(
 
                     return Promise.reject(new Error('登录已过期, 请重新登录'));
                 } finally {
-                    // 标记刷新token完成
                     isRefreshing = false;
                 }
             } else {
                 // 其他401错误(如token无效、未登录等)
+                ElMessage.error('登录出错了, 请重新登录!!!');
                 localStorage.removeItem('refreshToken');
                 sessionStorage.removeItem('accessToken');
                 sessionStorage.removeItem('userInfo');
-                ElMessage.error('请重新登录');
             }
         } else {
-            // 处理其他网络错误
             let errorMessage = '请求失败, 请稍后重试';
             if (error.response) {
                 const {data, status} = error.response;
 
-                // 优先使用后端返回的错误消息
                 if (data && data.message) {
                     errorMessage = data.message;
                 }
-                // 兜底错误消息
                 else {
                     errorMessage = `请求失败 (${status})`;
                 }
             } else if (error.request) {
-                // 请求已发送但没有收到响应
                 errorMessage = '网络连接失败, 请检查网络';
             }
 
-            // 确保错误对象包含有意义的错误消息
             error.message = errorMessage;
         }
 
-        // 抛出异常让组件处理
         return Promise.reject(error);
     }
 );

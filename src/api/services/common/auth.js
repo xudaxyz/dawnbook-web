@@ -1,5 +1,6 @@
 // 认证相关API服务(前后台共用)
 import { request } from '../../core/request';
+import axios from 'axios';
 
 /**
  * 获取验证码
@@ -30,15 +31,24 @@ export const sendEmailVerificationCode = (data) => {
  * @returns {Promise} - 刷新结果
  */
 export const refreshToken = () => {
-    return request({
+    // 获取refreshToken
+    const refreshToken = localStorage.getItem('refreshToken') || sessionStorage.getItem('refreshToken');
+    if (!refreshToken) {
+        return Promise.reject(new Error('Refresh token is missing'));
+    }
+    
+    return axios({
+        baseURL: '/api',
         url: `/auth/refresh`,
         method: 'POST',
         headers: {
-            // 使用RefreshToken进行认证
-            'Authorization': `Bearer ${localStorage.getItem('refreshToken')}`
+            // 直接使用refreshToken进行认证, 放在Authorization头中
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${refreshToken}`
         },
-        data: {}
-    });
+        timeout: 15000,
+        withCredentials: true
+    }).then(response => response.data);
 };
 
 // 认证相关API集合
