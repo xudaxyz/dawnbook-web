@@ -20,9 +20,9 @@ export const getArticleComments = (articleId) => {
  * 提交评论
  * @param {Number|String} articleId - 文章ID
  * @param {String} commentContent - 评论内容
- * @param {Number|String|null} parentCommentId - 父评论ID，默认为null
- * @param {Number|String|null} replyToUserId - 回复用户ID，默认为null
- * @param {String|null} replyToUsername - 回复用户名，默认为null
+ * @param {Number|String|null} parentCommentId - 父评论ID, 默认为null
+ * @param {Number|String|null} replyToUserId - 回复用户ID, 默认为null
+ * @param {String|null} replyToUsername - 回复用户名, 默认为null
  * @returns {Promise} - 提交结果
  */
 export const submitComment = (articleId, commentContent, parentCommentId = null, replyToUserId = null, replyToUsername = null) => {
@@ -95,8 +95,8 @@ export const deleteComment = (commentId) => {
  * @param {Number|String} articleId - 文章ID
  * @param {Number|String} commentId - 评论ID
  * @param {String} replyContent - 回复内容
- * @param {Number|String|null} replyToUserId - 回复用户ID，默认为null
- * @param {String|null} replyToUsername - 回复用户名，默认为null
+ * @param {Number|String|null} replyToUserId - 回复用户ID, 默认为null
+ * @param {String|null} replyToUsername - 回复用户名, 默认为null
  * @returns {Promise} - 回复结果
  */
 export const replyToComment = (articleId, commentId, replyContent, replyToUserId = null, replyToUsername = null) => {

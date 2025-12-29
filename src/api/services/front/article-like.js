@@ -50,7 +50,7 @@ export const getLikeCount = (articleId) => {
 };
 
 /**
- * 检查是否已点赞（兼容旧接口）
+ * 检查是否已点赞(兼容旧接口)
  * @param {Number|String} articleId - 文章ID
  * @returns {Promise} - 点赞状态
  */

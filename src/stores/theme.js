@@ -51,7 +51,7 @@ export const useThemeStore = defineStore('theme', {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
       
       const handleSystemThemeChange = (e) => {
-        // 只有当用户未手动设置主题时，才跟随系统主题
+        // 只有当用户未手动设置主题时, 才跟随系统主题
         const savedTheme = localStorage.getItem('theme')
         if (!savedTheme) {
           this.setTheme(e.matches)
@@ -72,7 +72,7 @@ export const useThemeStore = defineStore('theme', {
     
     // 初始化主题
     init() {
-      // 从localStorage获取主题，或者使用系统主题
+      // 从localStorage获取主题, 或者使用系统主题
       const darkMode = this.getThemeFromLocalStorage()
       this.setTheme(darkMode)
       

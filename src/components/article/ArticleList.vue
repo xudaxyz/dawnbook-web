@@ -111,7 +111,7 @@
 <script setup>
 import {defineProps} from 'vue'
 import {useRouter} from 'vue-router'
-import {formatRelativeTime} from '../utils/dateUtils.js'
+import {formatRelativeTime} from '../../utils/date/index.js'
 
 const router = useRouter()
 

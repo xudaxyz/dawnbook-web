@@ -178,9 +178,9 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElButton, ElInput, ElAvatar, ElMessage } from 'element-plus'
 
-import { useAuthStore } from '../stores/auth'
-import { commentApi } from '../api/all.js'
-import { formatRelativeTime } from '../utils/dateUtils.js'
+import { useAuthStore } from '../../stores/auth'
+import { commentApi } from '../../api/index.js'
+import { formatRelativeTime } from '../../utils/date/index.js'
 
 const props = defineProps({
   articleId: {

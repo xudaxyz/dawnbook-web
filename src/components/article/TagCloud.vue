@@ -77,7 +77,7 @@ const getTagSize = (tag) => {
   }
 };
 
-// 获取标签类型（颜色）
+// 获取标签类型(颜色)
 const getTagType = (tag) => {
   if (!props.randomColor) {
     return 'info';

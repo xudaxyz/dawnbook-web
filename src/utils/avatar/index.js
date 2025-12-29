@@ -6,8 +6,8 @@
 /**
  * 生成用户首字母默认头像
  * @param {string} username - 用户名
- * @param {number} size - 头像尺寸（默认64px）
- * @param {boolean} isDarkMode - 是否为深色模式（默认false）
+ * @param {number} size - 头像尺寸(默认64px)
+ * @param {boolean} isDarkMode - 是否为深色模式(默认false)
  * @returns {string} 生成的SVG头像字符串
  */
 export function generateDefaultAvatar(username, size = 64, isDarkMode = false) {

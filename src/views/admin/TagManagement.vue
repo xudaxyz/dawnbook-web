@@ -80,8 +80,8 @@
 <script setup>
 import {ref, onMounted} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import tagApi from '../../api/all.js'
-import {formatDate} from '@/utils/dateUtils.js'
+import {tagApi} from '../../api/index.js'
+import {formatDate} from '@/utils/date/index.js'
 
 
 // 标签列表数据
@@ -119,7 +119,7 @@ const loadTags = async () => {
     tags.value = response.data.record || []
     total.value = response.data.total || 0
   } catch (error) {
-    ElMessage.error('加载标签列表失败，请稍后重试')
+    ElMessage.error('加载标签列表失败, 请稍后重试')
   }
 }
 

@@ -102,7 +102,7 @@
 import {ref, reactive} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
-import {authApi} from '../api/all.js';
+import {authApi} from '../api/index.js';
 
 const router = useRouter()
 const forgotPasswordFormRef = ref(null)
@@ -170,7 +170,7 @@ const sendEmailCaptcha = async () => {
     // 调用发送邮箱验证码API
     const response = await authApi.sendEmailVerificationCode({email: formData.email});
     if (response.code === 200) {
-      ElMessage.success('验证码已发送到邮箱，请查收');
+      ElMessage.success('验证码已发送到邮箱, 请查收');
 
       // 开始倒计时
       countdown.value = 60;
@@ -181,10 +181,10 @@ const sendEmailCaptcha = async () => {
         }
       }, 1000);
     } else {
-      ElMessage.error(response.message || '发送验证码失败，请重试');
+      ElMessage.error(response.message || '发送验证码失败, 请重试');
     }
   } catch (error) {
-    ElMessage.error('发送验证码失败，请重试');
+    ElMessage.error('发送验证码失败, 请重试');
   }
 }
 

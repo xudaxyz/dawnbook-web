@@ -142,8 +142,8 @@
 import {ref, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 
-import {articleApi, userApi} from '@/api/all.js'
-import {formatDate} from "@/utils/dateUtils.js";
+import {articleApi, userApi} from '@/api/index.js'
+import {formatDate} from "@/utils/date/index.js";
 
 const router = useRouter()
 

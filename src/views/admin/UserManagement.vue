@@ -138,8 +138,8 @@
 <script setup>
 import {ref, reactive} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
-import {userApi} from '@/api/all.js'
-import {formatDate} from "@/utils/dateUtils.js";
+import {userApi} from '@/api/index.js'
+import {formatDate} from "@/utils/date/index.js";
 
 // 搜索表单
 const searchForm = reactive({

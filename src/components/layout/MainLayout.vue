@@ -46,10 +46,10 @@
 
 <script setup>
 import {ref, computed, onMounted, onUnmounted, useSlots} from 'vue'
-import Header from '../Header.vue'
-import Footer from '../Footer.vue'
+import Header from '../common/Header.vue'
+import Footer from '../common/Footer.vue'
 
-// 响应式状态，用于跟踪窗口宽度
+// 响应式状态, 用于跟踪窗口宽度
 const windowWidth = ref(window.innerWidth)
 
 // 获取插槽

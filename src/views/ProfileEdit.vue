@@ -156,7 +156,7 @@ const profileForm = reactive({
 
 // 表单验证规则
 const profileRules = reactive({
-  // 用户名无需验证，因为是只读
+  // 用户名无需验证, 因为是只读
   email: [
     {type: 'email', message: '请输入正确的邮箱地址', trigger: ['blur', 'change']}
   ],
@@ -247,7 +247,7 @@ const submitForm = async () => {
       ElMessage.error(response.message || '个人资料更新失败')
     }
   } catch (error) {
-    ElMessage.error('提交失败，请稍后重试')
+    ElMessage.error('提交失败, 请稍后重试')
   }
 }
 
@@ -263,7 +263,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* 隐藏左右侧边栏，只显示中间内容区 */
+/* 隐藏左右侧边栏, 只显示中间内容区 */
 .profile-edit-layout :deep(.left-sidebar),
 .profile-edit-layout :deep(.right-sidebar) {
   display: none !important;

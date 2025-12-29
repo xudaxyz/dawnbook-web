@@ -110,7 +110,14 @@
               </el-tooltip>
             </div>
           </div>
-          <div id="vditor-editor" class="vditor-container"></div>
+          <vditor-editor 
+            v-model="article.content" 
+            ref="vditorEditorRef"
+            :mode="editorMode"
+            :height="500"
+            :placeholder="'开始撰写你的文章...'"
+            @ready="handleEditorReady"
+          ></vditor-editor>
         </div>
 
         <!-- 第四部分: 附加信息区域 -->
@@ -243,11 +250,10 @@
 <script setup>
 import {ref, reactive, onMounted, onUnmounted, nextTick, computed, watch} from 'vue'
 import {useRouter, useRoute} from 'vue-router'
-// 导入本地Vditor资源
-import Vditor from '../assets/vditor/js/index.min.js'
-import '../assets/vditor/css/index.css'
 import {ElMessageBox, ElMessage} from "element-plus";
-import {articleApi, categoryApi, tagApi, fileApi} from '../api/all.js';
+// 导入自定义Vditor编辑器组件
+import VditorEditor from '../components/editor/VditorEditor.vue';
+import {articleApi, categoryApi, tagApi, fileApi} from '../api/index.js';
 import { useAuthStore } from '../stores/auth';
 
 // 路由
@@ -276,7 +282,7 @@ const article = reactive({
   publishTime: null // 发布时间
 })
 
-// 保存原始文件对象，用于后续上传
+// 保存原始文件对象, 用于后续上传
 const coverFile = ref(null)
 // 保存本地预览URL
 const coverPreviewUrl = ref('')
@@ -297,7 +303,7 @@ const selectedTags = computed(() => {
     if (tag) {
       return tag
     } else {
-      // 自定义标签，直接使用tagId作为标签名称
+      // 自定义标签, 直接使用tagId作为标签名称
       // 注意：el-select在allow-create模式下, 创建的新标签value就是标签名称
       return {
         label: tagId,
@@ -307,8 +313,10 @@ const selectedTags = computed(() => {
   })
 })
 
+// 编辑器组件引用
+const vditorEditorRef = ref(null)
 // 编辑器实例
-let vditor = null
+let vditorInstance = null
 const showHelp = ref(false)
 // 从localStorage读取附加信息区域的状态 默认折叠
 const showAdditionalInfo = ref(JSON.parse(localStorage.getItem('writeArticle-showAdditionalInfo') || 'false'))
@@ -320,108 +328,18 @@ watch(showAdditionalInfo, (newValue) => {
   localStorage.setItem('writeArticle-showAdditionalInfo', JSON.stringify(newValue))
 })
 
-// 初始化编辑器
-const initEditor = () => {
-
-  nextTick(() => {
-    vditor = new Vditor('vditor-editor', {
-      mode: editorMode.value,
-      height: 500,
-      width: '100%',
-      lang: 'zh_CN',
-      placeholder: '开始撰写你的文章...',
-      theme: 'classic',
-      counter: {
-        enable: true,
-        type: 'markdown'
-      },
-      preview: {
-        mode: 'editor',
-        markdown: {
-          toc: true,
-          mark: true,
-          footnotes: true,
-          autoSpace: true
-        },
-        theme: {
-          current: 'light',
-          list: {
-            'light': './assets/vditor/vditor-light.css',
-            'dark': './assets/vditor/vditor-dark.css'
-          }
-        },
-        actions: []
-      },
-      toolbar: [
-        'emoji',
-        'headings',
-        'bold',
-        'italic',
-        'strike',
-        'link',
-        '|',
-        'list',
-        'ordered-list',
-        'check',
-        'outdent',
-        'indent',
-        '|',
-        'quote',
-        'line',
-        'code',
-        'inline-code',
-        'insert-before',
-        'insert-after',
-        '|',
-        'table',
-        'upload',
-        '|',
-        'undo',
-        'redo',
-        '|',
-        'fullscreen',
-        'edit-mode',
-        {
-          name: 'more',
-          toolbar: [
-            'both',
-            'code-theme',
-            'content-theme',
-            'export',
-            'outline',
-            'preview',
-            'devtools',
-            'info',
-            'help'
-          ]
-        }
-      ],
-      cache: {
-        enable: false,
-        id: 'article-editor'
-      },
-      after: () => {
-        // 编辑器加载完成后
-
-        // 如果是编辑模式且article.content已经有值(从服务器加载的), 则优先使用该模式
-        if (isEditMode.value && article.content) {
-          vditor.setValue(article.content)
-
-        } else {
-          // 新建文章时不加载之前的草稿内容
-          vditor.setValue('')
-          article.content = ''
-        }
-      },
-      input: (content) => {
-        article.content = content;
-        // 只有在编辑模式下才自动保存草稿
-        if (isEditMode.value) {
-          localStorage.setItem('article-draft-content', content);
-        }
-      }
-    })
-  })
+// 编辑器就绪事件处理
+const handleEditorReady = (instance) => {
+  vditorInstance = instance
+  
+  // 如果是编辑模式且article.content已经有值(从服务器加载的), 则优先使用该模式
+  if (isEditMode.value && article.content) {
+    instance.setValue(article.content)
+  } else {
+    // 新建文章时不加载之前的草稿内容
+    instance.setValue('')
+    article.content = ''
+  }
 }
 
 // 移除标签
@@ -434,7 +352,7 @@ const removeTag = (tag) => {
 
 // 处理标签变化事件, 清空输入框内容
 const handleTagChange = () => {
-  // 标签变化后，清空输入框内容
+  // 标签变化后, 清空输入框内容
   // 注意：el-select的allow-create模式下, 创建标签后输入框会自动清除
   // 但为了确保输入框内容不残留, 这里添加一个额外的处理
   nextTick(() => {
@@ -451,7 +369,7 @@ const handleTagChange = () => {
 // 封面图片上传 - 只进行本地预览,不立即上传到服务器
 const handleCoverImgUpload = (file) => {
   try {
-    // 保存原始文件对象，用于后续上传
+    // 保存原始文件对象, 用于后续上传
     coverFile.value = file
 
     // 生成本地预览URL
@@ -514,7 +432,7 @@ const handleCancel = () => {
   })
 }
 
-// 加载文章数据（编辑模式）
+// 加载文章数据(编辑模式)
 const loadArticleData = async (id) => {
   try {
     const result = await articleApi.getArticleDetailById(id)
@@ -753,20 +671,17 @@ onMounted(async () => {
     })
   }
 
-  // 在分类和标签列表加载完成后初始化编辑器
-  initEditor()
+  // 编辑器由组件自动初始化, 无需手动调用
 })
 
 onUnmounted(() => {
-  if (vditor) {
-    // 只有当标志位为true时才保存草稿
-    if (shouldSaveDraftOnUnmount.value) {
-      article.content = vditor.getValue()
-      localStorage.setItem('article-draft-content', article.content)
-      localStorage.setItem('article-draft', JSON.stringify(article))
-    }
-    vditor.destroy()
+  if (shouldSaveDraftOnUnmount.value && vditorInstance) {
+    // 保存草稿
+    article.content = vditorInstance.getValue()
+    localStorage.setItem('article-draft-content', article.content)
+    localStorage.setItem('article-draft', JSON.stringify(article))
   }
+  // 编辑器组件会自动处理销毁, 无需手动调用
 })
 </script>
 

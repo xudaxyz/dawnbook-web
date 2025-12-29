@@ -65,8 +65,8 @@ export const getUserCollectCount = () => {
 
 /**
  * 获取用户收藏的文章列表
- * @param {Number} page - 页码，默认1
- * @param {Number} pageSize - 每页数量，默认10
+ * @param {Number} page - 页码, 默认1
+ * @param {Number} pageSize - 每页数量, 默认10
  * @returns {Promise} - 用户收藏文章列表
  */
 export const getUserCollectedArticles = (page = 1, pageSize = 10) => {

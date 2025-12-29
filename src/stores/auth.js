@@ -20,7 +20,7 @@ export const useAuthStore = defineStore('auth', {
         // 调用后端刷新token
         const refreshResponse = await authApi.refreshToken()
         if (refreshResponse.code === 200) {
-          // 刷新成功，获取新的accessToken
+          // 刷新成功, 获取新的accessToken
           const newAccessToken = refreshResponse.data.accessToken
           
           // 存储新的accessToken
@@ -38,12 +38,12 @@ export const useAuthStore = defineStore('auth', {
             
             return true
           } else {
-            // 获取用户信息失败，清除localStorage中的refreshToken
+            // 获取用户信息失败, 清除localStorage中的refreshToken
             localStorage.removeItem('refreshToken')
             return false
           }
         } else {
-          // 刷新失败，清除localStorage中的refreshToken
+          // 刷新失败, 清除localStorage中的refreshToken
           localStorage.removeItem('refreshToken')
           return false
         }
@@ -62,7 +62,7 @@ export const useAuthStore = defineStore('auth', {
       const refreshToken = localStorage.getItem('refreshToken') || sessionStorage.getItem('refreshToken')
       const userInfoStr = sessionStorage.getItem('userInfo')
       
-      // 如果sessionStorage中有完整的登录信息，先恢复基本登录状态，然后获取最新用户信息
+      // 如果sessionStorage中有完整的登录信息, 先恢复基本登录状态, 然后获取最新用户信息
       if (accessToken && refreshToken) {
         try {
           // 先恢复基本登录状态
@@ -82,7 +82,7 @@ export const useAuthStore = defineStore('auth', {
             this.userInfo = userInfoResponse.data
             this.isLoggedIn = true
           } else {
-            // 获取用户信息失败，清除登录状态
+            // 获取用户信息失败, 清除登录状态
             this.isLoggedIn = false
             this.userInfo = null
             // 清除本地存储
@@ -104,7 +104,7 @@ export const useAuthStore = defineStore('auth', {
         }
         return this.isLoggedIn
       } 
-      // 如果sessionStorage中没有accessToken，但localStorage中有refreshToken，尝试自动登录
+      // 如果sessionStorage中没有accessToken, 但localStorage中有refreshToken, 尝试自动登录
       else if (!accessToken && localStorage.getItem('refreshToken')) {
         return await this.autoLogin()
       } 
@@ -152,7 +152,7 @@ export const useAuthStore = defineStore('auth', {
       this.userInfo = null
       
       // 跳转到首页
-      // 注意：这里不能直接使用router.push，因为store不应该依赖router
+      // 注意：这里不能直接使用router.push, 因为store不应该依赖router
       // 应该在组件中处理跳转
     },
     
@@ -214,7 +214,7 @@ export const useAuthStore = defineStore('auth', {
       const now = Date.now()
       const timeUntilExpiry = expiryTime - now
       
-      // 如果剩余时间不足5分钟（300000毫秒）, 则刷新token
+      // 如果剩余时间不足5分钟(300000毫秒), 则刷新token
       if (timeUntilExpiry < 300000 && timeUntilExpiry > 0) {
         this.silentRefreshToken().then(_r => ('/'))
       }

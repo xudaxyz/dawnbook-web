@@ -165,7 +165,7 @@ import {ref, unref, reactive, onMounted, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
 
-import {authApi} from '../api/all.js';
+import {authApi} from '../api/index.js';
 
 const router = useRouter()
 const registerFormRef = ref(null)
@@ -386,12 +386,12 @@ const handleRegister = async () => {
 
 // 显示用户协议
 const showUserAgreement = () => {
-  ElMessage({message: '🤫 悄悄告诉你，用户协议还在和产品经理“打架”中，敬请期待！', type: 'info', duration: 3000});
+  ElMessage({message: '🤫 悄悄告诉你, 用户协议还在和产品经理“打架”中, 敬请期待！', type: 'info', duration: 3000});
 }
 
 // 显示隐私政策
 const showPrivacyPolicy = () => {
-  ElMessage({message: '🔒 隐私政策正在“梳妆打扮”，马上就和大家见面啦！', type: 'info', duration: 3000});
+  ElMessage({message: '🔒 隐私政策正在“梳妆打扮”, 马上就和大家见面啦！', type: 'info', duration: 3000});
 }
 
 // 组件挂载时的初始化操作

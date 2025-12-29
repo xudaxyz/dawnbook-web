@@ -79,7 +79,7 @@
           
           <div class="user-dropdown">
             <div class="user-avatar" @click.stop="toggleUserDropdown">
-              <!-- 使用用户头像，如果没有则显示默认头像 -->
+              <!-- 使用用户头像, 如果没有则显示默认头像 -->
               <img
                   :src="authStore.userInfo.avatar"
                   alt="用户头像"
@@ -190,11 +190,11 @@
 <script setup>
 import {ref, computed, watch, onMounted, onBeforeUnmount} from 'vue'
 import {useRouter, useRoute} from 'vue-router'
-import { useAuthStore } from '../stores/auth'
-import { useThemeStore } from '../stores/theme'
+import { useAuthStore } from '../../stores/auth'
+import { useThemeStore } from '../../stores/theme'
 
 // 导入相关API
-import * as notificationApi from '../api/services/front/notification'
+import * as notificationApi from '../../api/services/front/notification'
 
 // 路由相关
 const router = useRouter()
@@ -245,7 +245,7 @@ const fetchUnreadCount = async () => {
 // 处理搜索
 const handleSearch = () => {
   if (searchQuery.value.trim()) {
-    // 这里可以实现搜索功能，暂时只打印搜索内容
+    // 这里可以实现搜索功能, 暂时只打印搜索内容
 
     // 可以跳转到搜索结果页或在当前页面过滤内容
     router.push({path: '/index', query: {search: searchQuery.value}})
@@ -333,12 +333,12 @@ const goToMyArticles = () => {
 }
 
 
-// 监听路由变化，关闭移动端菜单并重新检查登录状态
+// 监听路由变化, 关闭移动端菜单并重新检查登录状态
 watch(
     () => route.path,
     () => {
       showMobileMenu.value = false
-      // 路由变化时重新检查登录状态，确保用户登录后UI能及时更新
+      // 路由变化时重新检查登录状态, 确保用户登录后UI能及时更新
       authStore.checkLoginStatus()
       // 路由变化时更新未读通知数量
       fetchUnreadCount()
@@ -355,7 +355,7 @@ watch(
     }
 )
 
-// 监听登录状态变化，更新未读通知数量
+// 监听登录状态变化, 更新未读通知数量
 watch(
     () => authStore.isLoggedIn,
     () => {

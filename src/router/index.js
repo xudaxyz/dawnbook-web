@@ -201,7 +201,7 @@ const router = createRouter({
     routes
 })
 
-// 路由前置守卫，设置页面标题和权限控制
+// 路由前置守卫, 设置页面标题和权限控制
 router.beforeEach(async (to, from, next) => {
     if (to.meta.title) {
         document.title = to.meta.title
@@ -237,7 +237,7 @@ router.beforeEach(async (to, from, next) => {
                 next()
                 return
             } else {
-                // 非管理员，跳转到首页
+                // 非管理员, 跳转到首页
                 ElMessage.error('您没有管理员权限')
                 next({path: '/'})
                 return

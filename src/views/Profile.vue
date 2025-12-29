@@ -307,9 +307,9 @@
 import {ref, reactive, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
-import {articleApi, userApi, articleCollectionApi} from '../api/all.js'
+import {articleApi, userApi, articleCollectionApi} from '../api/index.js'
 import MainLayout from '../components/layout/MainLayout.vue'
-import {formatDate} from '../utils/dateUtils'
+import {formatDate} from '../utils/date/index.js'
 
 const router = useRouter()
 const activeTab = ref('0')
@@ -413,10 +413,10 @@ const getUserInfo = async () => {
       }
       Object.assign(userInfo, response.data)
 
-      // 更新本地存储 - 使用sessionStorage存储用户信息，避免不同用户间的信息泄露
+      // 更新本地存储 - 使用sessionStorage存储用户信息, 避免不同用户间的信息泄露
       sessionStorage.setItem('userInfo', JSON.stringify(response.data))
     } else {
-      // API获取失败，从本地存储获取 - 优先从sessionStorage获取
+      // API获取失败, 从本地存储获取 - 优先从sessionStorage获取
       const userInfoStr = sessionStorage.getItem('userInfo') || localStorage.getItem('userInfo')
 
       if (userInfoStr) {
@@ -623,7 +623,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* 隐藏左右侧边栏，只显示中间内容区 */
+/* 隐藏左右侧边栏, 只显示中间内容区 */
 .profile-layout :deep(.left-sidebar),
 .profile-layout :deep(.right-sidebar) {
   display: none !important;

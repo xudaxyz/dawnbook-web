@@ -16,7 +16,7 @@ export const register = (data) => {
 
 /**
  * 用户登录
- * @param {Object} data - 登录数据，username字段可以是用户名或邮箱
+ * @param {Object} data - 登录数据, username字段可以是用户名或邮箱
  * @returns {Promise} - 登录结果
  */
 export const userLogin = (data) => {

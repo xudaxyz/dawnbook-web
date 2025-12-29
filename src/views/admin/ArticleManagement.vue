@@ -148,7 +148,7 @@ import { ref, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { adminArticleApi as articleApi } from '@/api/services/admin/admin-article.js'
 
-import {formatDate} from '@/utils/dateUtils.js'
+import {formatDate} from '@/utils/date/index.js'
 
 // 搜索表单
 const searchForm = reactive({

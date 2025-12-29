@@ -30,7 +30,7 @@
       </li>
     </ul>
     
-    <!-- 添加分类按钮（可选功能） -->
+    <!-- 添加分类按钮(可选功能) -->
     <div class="category-actions" v-if="showActions">
       <el-button type="primary" size="small" @click="$emit('add-category')">
         <font-awesome-icon :icon="['fas', 'plus']"></font-awesome-icon>

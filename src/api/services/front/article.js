@@ -145,7 +145,7 @@ export const setArticleTop = (articleId, top) => {
 };
 
 /**
- * 恢复文章（从回收站恢复）
+ * 恢复文章(从回收站恢复)
  * @param {Number|String} articleId - 文章ID
  * @returns {Promise} - 恢复结果
  */
@@ -157,7 +157,7 @@ export const restoreArticle = (articleId) => {
 };
 
 /**
- * 删除文章（逻辑删除，移至回收站）
+ * 删除文章(逻辑删除, 移至回收站)
  * @param {Number|String} articleId - 文章ID
  * @returns {Promise} - 删除结果
  */
@@ -169,7 +169,7 @@ export const deleteArticle = (articleId) => {
 };
 
 /**
- * 彻底删除文章（物理删除）
+ * 彻底删除文章(物理删除)
  * @param {Number|String} articleId - 文章ID
  * @returns {Promise} - 删除结果
  */

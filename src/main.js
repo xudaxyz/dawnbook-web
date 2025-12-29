@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
-import './style.css'
+import './assets/css/style.css'
 import App from './App.vue'
 // 导入路由配置
 import router from './router'
@@ -58,6 +58,8 @@ import {
   faFileLines,
   faTags,
   faChevronRight,
+  faQuestionCircle,
+  faExpand,
   // 管理员相关图标
   faChartPie,
   faFolder,
@@ -119,6 +121,8 @@ library.add(
   faFileLines,
   faTags,
   faChevronRight,
+  faQuestionCircle,
+  faExpand,
   // 管理员相关图标
   faChartPie,
   faFolder,

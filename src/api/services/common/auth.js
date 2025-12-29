@@ -1,4 +1,4 @@
-// 认证相关API服务（前后台共用）
+// 认证相关API服务(前后台共用)
 import { request } from '../../core/request';
 
 /**

@@ -152,7 +152,7 @@ const handleApprove = (comment) => {
       ElMessage.success('审核通过')
     } catch (error) {
 
-      ElMessage.error('审核评论失败，请稍后重试')
+      ElMessage.error('审核评论失败, 请稍后重试')
     }
   }).catch(() => {
     // 取消审核
@@ -167,13 +167,13 @@ const handleDelete = (id) => {
     type: 'warning'
   }).then(async () => {
     try {
-      // 模拟删除，实际项目中应该调用后端API
+      // 模拟删除, 实际项目中应该调用后端API
       comments.value = comments.value.filter(comment => comment.id !== id)
       total.value = comments.value.length
       ElMessage.success('删除成功')
     } catch (error) {
 
-      ElMessage.error('删除评论失败，请稍后重试')
+      ElMessage.error('删除评论失败, 请稍后重试')
     }
   }).catch(() => {
     // 取消删除

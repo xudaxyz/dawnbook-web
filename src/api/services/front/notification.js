@@ -6,8 +6,8 @@ const BASE_URL = '/notification';
 
 /**
  * 获取当前用户通知列表
- * @param {Number} page - 页码，默认1
- * @param {Number} pageSize - 每页数量，默认10
+ * @param {Number} page - 页码, 默认1
+ * @param {Number} pageSize - 每页数量, 默认10
  * @returns {Promise} - 通知列表
  */
 export const getMyNotifications = (page = 1, pageSize = 10) => {

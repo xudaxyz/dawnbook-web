@@ -11,7 +11,7 @@
           <!-- 文章内容区域 -->
           <!-- 文章内容 -->
           <div class="article-content-container" v-if="article">
-            <!-- 文章内容容器，包含固定操作按钮和正文内容 -->
+            <!-- 文章内容容器, 包含固定操作按钮和正文内容 -->
             <div class="article-content-wrapper">
               <!-- 左侧固定操作按钮 -->
               <div class="fixed-actions">
@@ -229,7 +229,7 @@
             v-model="reportDescription"
             type="textarea"
             :rows="4"
-            placeholder="请详细描述您的举报原因，以便我们更好地处理"
+            placeholder="请详细描述您的举报原因, 以便我们更好地处理"
         ></el-input>
       </el-form-item>
     </el-form>
@@ -256,16 +256,16 @@ import {
   ElDropdownMenu,
   ElDropdownItem
 } from 'element-plus'
-import Header from '../components/Header.vue'
-import Footer from '../components/Footer.vue'
-import Comments from '../components/Comments.vue'
+import Header from '../components/common/Header.vue'
+import Footer from '../components/common/Footer.vue'
+import Comments from '../components/article/Comments.vue'
 import { useAuthStore } from '../stores/auth'
-import {articleApi, userApi, articleLikeApi, articleCollectionApi} from '../api/all.js'
-import Vditor from 'vditor'
+import {articleApi, userApi, articleLikeApi, articleCollectionApi} from '../api/index.js'
+// 动态导入Vditor, 优化首屏加载速度
 // 引入Vditor样式文件以支持文章内容的正确显示
-import '../assets/vditor/css/index.css'
+import '../assets/vditor/index.css'
 import '../assets/vditor/vditor-light.css'
-import {formatDate} from "../utils/dateUtils.js";
+import {formatDate} from "../utils/date/index.js";
 
 const route = useRoute()
 const router = useRouter()
@@ -293,7 +293,9 @@ const authStore = useAuthStore()
 const renderVditorMarkdown = async (mdContent) => {
   if (!mdContent) return ''
   try {
-    return await Vditor.md2html(mdContent, {
+    // 动态导入Vditor, 只在需要时加载
+    const Vditor = await import('vditor')
+    return await Vditor.default.md2html(mdContent, {
       markdown: {
         mark: true, // 标记语法支持
         footnotes: true, // 脚注支持
@@ -306,7 +308,7 @@ const renderVditorMarkdown = async (mdContent) => {
       }
     })
   } catch (error) {
-
+    console.error('Markdown转换失败:', error)
     return mdContent
   }
 }

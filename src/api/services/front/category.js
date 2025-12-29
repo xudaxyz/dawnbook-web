@@ -2,7 +2,7 @@
 import { request } from '../../core/request';
 
 /**
- * 获取分类列表（前台）
+ * 获取分类列表(前台)
  * @returns {Promise} - 分类列表
  */
 export const getAllCategories = () => {

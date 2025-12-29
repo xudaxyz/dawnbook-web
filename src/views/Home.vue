@@ -102,15 +102,15 @@
 import {onMounted, ref, watch} from 'vue';
 import {useRoute} from 'vue-router';
 import MainLayout from '../components/layout/MainLayout.vue';
-import CategoryList from '../components/CategoryList.vue';
-import ArticleList from '../components/ArticleList.vue';
-import HotArticles from '../components/HotArticles.vue';
-import TagCloud from '../components/TagCloud.vue';
+import CategoryList from '../components/article/CategoryList.vue';
+import ArticleList from '../components/article/ArticleList.vue';
+import HotArticles from '../components/article/HotArticles.vue';
+import TagCloud from '../components/article/TagCloud.vue';
 import {ElMessage} from "element-plus";
-import {articleApi, indexApi} from '../api/all.js';
+import {articleApi, indexApi} from '../api/index.js';
 import config from '../config/index.js';
 import router from "@/router/index.js";
-import {formatDate} from "@/utils/dateUtils.js";
+import {formatDate} from "@/utils/date/index.js";
 
 // 路由实例
 const route = useRoute();
@@ -243,7 +243,7 @@ const handleCategorySelected = async (category) => {
     totalArticles.value = response.data.total || response.data.length; // 设置文章总数
   } catch (error) {
 
-    ElMessage.error('加载分类文章失败，请稍后重试');
+    ElMessage.error('加载分类文章失败, 请稍后重试');
   } finally {
     loading.value = false;
   }
@@ -290,7 +290,7 @@ const handleLike = async (articleId) => {
     }
   } catch (error) {
 
-    ElMessage.error('点赞失败，请稍后重试');
+    ElMessage.error('点赞失败, 请稍后重试');
   }
 };
 
@@ -320,7 +320,7 @@ const handleCollect = async (articleId) => {
       ElMessage.success('收藏成功');
     }
   } catch (error) {
-    ElMessage.error('收藏操作失败，请稍后重试');
+    ElMessage.error('收藏操作失败, 请稍后重试');
   }
 };
 
@@ -340,10 +340,10 @@ const handleShare = async (articleId) => {
     const articleUrl = `${window.location.origin}/article/${articleId}`;
     await navigator.clipboard.writeText(articleUrl);
 
-    ElMessage.success('分享成功，链接已复制到剪贴板');
+    ElMessage.success('分享成功, 链接已复制到剪贴板');
   } catch (error) {
 
-    ElMessage.error('分享失败，请稍后重试');
+    ElMessage.error('分享失败, 请稍后重试');
   }
 };
 

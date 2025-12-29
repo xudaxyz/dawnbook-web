@@ -143,10 +143,10 @@ import {ref, reactive, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage, ElMessageBox} from 'element-plus'
 
-import {articleApi} from '../api/all.js'
+import {articleApi} from '../api/index.js'
 import { useAuthStore } from '../stores/auth'
 import MainLayout from '../components/layout/MainLayout.vue'
-import {formatDate} from '../utils/dateUtils.js'
+import {formatDate} from '../utils/date/index.js'
 
 const router = useRouter()
 const activeTab = ref('全部创作')
@@ -244,7 +244,7 @@ const deleteArticle = (id) => {
   })
 }
 
-// 恢复文章（从回收站恢复）
+// 恢复文章(从回收站恢复)
 const restoreArticle = (id) => {
   ElMessageBox.confirm('确定要恢复这篇文章吗?', '恢复确认', {
     confirmButtonText: '确定',
@@ -270,7 +270,7 @@ const restoreArticle = (id) => {
   })
 }
 
-// 彻底删除文章（物理删除）
+// 彻底删除文章(物理删除)
 const permanentlyDeleteArticle = (id) => {
   ElMessageBox.confirm('确定要彻底删除这篇文章吗？此操作不可恢复', '彻底删除确认', {
     confirmButtonText: '确定',
@@ -282,7 +282,7 @@ const permanentlyDeleteArticle = (id) => {
       const response = await articleApi.permanentlyDeleteArticle(id)
 
       if (response.code === 200) {
-        // 重新加载最新的文章列表，确保数据一致
+        // 重新加载最新的文章列表, 确保数据一致
         await getArticles()
         ElMessage.success('文章已彻底删除')
       } else {
@@ -361,7 +361,7 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* 隐藏左右侧边栏，只显示中间内容区 */
+/* 隐藏左右侧边栏, 只显示中间内容区 */
 .my-articles-layout :deep(.left-sidebar),
 .my-articles-layout :deep(.right-sidebar) {
   display: none !important;

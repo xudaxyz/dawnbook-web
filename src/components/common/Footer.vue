@@ -3,7 +3,7 @@
     <div class="footer-content">
       <div class="footer-info">
         <p>&copy; {{ new Date().getFullYear() }} Dawn Book. All rights reserved.</p>
-        <p>专注于优质内容分享，打造高品质阅读社区</p>
+        <p>专注于优质内容分享, 打造高品质阅读社区</p>
       </div>
       <div class="footer-links">
         <a href="#" class="footer-link">关于我们</a>

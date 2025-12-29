@@ -7,12 +7,12 @@ let isRefreshing = false;
 // 存储等待刷新token的请求队列
 let refreshSubscribers = [];
 
-// 将刷新token后，需要重新执行的请求添加到队列
+// 将刷新token后, 需要重新执行的请求添加到队列
 function addRefreshSubscriber(callback) {
     refreshSubscribers.push(callback);
 }
 
-// 刷新token后，执行所有等待的请求
+// 刷新token后, 执行所有等待的请求
 function onTokenRefreshed(newToken) {
     refreshSubscribers.forEach(callback => callback(newToken));
     refreshSubscribers = [];
@@ -20,7 +20,7 @@ function onTokenRefreshed(newToken) {
 
 // 创建一个 axios 实例
 const service = axios.create({
-    // 基础URL，与vite.config.js中的代理配置保持一致
+    // 基础URL, 与vite.config.js中的代理配置保持一致
     baseURL: '/api',
     // 请求超时时间
     timeout: 15000,
@@ -36,7 +36,7 @@ const service = axios.create({
 // 请求拦截器 (Request Interceptor)
 service.interceptors.request.use(
     config => {
-        // 如果是FormData类型，不要设置Content-Type，让浏览器自动处理
+        // 如果是FormData类型, 不要设置Content-Type, 让浏览器自动处理
         if (!(config.data instanceof FormData)) {
             config.headers['Content-Type'] = config.headers['Content-Type'] || 'application/json';
         }
@@ -70,13 +70,13 @@ service.interceptors.response.use(
         // 格式: { code: 数字, message: 字符串, data: 对象 }
         if (res.code !== undefined) {
             if (res.code === 200) {
-                // 请求成功，返回完整的响应对象，包含code、message和data
+                // 请求成功, 返回完整的响应对象, 包含code、message和data
                 return res;
             } else {
                 // 业务错误处理 - 所有非200的code都视为错误
                 const errorMessage = res.message || '请求失败';
 
-                // 不在这里显示错误，直接抛出异常让组件处理
+                // 不在这里显示错误, 直接抛出异常让组件处理
                 return Promise.reject(new Error(errorMessage));
             }
         } else {
@@ -90,10 +90,10 @@ service.interceptors.response.use(
 
         // 处理401错误 - Token过期或无效
         if (error.response && error.response.status === 401) {
-            // 检查错误信息，判断是否是AccessToken过期
+            // 检查错误信息, 判断是否是AccessToken过期
             const errorData = error.response.data;
             if (errorData && (errorData.message === 'AccessToken expired' || errorData.message === 'Token expired')) {
-                // 如果正在刷新token，将当前请求加入队列等待
+                // 如果正在刷新token, 将当前请求加入队列等待
                 if (isRefreshing) {
                     return new Promise(resolve => {
                         addRefreshSubscriber(newToken => {
@@ -107,14 +107,14 @@ service.interceptors.response.use(
                 isRefreshing = true;
 
                 try {
-                    // 动态导入refreshToken，避免循环依赖
+                    // 动态导入refreshToken, 避免循环依赖
                     const {refreshToken} = await import('../services/common/auth.js');
                     
                     // 调用刷新token的API
                     const refreshResponse = await refreshToken();
 
                     if (refreshResponse.code === 200) {
-                        // 刷新成功，获取新的accessToken
+                        // 刷新成功, 获取新的accessToken
                         const newAccessToken = refreshResponse.data.accessToken;
 
                         // 存储新的accessToken到sessionStorage
@@ -127,13 +127,13 @@ service.interceptors.response.use(
                         originalRequest.headers['Authorization'] = `Bearer ${newAccessToken}`;
                         return service(originalRequest);
                     } else {
-                        // 刷新token失败，清除本地存储的token
+                        // 刷新token失败, 清除本地存储的token
                         localStorage.removeItem('refreshToken');
                         sessionStorage.removeItem('accessToken');
                         sessionStorage.removeItem('userInfo');
-                        ElMessage.error('登录已过期，请重新登录');
+                        ElMessage.error('登录已过期, 请重新登录');
 
-                        return Promise.reject(new Error('登录已过期，请重新登录'));
+                        return Promise.reject(new Error('登录已过期, 请重新登录'));
                     }
                 } catch (refreshError) {
                     // 刷新token过程中发生错误
@@ -141,15 +141,15 @@ service.interceptors.response.use(
                     sessionStorage.removeItem('accessToken');
                     sessionStorage.removeItem('userInfo');
 
-                    ElMessage.error('登录已过期，请重新登录');
+                    ElMessage.error('登录已过期, 请重新登录');
 
-                    return Promise.reject(new Error('登录已过期，请重新登录'));
+                    return Promise.reject(new Error('登录已过期, 请重新登录'));
                 } finally {
                     // 标记刷新token完成
                     isRefreshing = false;
                 }
             } else {
-                // 其他401错误（如token无效、未登录等）
+                // 其他401错误(如token无效、未登录等)
                 localStorage.removeItem('refreshToken');
                 sessionStorage.removeItem('accessToken');
                 sessionStorage.removeItem('userInfo');
@@ -157,7 +157,7 @@ service.interceptors.response.use(
             }
         } else {
             // 处理其他网络错误
-            let errorMessage = '请求失败，请稍后重试';
+            let errorMessage = '请求失败, 请稍后重试';
             if (error.response) {
                 const {data, status} = error.response;
 
@@ -171,7 +171,7 @@ service.interceptors.response.use(
                 }
             } else if (error.request) {
                 // 请求已发送但没有收到响应
-                errorMessage = '网络连接失败，请检查网络';
+                errorMessage = '网络连接失败, 请检查网络';
             }
 
             // 确保错误对象包含有意义的错误消息

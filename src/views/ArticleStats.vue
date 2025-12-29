@@ -146,7 +146,7 @@
 <script setup>
 import {ref, onMounted, watch, onBeforeUnmount} from 'vue'
 import {ElMessage} from 'element-plus'
-import {articleApi} from '../api/all'
+import {articleApi} from '../api/index'
 import Chart from 'chart.js/auto'
 
 // 响应式数据

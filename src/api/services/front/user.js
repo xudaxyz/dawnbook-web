@@ -134,8 +134,8 @@ export const getFollowerCount = (userId) => {
 /**
  * 获取用户的关注列表
  * @param {Number|String} userId - 用户ID
- * @param {Number} page - 页码，默认1
- * @param {Number} pageSize - 每页数量，默认10
+ * @param {Number} page - 页码, 默认1
+ * @param {Number} pageSize - 每页数量, 默认10
  * @returns {Promise} - 关注列表
  */
 export const getFollowingList = (userId, page = 1, pageSize = 10) => {
@@ -152,8 +152,8 @@ export const getFollowingList = (userId, page = 1, pageSize = 10) => {
 /**
  * 获取用户的粉丝列表
  * @param {Number|String} userId - 用户ID
- * @param {Number} page - 页码，默认1
- * @param {Number} pageSize - 每页数量，默认10
+ * @param {Number} page - 页码, 默认1
+ * @param {Number} pageSize - 每页数量, 默认10
  * @returns {Promise} - 粉丝列表
  */
 export const getFollowerList = (userId, page = 1, pageSize = 10) => {

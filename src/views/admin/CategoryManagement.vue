@@ -85,7 +85,7 @@
 import {ref, onMounted} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
 import {adminCategoryApi} from '@/api/services/admin/admin-category.js'
-import {formatDate} from '@/utils/dateUtils.js'
+import {formatDate} from '@/utils/date/index.js'
 
 
 // 分类列表数据
@@ -124,7 +124,7 @@ const loadCategories = async () => {
     total.value = response.data.total || 0
   } catch (error) {
 
-    ElMessage.error('加载分类列表失败，请稍后重试')
+    ElMessage.error('加载分类列表失败, 请稍后重试')
   }
 }
 
@@ -166,7 +166,7 @@ const handleDelete = (id) => {
       }
     } catch (error) {
 
-      ElMessage.error('删除分类失败，请稍后重试')
+      ElMessage.error('删除分类失败, 请稍后重试')
     }
   }).catch(() => {
     // 取消删除
@@ -208,7 +208,7 @@ const handleSubmit = async () => {
         dialogVisible.value = false
       } catch (error) {
 
-        ElMessage.error('保存分类失败，请稍后重试')
+        ElMessage.error('保存分类失败, 请稍后重试')
       }
     }
   })

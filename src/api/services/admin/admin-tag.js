@@ -2,9 +2,9 @@
 import { request } from '../../core/request';
 
 /**
- * 获取所有标签列表（后台）
- * @param {Number} pageNum - 页码，默认1
- * @param {Number} pageSize - 每页数量，默认10
+ * 获取所有标签列表(后台)
+ * @param {Number} pageNum - 页码, 默认1
+ * @param {Number} pageSize - 每页数量, 默认10
  * @returns {Promise} - 标签列表
  */
 export const getAdminTags = (pageNum = 1, pageSize = 10) => {

@@ -31,10 +31,10 @@
 import { ref, computed, watchEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElTag } from 'element-plus'
-import Header from '../components/Header.vue'
-import Footer from '../components/Footer.vue'
-import Comments from '../components/Comments.vue'
-import { articleApi } from '../api/all.js'
+import Header from '../components/common/Header.vue'
+import Footer from '../components/common/Footer.vue'
+import Comments from '../components/article/Comments.vue'
+import { articleApi } from '../api/index.js'
 
 const route = useRoute()
 const router = useRouter()

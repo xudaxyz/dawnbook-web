@@ -136,7 +136,7 @@ import {ref, reactive, onMounted} from 'vue'
 import {useRouter, useRoute} from 'vue-router'
 import {ElMessage} from 'element-plus'
 
-import {authApi} from '../api/all.js';
+import {authApi} from '../api/index.js';
 import { useAuthStore } from '../stores/auth';
 
 const router = useRouter()

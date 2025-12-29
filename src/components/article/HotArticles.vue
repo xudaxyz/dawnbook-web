@@ -34,7 +34,7 @@
 
 <script setup>
 import { computed } from 'vue';
-import config from '../config/index.js';
+import config from '../../config/index.js';
 
 // Props
 const props = defineProps({

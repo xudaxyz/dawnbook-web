@@ -2,9 +2,9 @@
 import { request } from '../../core/request';
 
 /**
- * 获取分类列表（后台）
- * @param {Number} pageNum - 页码，默认1
- * @param {Number} pageSize - 每页数量，默认10
+ * 获取分类列表(后台)
+ * @param {Number} pageNum - 页码, 默认1
+ * @param {Number} pageSize - 每页数量, 默认10
  * @returns {Promise} - 分类列表
  */
 export const getAdminCategories = (pageNum = 1, pageSize = 10) => {

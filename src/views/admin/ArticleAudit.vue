@@ -96,8 +96,8 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
-import { articleApi } from '@/api/all.js'
-import {formatDate} from "@/utils/dateUtils.js";
+import { articleApi } from '@/api/index.js'
+import {formatDate} from "@/utils/date/index.js";
 
 // 响应式数据
 const articles = ref([])
