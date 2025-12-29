@@ -468,15 +468,13 @@ const loadArticleData = async (id) => {
         publishTime: articleData.publishTime || null
       })
 
-      if (vditor && articleData.content) {
-        vditor.setValue(articleData.content)
+      if (vditorInstance && articleData.content) {
+        vditorInstance.setValue(articleData.content)
 
       } else {
         article.content = articleData.content
 
       }
-
-      ElMessage.success('文章数据加载成功')
     } else {
       ElMessage.error(result.message || '加载文章数据失败')
     }
@@ -488,8 +486,8 @@ const loadArticleData = async (id) => {
 // 保存草稿
 const saveDraft = () => {
   // 从编辑器获取最新内容
-  if (vditor) {
-    article.content = vditor.getValue()
+  if (vditorInstance) {
+    article.content = vditorInstance.getValue()
   }
 
   article.articleStatus = 0 // 设置文章状态为草稿
@@ -512,8 +510,8 @@ const publishArticle = async () => {
     return
   }
 
-  if (vditor) {
-    article.content = vditor.getValue()
+  if (vditorInstance) {
+    article.content = vditorInstance.getValue()
   }
 
   if (!article.title.trim()) {
@@ -607,8 +605,8 @@ const publishArticle = async () => {
 
 // 切换全屏
 const toggleFullscreen = () => {
-  if (vditor) {
-    vditor.toggleFullscreen()
+  if (vditorInstance) {
+    vditorInstance.toggleFullscreen()
   }
 }
 
@@ -958,7 +956,7 @@ onUnmounted(() => {
 
 
 .vditor-container ::v-deep(.vditor-reset) {
-  padding: 10px 30px !important;
+  padding: 10px 10px !important;
 }
 
 :deep(#vditor-editor) {

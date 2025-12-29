@@ -198,7 +198,17 @@ const routes = [
 
 const router = createRouter({
     history: createWebHistory(),
-    routes
+    routes,
+    // 配置滚动行为,确保页面切换时滚动到顶部
+    scrollBehavior(to, from, savedPosition) {
+        // 如果有保存的位置(如浏览器前进后退),则恢复到该位置
+        if (savedPosition) {
+            return savedPosition
+        } else {
+            // 否则滚动到页面顶部
+            return { top: 0 }
+        }
+    }
 })
 
 // 路由前置守卫, 设置页面标题和权限控制

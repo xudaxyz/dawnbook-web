@@ -175,12 +175,13 @@
 
 <script setup>
 import { ref } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
 import { ElButton, ElInput, ElAvatar, ElMessage } from 'element-plus'
 
-import { useAuthStore } from '../../stores/auth'
-import { commentApi } from '../../api/index.js'
-import { formatRelativeTime } from '../../utils/date/index.js'
+import { useAuthStore } from '@/stores/auth.js'
+import { commentApi } from '@/api/index.js'
+import { formatRelativeTime } from '@/utils/date/index.js'
 
 const props = defineProps({
   articleId: {
@@ -200,6 +201,9 @@ const replyingCommentId = ref(null)
 const editComment = ref('')
 
 const authStore = useAuthStore()
+
+// 使用storeToRefs从authStore中解构出登录状态和用户信息, 保持响应性
+const { isLoggedIn, userInfo } = storeToRefs(authStore)
 
 // 加载文章评论
 const loadComments = async () => {

@@ -65,7 +65,8 @@ const VDITOR_BASE_CONFIG = {
   },
   
   // 禁用缓存
-  cache: { enable: false }
+  cache: { enable: false },
+  customWysiwygToolbar: null
 }
 
 /**

@@ -86,8 +86,6 @@
                   class="avatar-img"
               />
               <span class="username">{{ authStore.userInfo.username || '用户' }}</span>
-              <font-awesome-icon :icon="['fas', 'chevron-down']" size="1x"></font-awesome-icon>
-              
               <!-- 用户下拉菜单 -->
               <div class="dropdown-menu" v-show="showUserDropdown" @click.stop>
                 <div class="dropdown-item" @click="goToProfile">
