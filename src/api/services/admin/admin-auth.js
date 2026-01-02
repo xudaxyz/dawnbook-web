@@ -8,7 +8,7 @@ import { request } from '../../core/request';
  */
 export const adminLogin = (data) => {
     return request({
-        url: '/auth/admin/login',
+        url: '/admin/auth/login',
         method: 'POST',
         data
     });

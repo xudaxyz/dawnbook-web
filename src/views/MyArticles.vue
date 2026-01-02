@@ -332,14 +332,14 @@ const getStatusClass = (status) => {
 }
 
 // 获取文章状态
-const getStatusText = () => {
+const getStatusText = (status) => {
   const textMap = {
     0: '草稿箱',
     1: '已发布',
     2: '已删除',
     3: '审核中'
   }
-  return textMap || '未知状态'
+  return textMap[status] || '未知状态'
 }
 
 // 组件挂载时获取文章列表
