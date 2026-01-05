@@ -53,51 +53,69 @@
     <!-- 文章列表 -->
     <el-card shadow="hover" class="content-card">
       <el-table
-        :data="articles"
-        stripe
-        style="width: 100%"
-        @selection-change="handleSelectionChange"
+          :data="articles"
+          stripe
+          style="width: 100%"
+          @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="55" />
-        <el-table-column type="index" label="序号" width="80" />
-        <el-table-column prop="title" label="标题" min-width="300">
+        <el-table-column type="index" label="序号" width="70" />
+        <el-table-column prop="title" label="标题" min-width="250">
           <template #default="scope">
-            <div class="article-title">
-              <el-tag v-if="scope.row.isTop" type="danger" size="small" style="margin-right: 8px">置顶</el-tag>
+            <router-link 
+              :to="`/article/${scope.row.id}`" 
+              tag="div" 
+              class="article-title"
+            >
               {{ scope.row.title }}
-            </div>
+            </router-link>
           </template>
         </el-table-column>
-        <el-table-column prop="userId" label="作者" width="80" />
-        <el-table-column prop="categoryId" label="分类" width="80" />
-        <el-table-column prop="publishTime" label="发布时间" width="180">
+        <el-table-column prop="nickname" label="作者" width="120" >
+          <template #default="scope">
+            {{scope.row.nickname || scope.row.username }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="categoryName" label="分类" width="80" />
+        <el-table-column prop="publishTime" label="发布时间" width="150">
           <template #default="scope">
             {{ formatDate(scope.row.publishTime) }}
           </template>
         </el-table-column>
-        <el-table-column prop="viewCount" label="浏览量" width="100" />
+        <el-table-column prop="likeCount" label="点赞" width="80" />
+        <el-table-column prop="articleCollectCount" label="收藏" width="80" />
+        <el-table-column prop="shareCount" label="分享" width="80" />
+        <el-table-column prop="viewCount" label="浏览" width="80" />
+        <el-table-column prop="commentCount" label="评论" width="80" />
+        <el-table-column prop="top" label="是否置顶" width="100">
+          <template #default="scope">
+            <el-tag :type="scope.row.top ? 'success' : 'warning'">
+              {{ scope.row.top ? '已置顶' : '未置顶' }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="status" label="状态" width="100">
           <template #default="scope">
-            <el-tag :type="scope.row.status === 1 ? 'success' : 'warning'">
-              {{ scope.row.status === 1 ? '已发布' : '草稿' }}
+            <el-tag :type="scope.row.articleStatus === 1 ? 'success' : 'warning'">
+              {{ scope.row.articleStatus === 1 ? '已发布' : '草稿' }}
             </el-tag>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="300" fixed="right">
           <template #default="scope">
             <el-button
-              type="primary"
-              size="default"
-              @click="handleEdit(scope.row)"
-              style="margin-right: 8px"
+                type="primary"
+                size="default"
+                @click="handleEdit(scope.row)"
+                style="margin-right: 8px"
             >
               审批
             </el-button>
             <el-button
-              type="warning"
-              size="default"
-              @click="handleDelete(scope.row)"
-              style="margin-right: 8px"
+                type="warning"
+                size="default"
+                @click="handleDelete(scope.row)"
+                style="margin-right: 8px"
             >
               下架
             </el-button>
@@ -109,14 +127,14 @@
               <template #dropdown>
                 <el-dropdown-menu>
                   <el-dropdown-item
-                    command="toggleTop"
-                    :disabled="scope.row.top"
+                      command="toggleTop"
+                      :disabled="scope.row.top"
                   >
                     置顶
                   </el-dropdown-item>
                   <el-dropdown-item
-                    command="cancelTop"
-                    :disabled="!scope.row.top"
+                      command="cancelTop"
+                      :disabled="scope.row.top === 0"
                   >
                     取消置顶
                   </el-dropdown-item>
@@ -126,7 +144,7 @@
           </template>
         </el-table-column>
       </el-table>
-      
+
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
@@ -146,7 +164,7 @@
 <script setup>
 import { ref, reactive } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { adminArticleApi as articleApi } from '@/api/services/admin/admin-article.js'
+import {adminArticleApi as articleApi} from '@/api/services/admin/admin-article.js'
 
 import {formatDate} from '@/utils/date/index.js'
 
@@ -187,7 +205,7 @@ const getArticles = async () => {
       }
     })
     
-    const response = await articleApi.getArticles(params)
+    const response = await articleApi.getArticleListByAdmin(params)
     console.log("response", response)
     articles.value = response.data.record || []
     pagination.total = response.data.total || 0
@@ -250,7 +268,7 @@ const handleToggleTop = async (row) => {
 // 删除文章
 const handleDelete = async (row) => {
   try {
-    await ElMessageBox.confirm('确定要删除这篇文章吗? 删除后不可恢�?', '删除确认', {
+    await ElMessageBox.confirm('确定要删除这篇文章吗? 删除后不可恢复?', '删除确认', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
       type: 'warning'
@@ -312,6 +330,19 @@ getArticles()
 .article-title {
   display: flex;
   align-items: center;
+  cursor: pointer;
+  color: #303133;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.article-title:hover {
+  color: var(--el-color-primary);
+  text-decoration: underline;
+}
+
+.article-title:visited {
+  color: #303133;
 }
 
 .pagination-container {

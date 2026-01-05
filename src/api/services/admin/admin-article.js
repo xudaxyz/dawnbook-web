@@ -11,7 +11,7 @@ const ADMIN_BASE_URL = '/admin/article';
  */
 export const getArticleListByAdmin = (params) => {
     return request({
-        url: `${ADMIN_BASE_URL}`,
+        url: `${ADMIN_BASE_URL}/all`,
         method: 'GET',
         params
     });

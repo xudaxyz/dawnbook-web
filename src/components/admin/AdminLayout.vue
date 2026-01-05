@@ -22,7 +22,7 @@
           <span>文章管理</span>
         </el-menu-item>
         <el-menu-item index="/admin/articles/audit">
-          <font-awesome-icon :icon="['fas', 'file-check']"/>
+          <font-awesome-icon :icon="['fas', 'file-circle-check']"/>
           <span>文章审核</span>
         </el-menu-item>
         <el-menu-item index="/admin/categories">
