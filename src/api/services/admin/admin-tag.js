@@ -1,6 +1,8 @@
 // 后台标签相关API服务
 import { request } from '../../core/request';
 
+const ADMIN_BASE_URL = '/admin/tag';
+
 /**
  * 获取所有标签列表(后台)
  * @param {Number} pageNum - 页码, 默认1
@@ -9,7 +11,7 @@ import { request } from '../../core/request';
  */
 export const getAdminTags = (pageNum = 1, pageSize = 10) => {
     return request({
-        url: '/admin/tag',
+        url: `${ADMIN_BASE_URL}`,
         method: 'GET',
         params: {
             pageNum,
@@ -25,7 +27,7 @@ export const getAdminTags = (pageNum = 1, pageSize = 10) => {
  */
 export const createTag = (tag) => {
     return request({
-        url: '/admin/tag',
+        url: `${ADMIN_BASE_URL}`,
         method: 'POST',
         data: tag
     });
@@ -39,11 +41,20 @@ export const createTag = (tag) => {
  */
 export const updateTag = (id, tag) => {
     return request({
-        url: `/admin/tag/${id}`,
+        url: `${ADMIN_BASE_URL}/${id}`,
         method: 'PUT',
         data: tag
     });
 };
+
+export const updateTagStatus = (id, status) => {
+    return request({
+        url: `${ADMIN_BASE_URL}/update/${id}/status`,
+        method: 'PUT',
+        params: { status }
+    });
+};
+
 
 /**
  * 删除标签
@@ -52,8 +63,32 @@ export const updateTag = (id, tag) => {
  */
 export const deleteTag = (id) => {
     return request({
-        url: `/admin/tag/${id}`,
-        method: 'DELETE'
+        url: `${ADMIN_BASE_URL}/delete/${id}`,
+        method: 'POST'
+    });
+};
+
+/**
+ * 彻底删除标签
+ * @param {Number|String} id - 标签ID
+ * @returns {Promise} - 删除结果
+ */
+export const permanentDeleteTag = (id) => {
+    return request({
+        url: `${ADMIN_BASE_URL}/permanent/delete/${id}`,
+        method: 'POST'
+    });
+};
+
+/**
+ * 恢复已删除标签
+ * @param id 标签id
+ * @returns 恢复结果
+ */
+export const restoreTag = (id) => {
+    return request({
+        url: `${ADMIN_BASE_URL}/restore/${id}`,
+        method: 'POST'
     });
 };
 
@@ -62,7 +97,10 @@ export const adminTagApi = {
     getAdminTags,
     createTag,
     updateTag,
-    deleteTag
+    updateTagStatus,
+    deleteTag,
+    restoreTag,
+    permanentDeleteTag
 };
 
 // 默认导出

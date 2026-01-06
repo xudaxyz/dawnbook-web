@@ -73,11 +73,8 @@ service.interceptors.response.use(
                 // 请求成功, 返回完整的响应对象, 包含code、message和data
                 return res;
             } else {
-                // 业务错误处理 - 所有非200的code都视为错误
-                const errorMessage = res.message || '请求失败';
-
-                // 不在这里显示错误, 直接抛出异常让组件处理
-                return Promise.reject(new Error(errorMessage));
+                // 直接返回完整的响应对象, 包含code和message, 让组件自行处理
+                return Promise.reject(res);
             }
         } else {
             // 直接返回数据(如果不是标准格式)

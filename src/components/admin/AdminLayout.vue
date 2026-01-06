@@ -172,6 +172,7 @@ const handleLogout = async () => {
 
 .el-menu-item span {
   flex: 1;
+  margin-left: 12px;
 }
 
 .admin-sidebar.collapsed .el-menu-item__content {

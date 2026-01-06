@@ -128,7 +128,7 @@
                 <el-dropdown-menu>
                   <el-dropdown-item
                       command="toggleTop"
-                      :disabled="scope.row.top"
+                      :disabled="scope.row.top === 0"
                   >
                     置顶
                   </el-dropdown-item>
