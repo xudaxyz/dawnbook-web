@@ -13,10 +13,18 @@
               style="width: 200px"
           />
         </el-form-item>
+        <el-form-item label="评论内容">
+          <el-input
+              v-model="searchForm.content"
+              placeholder="请输入评论内容"
+              clearable
+              style="width: 200px"
+          />
+        </el-form-item>
         <el-form-item label="评论作者">
           <el-input
-              v-model="searchForm.username"
-              placeholder="请输入评论者用户名"
+              v-model="searchForm.nickname"
+              placeholder="请输入评论者昵称"
               clearable
               style="width: 150px"
           />
@@ -43,19 +51,29 @@
     <!-- 评论列表 -->
     <el-card shadow="hover" class="content-card">
       <el-table :data="comments" stripe style="width: 100%">
+        <el-table-column type="selection" width="55"/>
         <el-table-column type="index" label="序号" width="80"/>
-        <el-table-column label="文章" min-width="150">
+        <el-table-column label="文章标题" min-width="150">
           <template #default="scope">
             <el-link :href="`/article/${scope.row.articleId}`" target="_blank">{{ scope.row.articleTitle }}</el-link>
           </template>
         </el-table-column>
-        <el-table-column label="评论内容" min-width="200">
+        <el-table-column label="评论内容" min-width="250">
           <template #default="scope">
             <div class="comment-content">{{ scope.row.content }}</div>
           </template>
         </el-table-column>
-        <el-table-column prop="username" label="评论作者" width="120"/>
-        <el-table-column prop="createTime" label="评论时间" width="180"/>
+        <el-table-column prop="likeCount" label="点赞数" width="80" align="center" />
+        <el-table-column prop="nickname" label="评论作者" width="150" align="center">
+          <template #default="scope">
+            {{ scope.row.nickname || scope.row.username }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="createTime" label="评论时间" width="180">
+          <template #default="scope">
+            {{ formatDate(scope.row.createTime) }}
+          </template>
+        </el-table-column>
         <el-table-column prop="status" label="状态" width="100">
           <template #default="scope">
             <el-tag :type="scope.row.status === 1 ? 'success' : 'warning'">
@@ -63,7 +81,7 @@
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="200" fixed="right">
+        <el-table-column label="操作" width="200" fixed="right" header-align="center">
           <template #default="scope">
             <el-button type="primary" size="small" @click="handleApprove(scope.row)" v-if="scope.row.status === 0">
               <font-awesome-icon :icon="['fas', 'check']"/>
@@ -80,11 +98,11 @@
       <!-- 分页 -->
       <div class="pagination-container">
         <el-pagination
-            v-model:current-page="currentPage"
-            v-model:page-size="pageSize"
+            v-model:current-page="pagination.currentPage"
+            v-model:page-size="pagination.pageSize"
             :page-sizes="[10, 20, 50, 100]"
             layout="total, sizes, prev, pager, next, jumper"
-            :total="total"
+            :total="pagination.total"
             @size-change="handleSizeChange"
             @current-change="handleCurrentChange"
         />
@@ -94,48 +112,63 @@
 </template>
 
 <script setup>
-import {ref, onMounted} from 'vue'
+import {ref, onMounted, reactive} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
-
+import {commentApi} from '@/api/index.js'
+import {formatDate} from '@/utils/date/index.js'
 
 // 评论列表数据
 const comments = ref([])
-const total = ref(0)
-const currentPage = ref(1)
-const pageSize = ref(10)
 
 // 搜索表单
-const searchForm = ref({
+const searchForm = reactive({
   articleTitle: '',
-  username: '',
+  nickname: '',
+  content: '',
   status: ''
+})
+
+// 分页信息
+const pagination = reactive({
+  currentPage: 1,
+  pageSize: 10,
+  total: 0
 })
 
 // 加载评论列表
 const loadComments = async () => {
   try {
-    comments.value = []
-    total.value = comments.value.length
-  } catch (error) {
+    const params = {
+      pageNum: pagination.currentPage,
+      pageSize: pagination.pageSize,
+      ...searchForm
+    }
 
-    ElMessage.error('加载评论列表失败, 请稍后重试')
+    const response = await commentApi.getAdminComments(params)
+    if (response.code === 200) {
+      comments.value = response.data.record || []
+      pagination.total = response.data.total || 0
+    } else {
+      ElMessage.error(response.message || '加载评论列表失败')
+    }
+  } catch (error) {
+    ElMessage.error(error.message || '加载评论列表失败, 请稍后重试')
   }
 }
 
 // 搜索评论
 const handleSearch = () => {
-  currentPage.value = 1
+  pagination.currentPage = 1
   loadComments()
 }
 
 // 重置搜索
 const resetSearch = () => {
-  searchForm.value = {
-    articleTitle: '',
-    username: '',
-    status: ''
-  }
-  currentPage.value = 1
+  searchForm.articleTitle = ''
+  searchForm.nickname = ''
+  searchForm.content = ''
+  searchForm.status = ''
+  pagination.currentPage = 1
   loadComments()
 }
 
@@ -147,15 +180,19 @@ const handleApprove = (comment) => {
     type: 'success'
   }).then(async () => {
     try {
-      // 模拟审核, 实际项目中应该调用后端API
-      comment.status = 1
-      ElMessage.success('审核通过')
+      const response = await commentApi.approveComment(comment.id)
+      if (response.code === 200) {
+        comment.status = 1
+        ElMessage.success(response.message || '审核通过')
+      } else {
+        ElMessage.error(response.message || '审核评论失败')
+      }
     } catch (error) {
-
-      ElMessage.error('审核评论失败, 请稍后重试')
+      ElMessage.error(error.message || '审核评论失败, 请稍后重试')
     }
   }).catch(() => {
-    // 取消审核
+  }).then(async () => {
+    await loadComments()
   })
 }
 
@@ -167,13 +204,16 @@ const handleDelete = (id) => {
     type: 'warning'
   }).then(async () => {
     try {
-      // 模拟删除, 实际项目中应该调用后端API
-      comments.value = comments.value.filter(comment => comment.id !== id)
-      total.value = comments.value.length
-      ElMessage.success('删除成功')
+      const response = await commentApi.deleteComment(id)
+      if (response.code === 200) {
+        comments.value = comments.value.filter(comment => comment.id !== id)
+        pagination.total = comments.value.length
+        ElMessage.success(response.message || '删除成功')
+      } else {
+        ElMessage.error(response.message || '删除评论失败')
+      }
     } catch (error) {
-
-      ElMessage.error('删除评论失败, 请稍后重试')
+      ElMessage.error(error.message || '删除评论失败, 请稍后重试')
     }
   }).catch(() => {
     // 取消删除
@@ -182,13 +222,13 @@ const handleDelete = (id) => {
 
 // 分页事件处理
 const handleSizeChange = (size) => {
-  pageSize.value = size
-  currentPage.value = 1
+  pagination.pageSize = size
+  pagination.currentPage = 1
   loadComments()
 }
 
 const handleCurrentChange = (page) => {
-  currentPage.value = page
+  pagination.currentPage = page
   loadComments()
 }
 

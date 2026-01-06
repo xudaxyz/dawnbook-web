@@ -16,6 +16,7 @@ import adminCategoryApi from './services/admin/admin-category.js';
 import adminTagApi from './services/admin/admin-tag.js';
 import adminUserApi from './services/admin/admin-user.js';
 import adminAuthApi from './services/admin/admin-auth.js';
+import adminCommentApi from './services/admin/admin-comment.js';
 
 // 导入通用API
 import commonAuthApi from './services/common/auth.js';
@@ -38,7 +39,10 @@ const userApi = {
     ...frontUserApi,
     ...adminUserApi
 };
-const commentApi = frontCommentApi;
+const commentApi = {
+    ...frontCommentApi,
+    ...adminCommentApi
+};
 const notificationApi = frontNotificationApi;
 const articleLikeApi = frontArticleLikeApi;
 const articleCollectionApi = frontArticleCollectionApi;

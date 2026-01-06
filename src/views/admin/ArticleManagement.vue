@@ -58,7 +58,7 @@
           style="width: 100%"
           @selection-change="handleSelectionChange"
       >
-        <el-table-column type="selection" width="55" />
+        <el-table-column type="selection" width="50" />
         <el-table-column type="index" label="序号" width="70" />
         <el-table-column prop="title" label="标题" min-width="250">
           <template #default="scope">

@@ -16,6 +16,7 @@
     <!-- 标签列表 -->
     <el-card shadow="hover" class="content-card">
       <el-table :data="tags" stripe style="width: 100%">
+        <el-table-column type="selection" width="55" />
         <el-table-column type="index" label="序号" width="80"/>
         <el-table-column prop="name" label="标签名称" min-width="100"/>
         <el-table-column prop="description" label="标签描述" min-width="200"/>
