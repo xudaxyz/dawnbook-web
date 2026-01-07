@@ -241,14 +241,8 @@ onMounted(() => {
 <style scoped>
 .admin-comment-management {
   width: 100%;
-  padding: 0 20px;
-}
-
-/* 确保内容在小屏幕上也有合适的内边�?*/
-@media (max-width: 768px) {
-  .admin-comment-management {
-    padding: 0 10px;
-  }
+  box-sizing: border-box;
+  overflow-x: auto;
 }
 
 .admin-page-title {

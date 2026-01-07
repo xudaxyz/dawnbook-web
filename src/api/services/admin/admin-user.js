@@ -1,5 +1,5 @@
 // 后台用户相关API服务
-import { request } from '../../core/request';
+import {request} from '../../core/request';
 
 // 基础URL
 const ADMIN_BASE_URL = '/admin/user';
@@ -14,7 +14,7 @@ export const getUsers = (params) => {
     return request({
         url: `${ADMIN_BASE_URL}/all`,
         method: 'GET',
-        params
+        params: params
     });
 };
 
@@ -53,8 +53,78 @@ export const updateUserStatus = (userId, data) => {
  */
 export const deleteUser = (userId) => {
     return request({
-        url: `${BASE_URL}/admin/users/${userId}`,
+        url: `${ADMIN_BASE_URL}/${userId}`,
         method: 'DELETE'
+    });
+};
+
+/**
+ * 管理员重置用户密码
+ * @param {Number|String} userId - 用户ID
+ * @returns {Promise} - 重置结果
+ */
+export const resetUserPassword = (userId) => {
+    return request({
+        url: `${ADMIN_BASE_URL}/${userId}/password/reset`,
+        method: 'PUT'
+    });
+};
+
+/**
+ * 获取用户详情
+ * @param {Number|String} userId - 用户ID
+ * @returns {Promise} - 用户详情
+ */
+export const getUserDetail = (userId) => {
+    return request({
+        url: `${ADMIN_BASE_URL}/${userId}/detail`,
+        method: 'GET'
+    });
+};
+
+/**
+ * 更新用户信息
+ * @param {Number|String} userId - 用户ID
+ * @param {Object} data - 用户信息
+ * @returns {Promise} - 更新结果
+ */
+export const updateUser = (userId, data) => {
+    return request({
+        url: `${ADMIN_BASE_URL}/${userId}/update`,
+        method: 'PUT',
+        data
+    });
+};
+
+/**
+ * 批量更新用户状态
+ * @param {Array} userIds - 用户ID列表
+ * @param {Number} status - 新状态
+ * @returns {Promise} - 更新结果
+ */
+export const batchUpdateUserStatus = (userIds, status) => {
+    return request({
+        url: `${ADMIN_BASE_URL}/batch/status`,
+        method: 'PUT',
+        params: {
+            userIds: userIds.join(','),
+            status
+        }
+    });
+};
+
+/**
+ * 批量删除用户
+ * @param {Array} userIds - 用户ID列表
+ * @returns {Promise} - 删除结果
+ */
+export const batchDeleteUsers = (userIds) => {
+    return request({
+        url: `${ADMIN_BASE_URL}/batch`,
+        method: 'DELETE',
+        params: {
+            userIds: userIds.join(',')
+        }
     });
 };
 
@@ -63,7 +133,12 @@ export const userApi = {
     getUsers,
     updateUserRole,
     updateUserStatus,
-    deleteUser
+    deleteUser,
+    resetUserPassword,
+    getUserDetail,
+    updateUser,
+    batchUpdateUserStatus,
+    batchDeleteUsers
 };
 
 // 默认导出

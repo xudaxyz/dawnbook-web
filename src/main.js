@@ -36,61 +36,66 @@ app.use(VueLazyload, {
 import { library } from '@fortawesome/fontawesome-svg-core'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome'
 import {
-  // 常用实心图标
-  faSearch,
-  faPenToSquare,
-  faBell,
-  faSun,
-  faMoon,
-  faUser,
-  faFile,
-  faChartLine,
-  faSignOut,
-  faThumbsUp,
-  faCommentDots,
-  faTrash,
-  faBars,
-  faChevronDown,
-  faHome,
-  faBook,
-  faFire,
-  faEye,
-  faFileLines,
-  faFileCircleCheck,
-  faTags,
-  faChevronRight,
-  faQuestionCircle,
-  faExpand,
-  // 管理员相关图标
-  faChartPie,
-  faFolder,
-  faComments,
-  faUsers,
-  faGear,
-  // 其他常用图标
-  faChevronUp,
-  faFloppyDisk,
-  faRotateRight,
-  faCheck,
-  faTrashCan,
-  faPlus,
-  faLock,
-  faArrowUp,
-  faArrowDown,
-  // 缺失的图标
-  faClock,
-  faStar,
-  faShareAlt,
-  faFlag,
-  faFileAlt,
-  faTimes,
-  faShare,
-  // ArticleStats.vue中使用的图标
-  faHeart,
-  faComment,
-  faBookmark,
-  // 注册页面使用的图标
-  faEnvelope
+    // 常用实心图标
+    faSearch,
+    faPenToSquare,
+    faBell,
+    faSun,
+    faMoon,
+    faUser,
+    faFile,
+    faChartLine,
+    faSignOut,
+    faThumbsUp,
+    faCommentDots,
+    faTrash,
+    faBars,
+    faChevronDown,
+    faHome,
+    faBook,
+    faFire,
+    faEye,
+    faFileLines,
+    faFileCircleCheck,
+    faTags,
+    faChevronRight,
+    faQuestionCircle,
+    faExpand,
+    // 管理员相关图标
+    faChartPie,
+    faFolder,
+    faComments,
+    faUsers,
+    faGear,
+    // 其他常用图标
+    faChevronUp,
+    faFloppyDisk,
+    faRotateRight,
+    faCheck,
+    faTrashCan,
+    faPlus,
+    faLock,
+    faArrowUp,
+    faArrowDown,
+    // 缺失的图标
+    faClock,
+    faStar,
+    faShareAlt,
+    faFlag,
+    faFileAlt,
+    faTimes,
+    faShare,
+    // ArticleStats.vue中使用的图标
+    faHeart,
+    faComment,
+    faUserFriends,
+    // 注册页面使用的图标
+    faEnvelope,
+    faArrowLeft,
+    // UserDetail.vue中使用的图标
+    faCircleInfo,
+    faKey,
+    faToggleOn
 } from '@fortawesome/free-solid-svg-icons'
 import {
   // 常用常规图标
@@ -130,6 +135,7 @@ library.add(
   faFolder,
   faComments,
   faUsers,
+  faArrowLeft,
   faGear,
   // 其他常用图标
   faChevronUp,
@@ -151,6 +157,11 @@ library.add(
   faShare,
   // 注册页面使用的图标
   faEnvelope,
+  // UserDetail.vue中使用的图标
+  faCircleInfo,
+  faUserFriends,
+  faKey,
+  faToggleOn,
   // 常规图标
   farThumbsUp,
   farFile,

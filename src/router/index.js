@@ -163,6 +163,12 @@ const routes = [
                 meta: {requiresAuth: true, isAdmin: true, title: '文章管理 - Dawn Web博客论坛'}
             },
             {
+                path: 'articleAudit',
+                name: 'articleAudit',
+                component: () => import('../views/admin/articleAudit.vue'),
+                meta: {requiresAuth: true, isAdmin: true, title: '文章管理 - Dawn Web博客论坛'}
+            },
+            {
                 path: 'categories',
                 name: 'CategoryManagement',
                 component: () => import('../views/admin/CategoryManagement.vue'),
@@ -185,6 +191,18 @@ const routes = [
                 name: 'UserManagement',
                 component: () => import('../views/admin/UserManagement.vue'),
                 meta: {requiresAuth: true, isAdmin: true, title: '用户管理 - Dawn Web博客论坛'}
+            },
+            {
+                path: 'users/:id/detail',
+                name: 'UserDetail',
+                component: () => import('../views/admin/UserDetail.vue'),
+                meta: {requiresAuth: true, isAdmin: true, title: '用户详情 - Dawn Web博客论坛'}
+            },
+            {
+                path: 'users/:id/edit',
+                name: 'UserEdit',
+                component: () => import('../views/admin/UserEdit.vue'),
+                meta: {requiresAuth: true, isAdmin: true, title: '编辑用户 - Dawn Web博客论坛'}
             },
             {
                 path: 'settings',
@@ -231,7 +249,7 @@ router.beforeEach(async (to, from, next) => {
 
     if (to.meta.requiresAuth) {
         if (!authStore.isLoggedIn) {
-            ElMessage.warning('请先登录后再进行操作')
+            ElMessage.warning('请先登录')
             if (to.path.startsWith('/admin')) {
                 next({path: '/admin/login', query: {redirect: to.fullPath}})
             } else {

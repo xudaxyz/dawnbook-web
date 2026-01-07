@@ -235,13 +235,8 @@ onMounted(() => {
 <style scoped>
 .admin-category-management {
   max-width: 100%;
-  padding: 0 20px;
-}
-
-@media (max-width: 768px) {
-  .admin-category-management {
-    padding: 0 10px;
-  }
+  box-sizing: border-box;
+  overflow-x: auto;
 }
 
 .admin-page-title {

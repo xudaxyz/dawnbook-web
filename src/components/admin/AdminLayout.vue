@@ -21,7 +21,7 @@
           <font-awesome-icon :icon="['fas', 'file-lines']"/>
           <span>文章管理</span>
         </el-menu-item>
-        <el-menu-item index="/admin/articles/audit">
+        <el-menu-item index="/admin/articleAudit">
           <font-awesome-icon :icon="['fas', 'file-circle-check']"/>
           <span>文章审核</span>
         </el-menu-item>
@@ -251,8 +251,10 @@ const handleLogout = async () => {
 
 .admin-content {
   flex: 1;
-  padding: 20px 0;
+  padding: 20px 10px;
   overflow-y: auto;
   background-color: #f0f2f5;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 </style>

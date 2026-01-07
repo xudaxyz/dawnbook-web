@@ -302,14 +302,8 @@ getArticles()
 <style scoped>
 .admin-article-management {
   max-width: 100%;
-  padding: 0 20px;
-}
-
-/* 确保内容在小屏幕上也有合适的内边�?*/
-@media (max-width: 768px) {
-  .admin-article-management {
-    padding: 0 10px;
-  }
+  box-sizing: border-box;
+  overflow-x: auto;
 }
 
 .admin-page-title {
@@ -347,7 +341,7 @@ getArticles()
 
 .pagination-container {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   margin-top: 20px;
 }
 </style>

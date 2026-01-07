@@ -13,12 +13,28 @@
               style="width: 150px"
           />
         </el-form-item>
+        <el-form-item label="昵称">
+          <el-input
+              v-model="searchForm.nickname"
+              placeholder="请输入昵称"
+              clearable
+              style="width: 150px"
+          />
+        </el-form-item>
         <el-form-item label="邮箱">
           <el-input
               v-model="searchForm.email"
               placeholder="请输入邮箱"
               clearable
               style="width: 200px"
+          />
+        </el-form-item>
+        <el-form-item label="手机号">
+          <el-input
+              v-model="searchForm.phone"
+              placeholder="请输入手机号"
+              clearable
+              style="width: 150px"
           />
         </el-form-item>
         <el-form-item label="角色">
@@ -50,6 +66,37 @@
       </el-form>
     </el-card>
 
+    <!-- 批量操作工具栏 -->
+    <el-card shadow="hover" class="batch-action-card" v-if="selectedUsers.length > 0">
+      <div class="batch-actions">
+        <span>已选择 {{ selectedUsers.length }} 个用户</span>
+        <el-button
+            type="primary"
+            size="small"
+            @click="handleBatchEnable"
+            style="margin-left: 10px"
+        >
+          批量启用
+        </el-button>
+        <el-button
+            type="warning"
+            size="small"
+            @click="handleBatchDisable"
+            style="margin-left: 10px"
+        >
+          批量禁用
+        </el-button>
+        <el-button
+            type="danger"
+            size="small"
+            @click="handleBatchDelete"
+            style="margin-left: 10px"
+        >
+          批量删除
+        </el-button>
+      </div>
+    </el-card>
+
     <!-- 用户列表 -->
     <el-card shadow="hover" class="content-card">
       <el-table
@@ -57,20 +104,22 @@
           stripe
           style="width: 100%"
           @selection-change="handleSelectionChange"
+          @sort-change="handleSortChange"
       >
-        <el-table-column type="selection" width="55"/>
-        <el-table-column type="index" label="序号" width="80"/>
+        <el-table-column type="selection" width="45"/>
+        <el-table-column type="index" label="序号" width="55"/>
         <el-table-column prop="username" label="用户名" width="150"/>
-        <el-table-column prop="nickname" label="昵称" width="150"/>
-        <el-table-column prop="email" label="邮箱" min-width="150"/>
-        <el-table-column prop="role" label="角色" width="100">
+        <el-table-column prop="nickname" label="昵称" width="120"/>
+        <el-table-column prop="email" label="邮箱" width="180"/>
+        <el-table-column prop="phone" label="手机号" width="120" align="center"/>
+        <el-table-column prop="role" label="角色" width="80" align="center">
           <template #default="scope">
             <el-tag :type="scope.row.role === 0 ? 'primary' : 'info'">
               {{ scope.row.role === 0 ? '管理员' : '普通用户' }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="状态" width="100">
+        <el-table-column prop="status" label="状态" width="80" align="center">
           <template #default="scope">
             <el-switch
                 v-model="scope.row.status"
@@ -80,41 +129,48 @@
             />
           </template>
         </el-table-column>
-        <el-table-column prop="createTime" label="注册时间" width="180">
+        <el-table-column prop="createTime" label="注册时间" width="150" sortable>
           <template #default="scope">
             {{ formatDate(scope.row.createTime) }}
           </template>
         </el-table-column>
-        <el-table-column prop="lastLoginTime" label="最后登录时间" width="180">
+        <el-table-column prop="lastLoginTime" label="最后登录时间" width="150" sortable>
           <template #default="scope">
             {{ scope.row.lastLoginTime ? formatDate(scope.row.lastLoginTime) : '从未登录' }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="350" fixed="right">
+        <el-table-column prop="lastLoginIp" label="上次登录IP" width="120"/>
+        <el-table-column label="操作" width="330" fixed="right" header-align="center">
           <template #default="scope">
             <el-button
                 type="primary"
                 size="default"
-                @click="handleEdit(scope.row)"
+                @click="handleDetail(scope.row)"
                 style="margin-right: 8px"
             >
-              编辑
+              详情
             </el-button>
             <el-button
-                :type="scope.row.role === 0 ? 'warning' : 'success'"
+                type="warning"
                 size="default"
                 @click="handleToggleRole(scope.row)"
                 style="margin-right: 8px"
             >
               {{ scope.row.role === 0 ? '取消管理员' : '设为管理员' }}
             </el-button>
-            <el-button
-                type="danger"
-                size="default"
-                @click="handleDelete(scope.row)"
-            >
-              删除
-            </el-button>
+            <el-dropdown>
+              <el-button type="default">
+                更多操作
+                <font-awesome-icon :icon="['fas', 'chevron-down']" />
+              </el-button>
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item @click="handleEdit(scope.row)">编辑</el-dropdown-item>
+                  <el-dropdown-item @click="handleResetPassword(scope.row)">重置密码</el-dropdown-item>
+                  <el-dropdown-item @click="handleDelete(scope.row)">删除</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
           </template>
         </el-table-column>
       </el-table>
@@ -138,15 +194,26 @@
 <script setup>
 import {ref, reactive} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
+import {useRouter} from 'vue-router'
 import {userApi} from '@/api/index.js'
 import {formatDate} from "@/utils/date/index.js";
+import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
+
+const router = useRouter()
 
 // 搜索表单
 const searchForm = reactive({
   username: '',
   email: '',
+  phone: '',
   role: '',
   status: ''
+})
+
+// 排序信息
+const sortInfo = reactive({
+  prop: '',
+  order: ''
 })
 
 // 用户列表
@@ -171,6 +238,12 @@ const getUsers = async () => {
       ...searchForm
     }
 
+    // 添加排序参数
+    if (sortInfo.prop) {
+      params.sortBy = sortInfo.prop
+      params.sortOrder = sortInfo.order === 'ascending' ? 'ASC' : 'DESC'
+    }
+
     // 移除空值
     Object.keys(params).forEach(key => {
       if (params[key] === '' || params[key] === null || params[key] === undefined) {
@@ -179,8 +252,9 @@ const getUsers = async () => {
     })
 
     const response = await userApi.getUsers(params)
-    users.value = response.data.data || []
-    pagination.total = response.data.length || 0
+    console.log("response", response)
+    users.value = response.data.record || []
+    pagination.total = response.data.total || 0
   } catch (error) {
     ElMessage.error('获取用户列表失败: ' + (error.response?.data?.message || error.message))
   }
@@ -198,6 +272,9 @@ const resetSearch = () => {
   Object.keys(searchForm).forEach(key => {
     searchForm[key] = ''
   })
+  // 重置排序
+  sortInfo.prop = ''
+  sortInfo.order = ''
   pagination.currentPage = 1
   getUsers()
 }
@@ -214,15 +291,28 @@ const handleCurrentChange = (current) => {
   getUsers()
 }
 
+// 排序改变
+const handleSortChange = (sort) => {
+  sortInfo.prop = sort.prop
+  sortInfo.order = sort.order
+  getUsers()
+}
+
 // 选中用户变化
 const handleSelectionChange = (selection) => {
   selectedUsers.value = selection
 }
 
+// 查看用户详情
+const handleDetail = (row) => {
+  // 跳转到用户详情页面
+  router.push(`/admin/users/${row.id}/detail`)
+}
+
 // 编辑用户
 const handleEdit = (row) => {
-  // 实际项目中应该跳转到编辑页面
-  ElMessage.success('编辑功能开发中')
+  // 跳转到编辑页面
+  router.push(`/admin/users/${row.id}/edit`)
 }
 
 // 切换角色
@@ -255,6 +345,24 @@ const handleStatusChange = async (row) => {
   }
 }
 
+// 重置密码
+const handleResetPassword = async (row) => {
+  try {
+    await ElMessageBox.confirm('确定要重置该用户的密码吗？新密码将随机生成。', '重置密码确认', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'warning'
+    })
+
+    const response = await userApi.resetUserPassword(row.id)
+    ElMessage.success(response.message || "密码重置成功")
+    console.log('新密码:', response.data)
+  } catch (error) {
+    if (error === 'cancel') return
+    ElMessage.error('重置密码失败: ' + (error.response?.data?.message || error.message))
+  }
+}
+
 // 删除用户
 const handleDelete = async (row) => {
   try {
@@ -273,19 +381,60 @@ const handleDelete = async (row) => {
   }
 }
 
+// 批量启用
+const handleBatchEnable = async () => {
+  try {
+    const userIds = selectedUsers.value.map(user => user.id)
+    await userApi.batchUpdateUserStatus(userIds, 1)
+    ElMessage.success('批量启用成功')
+    await getUsers()
+    selectedUsers.value = []
+  } catch (error) {
+    ElMessage.error('批量启用失败: ' + (error.response?.data?.message || error.message))
+  }
+}
+
+// 批量禁用
+const handleBatchDisable = async () => {
+  try {
+    const userIds = selectedUsers.value.map(user => user.id)
+    await userApi.batchUpdateUserStatus(userIds, 0)
+    ElMessage.success('批量禁用成功')
+    await getUsers()
+    selectedUsers.value = []
+  } catch (error) {
+    ElMessage.error('批量禁用失败: ' + (error.response?.data?.message || error.message))
+  }
+}
+
+// 批量删除
+const handleBatchDelete = async () => {
+  try {
+    await ElMessageBox.confirm('确定要批量删除这些用户吗？删除后不可恢复!', '批量删除确认', {
+      confirmButtonText: '确定',
+      cancelButtonText: '取消',
+      type: 'danger'
+    })
+
+    const userIds = selectedUsers.value.map(user => user.id)
+    await userApi.batchDeleteUsers(userIds)
+    ElMessage.success('批量删除成功')
+    await getUsers()
+    selectedUsers.value = []
+  } catch (error) {
+    if (error === 'cancel') return
+    ElMessage.error('批量删除失败: ' + (error.response?.data?.message || error.message))
+  }
+}
+
 getUsers()
 </script>
 
 <style scoped>
 .admin-user-management {
   width: 100%;
-  padding: 0 20px;
-}
-
-@media (max-width: 768px) {
-  .admin-user-management {
-    padding: 0 10px;
-  }
+  box-sizing: border-box;
+  overflow-x: auto;
 }
 
 .admin-page-title {
@@ -299,13 +448,22 @@ getUsers()
   margin-bottom: 20px;
 }
 
+.batch-action-card {
+  margin-bottom: 20px;
+}
+
+.batch-actions {
+  display: flex;
+  align-items: center;
+}
+
 .content-card {
   margin-bottom: 20px;
 }
 
 .pagination-container {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   margin-top: 20px;
 }
 </style>

@@ -178,7 +178,6 @@ const loadTags = async () => {
   try {
     // 从后端获取标签列表(后台)
     const response = await tagApi.getAdminTags(currentPage.value, pageSize.value, filterStatus.value)
-    console.log(response)
     if (response.code !== 200) {
       ElMessage(response.message || "获取标签列表失败!")
       return
@@ -369,13 +368,8 @@ onMounted(() => {
 <style scoped>
 .admin-tag-management {
   max-width: 100%;
-  padding: 0 20px;
-}
-
-@media (max-width: 768px) {
-  .admin-tag-management {
-    padding: 0 10px;
-  }
+  box-sizing: border-box;
+  overflow-x: auto;
 }
 
 .admin-page-title {
