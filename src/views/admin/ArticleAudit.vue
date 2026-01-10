@@ -64,7 +64,7 @@
       >
         <el-table-column type="selection" width="45" />
         <el-table-column type="index" label="序号" width="55" />
-        <el-table-column prop="title" label="标题" min-width="250" width="350">
+        <el-table-column prop="title" label="标题" min-width="250">
           <template #default="scope">
             <div class="article-title" @click="handleView(scope.row.id)">
               {{ scope.row.title }}
@@ -86,7 +86,7 @@
             {{ formatDate(scope.row.createTime) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="300" header-align="center" fixed="right">
+        <el-table-column label="操作" width="300" fixed="right" header-align="center">
           <template #default="scope">
             <el-button
                 type="primary"
@@ -109,7 +109,7 @@
                 size="default"
                 @click="handleReject(scope.row.id)"
             >
-              <font-awesome-icon :icon="['fas', 'times']" /> 拒绝
+              <font-awesome-icon :icon="['fas', 'ban']" /> 拒绝
             </el-button>
           </template>
         </el-table-column>
@@ -130,23 +130,77 @@
     </el-card>
     
     <!-- 文章详情弹窗 -->
-    <el-dialog v-model="detailVisible" title="文章详情" width="70%" :close-on-click-modal="false">
+    <el-dialog 
+      v-model="detailVisible" 
+      :title="currentArticle ? `文章详情 - ${currentArticle.title}` : '文章详情'" 
+      width="80%" 
+      :close-on-click-modal="false"
+      :show-close="true"
+      :destroy-on-close="true"
+    >
       <div v-if="currentArticle" class="article-detail">
-        <h3>{{ currentArticle.title }}</h3>
-        <div class="article-meta">
-          <span>作者: {{ currentArticle.nickname || '未知' }}</span>
-          <span>创建时间: {{ formatDate(currentArticle.createTime) }}</span>
+        <!-- 文章头部信息 -->
+        <div class="article-header">
+          <h3 class="article-title-detail">{{ currentArticle.title }}</h3>
+          <div class="article-meta">
+            <span class="meta-item">
+              <font-awesome-icon :icon="['fas', 'user']" /> 
+              {{ currentArticle.nickname || currentArticle.username || '未知' }}
+            </span>
+            <span class="meta-item">
+              <font-awesome-icon :icon="['fas', 'calendar-alt']" /> 
+              {{ formatDate(currentArticle.createTime) }}
+            </span>
+            <span class="meta-item" v-if="currentArticle.categoryName">
+              <font-awesome-icon :icon="['fas', 'folder']" />
+              {{ currentArticle.categoryName }}
+            </span>
+            <span class="meta-item">
+              <font-awesome-icon :icon="['fas', 'file-alt']" /> 
+              {{ countWords(currentArticle.content) }}字
+            </span>
+          </div>
         </div>
-        <div class="article-content" v-html="currentArticle.content"></div>
+        
+        <!-- 文章标签 -->
+        <div class="article-tags" v-if="currentArticle.tags && currentArticle.tags.length > 0">
+          <el-tag 
+            v-for="tag in currentArticle.tags" 
+            :key="tag.id || tag" 
+            size="small"
+            effect="plain"
+          >
+            {{ tag.name || tag }}
+          </el-tag>
+        </div>
+        
+        <!-- 文章内容 -->
+        <!-- 内容将通过v-html渲染 -->
+        <div class="article-content" v-html="currentArticle.content || ''"></div>
       </div>
+      
+      <!-- 加载状态 -->
+      <div v-else-if="loading" class="loading-state">
+        <font-awesome-icon :icon="['fas', 'spinner']" class="fa-spin" />
+        <span>加载中...</span>
+      </div>
+      
+      <!-- 错误状态 -->
+      <div v-else class="error-state">
+        <font-awesome-icon :icon="['fas', 'exclamation-circle']" />
+        <span>加载失败，请重试</span>
+      </div>
+      
       <template #footer>
         <div class="dialog-footer">
-          <el-button @click="detailVisible = false">关闭</el-button>
-          <el-button type="success" @click="handleAudit(currentArticle.id, 1)">
-            通过
+          <el-button @click="detailVisible = false">
+            <font-awesome-icon :icon="['fas', 'times']" /> 关闭
           </el-button>
-          <el-button type="danger" @click="handleReject(currentArticle.id)">
-            拒绝
+          <el-button type="success" @click="currentArticle && handleAudit(currentArticle.id, 1)">
+            <font-awesome-icon :icon="['fas', 'check']" /> 通过
+          </el-button>
+          <el-button type="danger" @click="currentArticle && handleReject(currentArticle.id)">
+            <font-awesome-icon :icon="['fas', 'ban']" /> 拒绝
           </el-button>
         </div>
       </template>
@@ -155,7 +209,7 @@
     <!-- 拒绝原因弹窗 -->
     <el-dialog v-model="rejectVisible" title="拒绝原因" width="50%" :close-on-click-modal="false">
       <el-form :model="rejectForm" label-position="top">
-        <el-form-item label="拒绝原因" required>
+        <el-form-item required>
           <el-input
             v-model="rejectForm.reason"
             type="textarea"
@@ -399,6 +453,14 @@ const handleSelectionChange = (selection) => {
 onMounted(() => {
   fetchPendingArticles()
 })
+
+// 字数统计功能
+const countWords = (content) => {
+  if (!content) return 0
+  // 移除HTML标签后统计字数
+  const text = content.replace(/<[^>]*>/g, '')
+  return text.length
+}
 </script>
 
 <style scoped>
@@ -451,31 +513,110 @@ onMounted(() => {
   padding: 20px 0;
 }
 
-.article-detail h3 {
+.article-header {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.article-title-detail {
   margin-bottom: 15px;
-  color: var(--text-color);
-  font-size: 20px;
-  font-weight: 600;
+  color: #1f2937;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.3;
 }
 
 .article-meta {
   display: flex;
+  flex-wrap: wrap;
   gap: 20px;
-  margin-bottom: 20px;
-  color: var(--text-secondary-color);
+  margin-bottom: 15px;
+  color: #6b7280;
   font-size: 14px;
+}
+
+.meta-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.article-tags {
+  margin: 15px 0;
+  padding: 10px 0;
+}
+
+.article-tags .el-tag {
+  margin-right: 8px;
+  margin-bottom: 8px;
 }
 
 .article-content {
   line-height: 1.8;
-  color: var(--text-color);
+  color: #374151;
   white-space: pre-wrap;
+  padding: 20px;
+  background-color: #f9fafb;
+  border-radius: 8px;
+  min-height: 300px;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+/* 自定义滚动条 */
+.article-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.article-content::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+.article-content::-webkit-scrollbar-thumb {
+  background: #c1c1c1;
+  border-radius: 3px;
+}
+
+.article-content::-webkit-scrollbar-thumb:hover {
+  background: #a8a8a8;
+}
+
+.loading-state,
+.error-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  gap: 10px;
+  color: #6b7280;
+  font-size: 16px;
+}
+
+.loading-state .fa-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .dialog-footer {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.dialog-footer .el-button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 </style>
 

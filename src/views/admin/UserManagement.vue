@@ -161,7 +161,7 @@
             <el-dropdown>
               <el-button type="default">
                 更多操作
-                <font-awesome-icon :icon="['fas', 'chevron-down']" />
+                <font-awesome-icon :icon="['fas', 'chevron-down']"/>
               </el-button>
               <template #dropdown>
                 <el-dropdown-menu>
@@ -250,9 +250,7 @@ const getUsers = async () => {
         delete params[key]
       }
     })
-
     const response = await userApi.getUsers(params)
-    console.log("response", response)
     users.value = response.data.record || []
     pagination.total = response.data.total || 0
   } catch (error) {

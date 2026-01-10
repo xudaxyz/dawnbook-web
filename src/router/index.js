@@ -165,7 +165,7 @@ const routes = [
             {
                 path: 'articleAudit',
                 name: 'articleAudit',
-                component: () => import('../views/admin/articleAudit.vue'),
+                component: () => import('../views/admin/ArticleAudit.vue'),
                 meta: {requiresAuth: true, isAdmin: true, title: '文章管理 - Dawn Web博客论坛'}
             },
             {

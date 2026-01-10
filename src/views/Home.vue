@@ -240,9 +240,8 @@ const handleCategorySelected = async (category) => {
       ElMessage.warning(response.message)
     }
     articles.value = response.data.record || [];
-    totalArticles.value = response.data.total || response.data.length; // 设置文章总数
+    totalArticles.value = response.data.total; // 设置文章总数
   } catch (error) {
-
     ElMessage.error('加载分类文章失败, 请稍后重试');
   } finally {
     loading.value = false;
