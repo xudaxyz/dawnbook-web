@@ -30,7 +30,7 @@
                       :class="{ 'active': article.isCollected }"
                       class="icon-large"
                   ></font-awesome-icon>
-                  <span class="action-text">{{ article.articleCollectCount || 0 }}</span>
+                  <span class="action-text">{{ article.collectCount || 0 }}</span>
                   <span class="action-label">收藏</span>
                 </div>
                 <div class="action-btn share-btn" @click="handleShare">
@@ -260,7 +260,7 @@ import Header from '../components/common/Header.vue'
 import Footer from '../components/common/Footer.vue'
 import Comments from '../components/article/Comments.vue'
 import { useAuthStore } from '../stores/auth'
-import {articleApi, userApi, articleLikeApi, articleCollectionApi} from '../api/index.js'
+import {articleApi, userApi, articleLikeApi, articleCollectionApi, articleShareApi } from '../api/index.js'
 // 动态导入Vditor, 优化首屏加载速度
 // 引入Vditor样式文件以支持文章内容的正确显示
 import '../assets/vditor/index.css'
@@ -436,17 +436,25 @@ const handleLike = async () => {
   }
 
   try {
-    const result = await articleLikeApi.likeArticle(articleId.value)
+    let result
+    if (article.value.isLiked) {
+      // 取消点赞
+      result = await articleLikeApi.unlikeArticle(articleId.value)
+    } else {
+      // 点赞
+      result = await articleLikeApi.likeArticle(articleId.value)
+    }
+    
     if (result.code === 200) {
+      console.log("点赞结果", result)
       article.value.isLiked = !article.value.isLiked
       article.value.likeCount = (article.value.likeCount || 0) + (article.value.isLiked ? 1 : -1)
-      ElMessage.success(article.value.isLiked ? '点赞成功' : '取消点赞成功')
+      ElMessage.success(result.message)
     } else {
       ElMessage.error(result.message || '操作失败')
     }
   } catch (error) {
-
-    ElMessage.error('点赞失败, 请稍后重试')
+    ElMessage.error(error.message || '点赞失败, 请稍后重试')
   }
 }
 
@@ -459,20 +467,21 @@ const handleCollect = async () => {
   try {
     let result
     if (article.value.isCollected) {
+      // 取消收藏
       result = await articleCollectionApi.unCollectArticle(articleId.value)
     } else {
+      // 收藏
       result = await articleCollectionApi.collectArticle(articleId.value)
     }
 
     if (result.code === 200) {
       article.value.isCollected = !article.value.isCollected
       article.value.collectCount = (article.value.collectCount || 0) + (article.value.isCollected ? 1 : -1)
-      ElMessage.success(article.value.isCollected ? '收藏成功' : '取消收藏成功')
+      ElMessage.success(result.message)
     } else {
       ElMessage.error(result.message || '操作失败')
     }
   } catch (error) {
-
     ElMessage.error('收藏失败, 请稍后重试')
   }
 }
@@ -480,7 +489,7 @@ const handleCollect = async () => {
 // 分享文章
 const handleShare = async () => {
   try {
-    const result = await articleApi.shareArticle(articleId.value)
+    const result = await articleShareApi.shareArticle(articleId.value)
 
     if (result.code === 200) {
       // 更新本地文章的分享数
@@ -598,9 +607,9 @@ const loadArticleDetail = async () => {
   loading.value = true
   userLoading.value = true
   try {
-    const result = await articleApi.getArticleDetailById(articleId.value)
+    const result = await articleApi.getArticleDetail(articleId.value)
     console.log("result", result)
-    // 检查返回结果格�?
+    // 检查返回结果格式
     if (result.code !== 200) {
       ElMessage.error(result.message || '加载失败: 数据格式错误')
       return
@@ -610,11 +619,39 @@ const loadArticleDetail = async () => {
 
     // 检查关注状态
     await checkFollowStatus()
+    
+    // 检查点赞和收藏状态
+    if (authStore.isLoggedIn) {
+      await checkLikeAndCollectStatus()
+    }
   } catch (error) {
     ElMessage.error('加载文章详情失败')
   } finally {
     loading.value = false
     userLoading.value = false
+  }
+}
+
+// 检查点赞和收藏状态
+const checkLikeAndCollectStatus = async () => {
+  if (!authStore.isLoggedIn || !article.value) {
+    return
+  }
+
+  try {
+    // 检查点赞状态
+    const likeStatusResult = await articleLikeApi.checkLikeStatus(articleId.value)
+    if (likeStatusResult.code === 200) {
+      article.value.isLiked = likeStatusResult.data
+    }
+
+    // 检查收藏状态
+    const collectStatusResult = await articleCollectionApi.checkCollectStatus(articleId.value)
+    if (collectStatusResult.code === 200) {
+      article.value.isCollected = collectStatusResult.data
+    }
+  } catch (error) {
+    console.error('检查点赞和收藏状态失败:', error)
   }
 }
 

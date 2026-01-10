@@ -163,14 +163,14 @@
         </div>
         
         <!-- 文章标签 -->
-        <div class="article-tags" v-if="currentArticle.tags && currentArticle.tags.length > 0">
+        <div class="article-tags" v-if="currentArticle.tagList && currentArticle.tagList.length > 0">
           <el-tag 
-            v-for="tag in currentArticle.tags" 
-            :key="tag.id || tag" 
+            v-for="tag in currentArticle.tagList"
+            :key="tag.id"
             size="small"
             effect="plain"
           >
-            {{ tag.name || tag }}
+            {{ tag.name }}
           </el-tag>
         </div>
         
@@ -188,7 +188,7 @@
       <!-- 错误状态 -->
       <div v-else class="error-state">
         <font-awesome-icon :icon="['fas', 'exclamation-circle']" />
-        <span>加载失败，请重试</span>
+        <span>加载失败,请重试</span>
       </div>
       
       <template #footer>
@@ -307,8 +307,7 @@ const resetSearch = () => {
 const handleView = async (articleId) => {
   loading.value = true
   try {
-    // todo 暂时这样写
-    const response = await articleApi.getArticleDetailById(articleId)
+    const response = await articleApi.getArticleDetail(articleId)
     currentArticle.value = response.data
     detailVisible.value = true
   } catch (error) {
@@ -329,8 +328,12 @@ const handleAudit = async (articleId, status) => {
     })
     
     loading.value = true
-    await articleApi.auditArticle(articleId, status, '')
-    ElMessage.success('审核成功')
+    const auditData = {
+      status: status,
+      reason: ''
+    }
+    await articleApi.auditArticle(articleId, auditData)
+    ElMessage.success('审核通过')
     detailVisible.value = false
     await fetchPendingArticles()
   } catch (error) {
@@ -352,14 +355,18 @@ const handleReject = (articleId) => {
 
 // 确认拒绝
 const confirmReject = async () => {
-  if (!rejectForm.value.reason.trim()) {
+  if (!rejectForm.value.reason) {
     ElMessage.warning('请输入拒绝原因')
     return
+  }
+  const auditData = {
+    status: 2,
+    reason: rejectForm.value.reason
   }
   
   try {
     loading.value = true
-    await articleApi.auditArticle(currentArticleId.value, 2, rejectForm.value.reason)
+    await articleApi.auditArticle(currentArticleId.value, auditData)
     ElMessage.success('拒绝成功')
     rejectVisible.value = false
     await fetchPendingArticles()
@@ -377,6 +384,11 @@ const handleBatchAudit = async () => {
     ElMessage.warning('请选择要审核的文章')
     return
   }
+
+  const auditData = {
+    status: 1,
+    reason: ''
+  }
   
   try {
     await ElMessageBox.confirm(`确定要通过选中的 ${selectedArticles.value.length} 篇文章吗？`, '批量审核确认', {
@@ -387,7 +399,7 @@ const handleBatchAudit = async () => {
     
     loading.value = true
     for (const article of selectedArticles.value) {
-      await articleApi.auditArticle(article.id, 1, '')
+      await articleApi.auditArticle(article.id, auditData)
     }
     ElMessage.success(`成功通过 ${selectedArticles.value.length} 篇文章`)
     await fetchPendingArticles()
@@ -407,6 +419,11 @@ const handleBatchReject = async () => {
     ElMessage.warning('请选择要拒绝的文章')
     return
   }
+
+  const auditData = {
+    status: 2,
+    reason: '批量拒绝'
+  }
   
   try {
     await ElMessageBox.confirm(`确定要拒绝选中的 ${selectedArticles.value.length} 篇文章吗？`, '批量拒绝确认', {
@@ -417,7 +434,7 @@ const handleBatchReject = async () => {
     
     loading.value = true
     for (const article of selectedArticles.value) {
-      await articleApi.auditArticle(article.id, 2, '批量拒绝')
+      await articleApi.auditArticle(article.id, auditData)
     }
     ElMessage.success(`成功拒绝 ${selectedArticles.value.length} 篇文章`)
     await fetchPendingArticles()
@@ -543,8 +560,7 @@ const countWords = (content) => {
 }
 
 .article-tags {
-  margin: 15px 0;
-  padding: 10px 0;
+  margin: 10px 0;
 }
 
 .article-tags .el-tag {

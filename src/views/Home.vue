@@ -232,9 +232,10 @@ const handleCategorySelected = async (category) => {
   currentPage.value = 1; // 重置到第一页
   loading.value = true;
   try {
-    const response = await articleApi.getArticlesByCategory(category, {
+    const response = await articleApi.getArticleList({
       pageNum: currentPage.value,
-      pageSize: pageSize.value
+      pageSize: pageSize.value,
+      categoryId: category
     });
     if (response.code !== 200) {
       ElMessage.warning(response.message)
@@ -277,7 +278,7 @@ const handleSizeChange = (size) => {
 // 处理点赞
 const handleLike = async (articleId) => {
   try {
-    const result = await articleApi.likeArticle(articleId);
+    const result = await articleApi.updateLikeCount(articleId, 1);
     if (result.code === 200) {
       // 更新本地文章的点赞数
       const article = articles.value.find(a => a.id === articleId);
@@ -305,7 +306,7 @@ const handleCollect = async (articleId) => {
     // 切换收藏状态
     if (article.isCollected) {
       // 取消收藏
-      await articleApi.unCollectArticle(articleId);
+      await articleApi.updateCollectCount(articleId, -1);
       article.isCollected = false;
       if (article.collectCount) {
         article.collectCount--;
@@ -313,7 +314,7 @@ const handleCollect = async (articleId) => {
       ElMessage.success('取消收藏成功');
     } else {
       // 收藏文章
-      await articleApi.collectArticle(articleId);
+      await articleApi.updateCollectCount(articleId, 1);
       article.isCollected = true;
       article.collectCount = (article.collectCount || 0) + 1;
       ElMessage.success('收藏成功');
@@ -327,7 +328,7 @@ const handleCollect = async (articleId) => {
 const handleShare = async (articleId) => {
   try {
     // 调用API更新分享文章
-    await articleApi.shareArticle(articleId);
+    await articleApi.updateShareCount(articleId, 1);
 
     // 更新本地文章的分享数
     const article = articles.value.find(a => a.id === articleId);
@@ -361,7 +362,11 @@ const handleSearch = async (keyword) => {
 
   loading.value = true;
   try {
-    const result = await articleApi.searchArticles(keyword, currentPage.value, pageSize.value);
+    const result = await articleApi.getArticleList({
+      pageNum: currentPage.value,
+      pageSize: pageSize.value,
+      keyword: keyword
+    });
     console.log("handleSearchResult", result);
     if (result.code !== 200) {
       ElMessage.warning(result.message)

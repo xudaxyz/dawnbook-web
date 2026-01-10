@@ -421,17 +421,6 @@ onMounted(() => {
   --el-color-picker-panel-width: 220px;
 }
 
-.round-color-picker :deep(.el-color-picker__trigger) {
-  border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-}
-
-.round-color-picker :deep(.el-color-picker__color) {
-  border-radius: 50%;
-}
-
 .color-code {
   font-size: 14px;
   color: #606266;

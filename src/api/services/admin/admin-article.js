@@ -13,7 +13,7 @@ export const getArticleListByAdmin = (params) => {
     return request({
         url: `${ADMIN_BASE_URL}/all`,
         method: 'GET',
-        params
+        params: params
     });
 };
 

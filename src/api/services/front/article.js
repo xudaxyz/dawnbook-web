@@ -3,7 +3,6 @@ import { request } from '../../core/request';
 
 // 基础URL
 const BASE_URL = '/article';
-const INDEX_BASE_URL = '/index';
 
 /**
  * 获取文章列表
@@ -11,54 +10,8 @@ const INDEX_BASE_URL = '/index';
  * @returns {Promise} - 文章列表
  */
 export const getArticleList = (params) => {
-    // 将前端的type参数转换为后端需要的articleType
-    if (params && params.type) {
-        params.articleType = params.type;
-        delete params.type;
-    }
     return request({
         url: `${BASE_URL}`,
-        method: 'GET',
-        params
-    });
-};
-
-/**
- * 根据分类ID获取文章列表
- * @param {Number|String} categoryId - 分类ID
- * @param {Object} params - 分页参数 {pageNum, pageSize}
- * @returns {Promise} - 文章列表
- */
-export const getArticlesByCategory = (categoryId, params) => {
-    return request({
-        url: `${BASE_URL}/category/${categoryId}`,
-        method: 'GET',
-        params
-    });
-};
-
-/**
- * 根据标签ID获取文章列表
- * @param {Number|String} tagId - 标签ID
- * @param {Object} params - 分页参数 {pageNum, pageSize}
- * @returns {Promise} - 文章列表
- */
-export const getArticlesByTag = (tagId, params) => {
-    return request({
-        url: `${BASE_URL}/tag/${tagId}`,
-        method: 'GET',
-        params
-    });
-};
-
-/**
- * 搜索文章
- * @param {Object} params - 搜索参数 {keyword, pageNum, pageSize}
- * @returns {Promise} - 搜索结果
- */
-export const searchArticles = (params) => {
-    return request({
-        url: `${BASE_URL}/search`,
         method: 'GET',
         params
     });
@@ -69,9 +22,9 @@ export const searchArticles = (params) => {
  * @param {Number|String} articleId - 文章ID
  * @returns {Promise} - 文章详情
  */
-export const getArticleDetailById = (articleId) => {
+export const getArticleDetail = (articleId) => {
     return request({
-        url: `${BASE_URL}/detail/${articleId}`,
+        url: `${BASE_URL}/${articleId}`,
         method: 'GET'
     });
 };
@@ -84,7 +37,7 @@ export const getArticleDetailById = (articleId) => {
  */
 export const getUserArticles = (userId, params) => {
     return request({
-        url: `${BASE_URL}/${userId}/userArticles`,
+        url: `${BASE_URL}/user/${userId}`,
         method: 'GET',
         params
     });
@@ -92,14 +45,15 @@ export const getUserArticles = (userId, params) => {
 
 /**
  * 获取用户文章统计数据
- * @param {Object} params - 统计参数 {days}
+ * @param {Number|String} userId - 用户ID
+ * @param {Number} days - 统计天数
  * @returns {Promise} - 统计数据
  */
-export const getUserArticleStats = (params) => {
+export const getUserArticleStats = (userId, days) => {
     return request({
-        url: `${BASE_URL}/stats`,
+        url: `${BASE_URL}/stats/${userId}`,
         method: 'GET',
-        params
+        params: { days }
     });
 };
 
@@ -110,7 +64,7 @@ export const getUserArticleStats = (params) => {
  */
 export const createArticle = (articleData) => {
     return request({
-        url: `${BASE_URL}/create`,
+        url: `${BASE_URL}`,
         method: 'POST',
         data: articleData
     });
@@ -124,9 +78,45 @@ export const createArticle = (articleData) => {
  */
 export const updateArticle = (articleId, articleData) => {
     return request({
-        url: `${BASE_URL}/update/${articleId}`,
-        method: 'POST',
+        url: `${BASE_URL}/${articleId}`,
+        method: 'PUT',
         data: articleData
+    });
+};
+
+/**
+ * 删除文章（逻辑删除）
+ * @param {Number|String} articleId - 文章ID
+ * @returns {Promise} - 删除结果
+ */
+export const deleteArticle = (articleId) => {
+    return request({
+        url: `${BASE_URL}/${articleId}`,
+        method: 'DELETE'
+    });
+};
+
+/**
+ * 彻底删除文章
+ * @param {Number|String} articleId - 文章ID
+ * @returns {Promise} - 删除结果
+ */
+export const permanentlyDeleteArticle = (articleId) => {
+    return request({
+        url: `${BASE_URL}/${articleId}/permanent`,
+        method: 'DELETE'
+    });
+};
+
+/**
+ * 恢复文章
+ * @param {Number|String} articleId - 文章ID
+ * @returns {Promise} - 恢复结果
+ */
+export const restoreArticle = (articleId) => {
+    return request({
+        url: `${BASE_URL}/${articleId}/restore`,
+        method: 'POST'
     });
 };
 
@@ -140,63 +130,95 @@ export const setArticleTop = (articleId, top) => {
     return request({
         url: `${BASE_URL}/${articleId}/top`,
         method: 'POST',
-        params: {top}
+        params: { top }
     });
 };
 
 /**
- * 恢复文章(从回收站恢复)
+ * 增加文章浏览量
  * @param {Number|String} articleId - 文章ID
- * @returns {Promise} - 恢复结果
+ * @returns {Promise} - 操作结果
  */
-export const restoreArticle = (articleId) => {
+export const increaseViewCount = (articleId) => {
     return request({
-        url: `${BASE_URL}/${articleId}/restore`,
+        url: `${BASE_URL}/${articleId}/view`,
         method: 'POST'
     });
 };
 
 /**
- * 删除文章(逻辑删除, 移至回收站)
+ * 更新文章点赞数
  * @param {Number|String} articleId - 文章ID
- * @returns {Promise} - 删除结果
+ * @param {Number} increment - 增量
+ * @returns {Promise} - 操作结果
  */
-export const deleteArticle = (articleId) => {
+export const updateLikeCount = (articleId, increment) => {
     return request({
-        url: `${BASE_URL}/${articleId}`,
-        method: 'DELETE'
+        url: `${BASE_URL}/${articleId}/like`,
+        method: 'POST',
+        params: { increment }
     });
 };
 
 /**
- * 彻底删除文章(物理删除)
+ * 更新文章评论数
  * @param {Number|String} articleId - 文章ID
- * @returns {Promise} - 删除结果
+ * @param {Number} increment - 增量
+ * @returns {Promise} - 操作结果
  */
-export const permanentlyDeleteArticle = (articleId) => {
+export const updateCommentCount = (articleId, increment) => {
     return request({
-        url: `${BASE_URL}/${articleId}/permanently`,
-        method: 'DELETE'
+        url: `${BASE_URL}/${articleId}/comment`,
+        method: 'POST',
+        params: { increment }
     });
 };
 
+/**
+ * 更新文章转发数
+ * @param {Number|String} articleId - 文章ID
+ * @param {Number} increment - 增量
+ * @returns {Promise} - 操作结果
+ */
+export const updateShareCount = (articleId, increment) => {
+    return request({
+        url: `${BASE_URL}/${articleId}/share`,
+        method: 'POST',
+        params: { increment }
+    });
+};
 
+/**
+ * 更新文章收藏数
+ * @param {Number|String} articleId - 文章ID
+ * @param {Number} increment - 增量
+ * @returns {Promise} - 操作结果
+ */
+export const updateCollectCount = (articleId, increment) => {
+    return request({
+        url: `${BASE_URL}/${articleId}/collect`,
+        method: 'POST',
+        params: { increment }
+    });
+};
 
 // 前台文章相关API集合
 export const articleApi = {
     getArticleList,
-    getArticlesByCategory,
-    getArticlesByTag,
-    searchArticles,
-    getArticleDetailById,
+    getArticleDetail,
     getUserArticles,
     getUserArticleStats,
     createArticle,
     updateArticle,
-    setArticleTop,
-    restoreArticle,
     deleteArticle,
     permanentlyDeleteArticle,
+    restoreArticle,
+    setArticleTop,
+    increaseViewCount,
+    updateLikeCount,
+    updateCommentCount,
+    updateShareCount,
+    updateCollectCount
 };
 
 // 默认导出

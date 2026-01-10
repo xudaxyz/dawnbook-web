@@ -1,9 +1,6 @@
 // 前台文章收藏相关API服务
 import { request } from '../../core/request';
 
-// 基础URL
-const BASE_URL = 'collection';
-
 /**
  * 收藏文章
  * @param {Number|String} articleId - 文章ID
@@ -11,7 +8,7 @@ const BASE_URL = 'collection';
  */
 export const collectArticle = (articleId) => {
     return request({
-        url: `${BASE_URL}/collect/${articleId}`,
+        url: `/articles/${articleId}/collections`,
         method: 'POST'
     });
 };
@@ -23,8 +20,8 @@ export const collectArticle = (articleId) => {
  */
 export const unCollectArticle = (articleId) => {
     return request({
-        url: `${BASE_URL}/unCollect/${articleId}`,
-        method: 'POST'
+        url: `/articles/${articleId}/collections`,
+        method: 'DELETE'
     });
 };
 
@@ -35,7 +32,7 @@ export const unCollectArticle = (articleId) => {
  */
 export const checkCollectStatus = (articleId) => {
     return request({
-        url: `${BASE_URL}/collectStatus/${articleId}`,
+        url: `/articles/${articleId}/collections/status`,
         method: 'GET'
     });
 };
@@ -47,7 +44,7 @@ export const checkCollectStatus = (articleId) => {
  */
 export const getArticleCollectCount = (articleId) => {
     return request({
-        url: `${BASE_URL}/articleCount/${articleId}`,
+        url: `/articles/${articleId}/collections/count`,
         method: 'GET'
     });
 };
@@ -58,7 +55,7 @@ export const getArticleCollectCount = (articleId) => {
  */
 export const getUserCollectCount = () => {
     return request({
-        url: `${BASE_URL}/userCollect/Count/`,
+        url: `/article-collections/user/count`,
         method: 'GET'
     });
 };
@@ -71,7 +68,7 @@ export const getUserCollectCount = () => {
  */
 export const getUserCollectedArticles = (page = 1, pageSize = 10) => {
     return request({
-        url: `${BASE_URL}/userCollections`,
+        url: `/article-collections/user`,
         method: 'GET',
         params: {
             page,

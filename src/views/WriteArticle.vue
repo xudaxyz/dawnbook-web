@@ -435,7 +435,7 @@ const handleCancel = () => {
 // 加载文章数据(编辑模式)
 const loadArticleData = async (id) => {
   try {
-    const result = await articleApi.getArticleDetailById(id)
+    const result = await articleApi.getArticleDetail(id)
     if (result.code === 200) {
       const articleData = result.data
 
