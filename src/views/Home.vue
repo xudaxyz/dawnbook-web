@@ -195,15 +195,17 @@ const goBack = () => {
 // 加载数据函数
 const loadData = async () => {
   loading.value = true;
+
+  const params = {
+    pageNum: currentPage.value,
+    pageSize: pageSize.value
+  }
   try {
     // 获取分类和标签
     const allCategories = await indexApi.getAllCategories()
-    console.log("allCategories", allCategories)
     const allTags = await indexApi.getAllTags()
-    console.log("allTags", allTags)
     // 获取首页文章数据
-    const indexArticles = await indexApi.getIndexArticleList();
-    console.log("indexArticles", indexArticles)
+    const indexArticles = await indexApi.getIndexArticleList(params);
     if (indexArticles.code !== 200) {
       ElMessage.warning(indexArticles.message)
     }
