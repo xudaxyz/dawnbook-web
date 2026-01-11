@@ -21,7 +21,7 @@
     <div class="comments-list">
       <h3 class="comments-title">{{ commentCount || 0 }} 条评论</h3>
       <!-- 主评论-->
-      <div class="comment-item" v-for="comment in comments" :key="comment.commentId">
+      <div class="comment-item" v-for="comment in comments" :key="comment.id">
         <div class="comment-avatar">
           <el-avatar :size="40" :src="comment.avatar"></el-avatar>
         </div>
@@ -29,7 +29,7 @@
           <div class="comment-content">
             <div class="comment-header">
               <span class="comment-username">{{ comment.nickname || comment.username }}</span>
-              <span class="comment-time">{{ formatRelativeTime(comment.commentCreateTime) }}</span>
+              <span class="comment-time">{{ formatRelativeTime(comment.createTime) }}</span>
             </div>
             <!-- 评论内容展示或编辑模块-->
             <div v-if="!comment.isEditing" class="comment-body">{{ comment.content }}</div>
@@ -42,7 +42,7 @@
                 class="edit-comment-input"
               ></el-input>
               <div class="comment-edit-actions">
-                <el-button type="primary" size="small" @click="updateCommentAction(comment.commentId)">保存</el-button>
+                <el-button type="primary" size="small" @click="updateCommentAction(comment.id)">保存</el-button>
                 <el-button size="small" @click="toggleEdit(comment)">取消</el-button>
               </div>
             </div>
@@ -51,14 +51,14 @@
               <el-button 
                 type="text" 
                 size="small" 
-                @click="comment.isLiked ? unlikeCommentAction(comment.commentId) : likeCommentAction(comment.commentId)"
+                @click="comment.isLiked ? unlikeCommentAction(comment.id) : likeCommentAction(comment.id)"
                 :class="{ 'liked': comment.isLiked }"
               >
                 <font-awesome-icon v-if="comment.isLiked" :icon="['fas', 'thumbs-up']" color="#ffc107" class="icon-with-margin"></font-awesome-icon>
                     <font-awesome-icon v-else :icon="['far', 'thumbs-up']" class="icon-with-margin"></font-awesome-icon>
                  {{ comment.likeCount || 0 }}
               </el-button>
-              <el-button type="text" size="small" @click="toggleReply(comment.commentId)">
+              <el-button type="text" size="small" @click="toggleReply(comment.id)">
                 <font-awesome-icon :icon="['fas', 'comment-dots']" class="icon-with-margin"></font-awesome-icon>
                 回复
               </el-button>
@@ -68,7 +68,7 @@
                   <font-awesome-icon :icon="['fas', 'pen-to-square']" class="icon-with-margin"></font-awesome-icon>
                   编辑
                 </el-button>
-                <el-button type="text" size="small" @click="deleteCommentAction(comment.commentId)">
+                <el-button type="text" size="small" @click="deleteCommentAction(comment.id)">
                   <font-awesome-icon :icon="['fas', 'trash']" class="icon-with-margin"></font-awesome-icon>
                   删除
                 </el-button>
@@ -76,21 +76,21 @@
             </div>
           </div>
           <!-- 回复输入内容-->
-          <div v-if="replyingCommentId === comment.commentId" class="comment-reply">
+          <div v-if="replyingCommentId === comment.id" class="comment-reply">
             <div class="comment-reply-content">
               <el-input
-                v-model="(newComment.replies[comment.commentId] || {}).content"
+                v-model="(newComment.replies[comment.id] || {}).content"
                 type="textarea"
                 :rows="2"
                 placeholder="请输入回复内容"
                 class="reply-input"
-                @keyup.enter="replyComment(comment.commentId)"
+                @keyup.enter="replyComment(comment.id)"
               ></el-input>
               <div class="reply-actions">
-                <el-button type="primary" size="small" @click="replyComment(comment.commentId)">
+                <el-button type="primary" size="small" @click="replyComment(comment.id)">
                   确认
                 </el-button>
-                <el-button size="small" @click="toggleReply(comment.commentId)">
+                <el-button size="small" @click="toggleReply(comment.id)">
                   取消
                 </el-button>
               </div>
@@ -98,7 +98,7 @@
           </div>
           <!-- 回复列表 -->
           <div v-if="comment.replies && comment.replies.length > 0" class="reply-list">
-            <div class="reply-item" v-for="reply in comment.replies" :key="reply.commentId">
+            <div class="reply-item" v-for="reply in comment.replies" :key="reply.id">
               <div class="reply-avatar">
                 <el-avatar :size="30" :src="reply.avatar"></el-avatar>
               </div>
@@ -116,14 +116,14 @@
                     <el-button
                         type="text"
                         size="small"
-                        @click="reply.isLiked ? unlikeCommentAction(reply.commentId) : likeCommentAction(reply.commentId)"
+                        @click="reply.isLiked ? unlikeCommentAction(reply.id) : likeCommentAction(reply.id)"
                         :class="{ 'liked': reply.isLiked }"
                     >
                       <font-awesome-icon v-if="reply.isLiked" :icon="['fas', 'thumbs-up']" color="#ffc107" class="icon-with-margin"></font-awesome-icon>
                       <font-awesome-icon v-else :icon="['far', 'thumbs-up']" class="icon-with-margin"></font-awesome-icon>
                       {{ reply.likeCount || 0 }}
                     </el-button>
-                    <el-button type="text" size="small" @click="toggleReply(reply.commentId)">
+                    <el-button type="text" size="small" @click="toggleReply(reply.id)">
                         <font-awesome-icon :icon="['fas', 'comment-dots']" class="icon-with-margin"></font-awesome-icon>
                         回复
                       </el-button>
@@ -133,7 +133,7 @@
                           <font-awesome-icon :icon="['fas', 'pen-to-square']" class="icon-with-margin"></font-awesome-icon>
                           编辑
                         </el-button>
-                        <el-button type="text" size="small" @click="deleteCommentAction(reply.commentId)">
+                        <el-button type="text" size="small" @click="deleteCommentAction(reply.id)">
                           <font-awesome-icon :icon="['fas', 'trash']" class="icon-with-margin"></font-awesome-icon>
                           删除
                         </el-button>
@@ -141,21 +141,21 @@
                   </div>
                 </div>
                 <!-- 子评论的回复输入框-->
-                <div v-if="replyingCommentId === reply.commentId" class="comment-reply reply-sub-reply">
+                <div v-if="replyingCommentId === reply.id" class="comment-reply reply-sub-reply">
                   <div class="comment-reply-content">
                     <el-input
-                      v-model="(newComment.replies[reply.commentId] || {}).content"
+                      v-model="(newComment.replies[reply.id] || {}).content"
                       type="textarea"
                       :rows="2"
                       placeholder="请输入回复内容"
                       class="reply-input"
-                      @keyup.enter="replyComment(reply.commentId)"
+                      @keyup.enter="replyComment(reply.id)"
                     ></el-input>
                     <div class="reply-actions">
-                      <el-button type="primary" size="small" @click="replyComment(reply.commentId)">
+                      <el-button type="primary" size="small" @click="replyComment(reply.id)">
                         确认
                       </el-button>
-                      <el-button size="small" @click="toggleReply(reply.commentId)">
+                      <el-button size="small" @click="toggleReply(reply.id)">
                         取消
                       </el-button>
                     </div>
@@ -210,7 +210,7 @@ const loadComments = async () => {
   if (!props.articleId) return
   try {
     const result = await commentApi.getArticleComments(props.articleId)
-
+    console.log("comment", result)
     if (result.code === 200) {
       const commentsData = result.data || []
       // 处理评论数据
@@ -245,7 +245,7 @@ const loadComments = async () => {
 // 查找评论或回复
 const findComment = (commentId) => {
   // 首先在顶级评论中查找
-  let found = comments.value.find(comment => comment.commentId === commentId)
+  let found = comments.value.find(comment => comment.id === commentId)
   if (found) {
     return found
   }
@@ -253,7 +253,7 @@ const findComment = (commentId) => {
   // 然后在所有评论的回复中查找
   for (const comment of comments.value) {
     if (comment.replies) {
-      found = comment.replies.find(reply => reply.commentId === commentId)
+      found = comment.replies.find(reply => reply.id === commentId)
       if (found) {
         return found
       }
@@ -285,7 +285,7 @@ const replyComment = async (commentId) => {
       props.articleId, 
       commentId, 
       replyContent,
-      repliedComment?.commentId, // replyToUserId
+      repliedComment?.id, // replyToUserId
       repliedComment?.username // replyToUsername
     )
     
@@ -471,7 +471,7 @@ const findCommentById = (commentId) => {
   const searchComment = (commentsList) => {
     for (const comment of commentsList) {
       // 检查当前评论是否匹配
-      if (comment.commentId === commentId) {
+      if (comment.id === commentId) {
         return comment
       }
       // 递归查找回复
