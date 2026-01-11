@@ -252,9 +252,9 @@ import {ref, reactive, onMounted, onUnmounted, nextTick, computed, watch} from '
 import {useRouter, useRoute} from 'vue-router'
 import {ElMessageBox, ElMessage} from "element-plus";
 // 导入自定义Vditor编辑器组件
-import VditorEditor from '../components/editor/VditorEditor.vue';
-import {articleApi, categoryApi, tagApi, fileApi} from '../api/index.js';
-import { useAuthStore } from '../stores/auth';
+import VditorEditor from '../../components/editor/VditorEditor.vue';
+import {articleApi, categoryApi, tagApi, fileApi} from '../../api/index.js';
+import { useAuthStore } from '../../stores/auth';
 
 // 路由
 const router = useRouter()

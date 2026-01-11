@@ -1,6 +1,8 @@
 // 前台文章分享相关API服务
 import { request } from '../../core/request';
 
+const BASE_URL = '/share';
+
 /**
  * 分享文章
  * @param {Number|String} articleId - 文章ID
@@ -8,8 +10,32 @@ import { request } from '../../core/request';
  */
 export const shareArticle = (articleId) => {
     return request({
-        url: `/articles/${articleId}/shares`,
+        url: `${BASE_URL}/article/${articleId}`,
         method: 'POST'
+    });
+};
+
+/**
+ * 取消分享
+ * @param {Number|String} articleId - 文章ID
+ * @returns {Promise} - 取消分享结果
+ */
+export const unshareArticle = (articleId) => {
+    return request({
+        url: `${BASE_URL}/article/cancel/${articleId}`,
+        method: 'POST'
+    });
+};
+
+/**
+ * 检查是否已转发
+ * @param {Number|String} articleId - 文章ID
+ * @returns {Promise} - 分享状态
+ */
+export const checkShareStatus = (articleId) => {
+    return request({
+        url: `${BASE_URL}/article/${articleId}/status`,
+        method: 'GET'
     });
 };
 
@@ -20,7 +46,7 @@ export const shareArticle = (articleId) => {
  */
 export const getShareCount = (articleId) => {
     return request({
-        url: `/articles/${articleId}/shares/count`,
+        url: `${BASE_URL}/article/${articleId}/count`,
         method: 'GET'
     });
 };
@@ -28,6 +54,8 @@ export const getShareCount = (articleId) => {
 // 文章分享相关API集合
 export const articleShareApi = {
     shareArticle,
+    unshareArticle,
+    checkShareStatus,
     getShareCount
 };
 

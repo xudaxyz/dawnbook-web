@@ -143,10 +143,10 @@ import {ref, reactive, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage, ElMessageBox} from 'element-plus'
 
-import {articleApi} from '../api/index.js'
-import { useAuthStore } from '../stores/auth'
-import MainLayout from '../components/layout/MainLayout.vue'
-import {formatDate} from '../utils/date/index.js'
+import {articleApi} from '../../api/index.js'
+import { useAuthStore } from '../../stores/auth'
+import MainLayout from '../../components/layout/MainLayout.vue'
+import {formatDate} from '../../utils/date/index.js'
 
 const router = useRouter()
 const activeTab = ref('全部创作')

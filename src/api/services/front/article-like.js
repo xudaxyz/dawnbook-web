@@ -1,5 +1,7 @@
 // 前台文章点赞相关API服务
-import { request } from '../../core/request';
+import {request} from '../../core/request';
+
+const BASE_URL = '/like';
 
 /**
  * 点赞文章
@@ -8,7 +10,7 @@ import { request } from '../../core/request';
  */
 export const likeArticle = (articleId) => {
     return request({
-        url: `/articles/${articleId}/likes`,
+        url: `${BASE_URL}/article/${articleId}`,
         method: 'POST'
     });
 };
@@ -20,8 +22,8 @@ export const likeArticle = (articleId) => {
  */
 export const unlikeArticle = (articleId) => {
     return request({
-        url: `/articles/${articleId}/likes`,
-        method: 'DELETE'
+        url: `${BASE_URL}/article/cancel/${articleId}`,
+        method: 'POST'
     });
 };
 
@@ -32,7 +34,7 @@ export const unlikeArticle = (articleId) => {
  */
 export const checkLikeStatus = (articleId) => {
     return request({
-        url: `/articles/${articleId}/likes/status`,
+        url: `${BASE_URL}/article/${articleId}/status`,
         method: 'GET'
     });
 };
@@ -44,19 +46,7 @@ export const checkLikeStatus = (articleId) => {
  */
 export const getLikeCount = (articleId) => {
     return request({
-        url: `/articles/${articleId}/likes/count`,
-        method: 'GET'
-    });
-};
-
-/**
- * 检查是否已点赞(兼容旧接口)
- * @param {Number|String} articleId - 文章ID
- * @returns {Promise} - 点赞状态
- */
-export const isArticleLiked = (articleId) => {
-    return request({
-        url: `/articles/${articleId}/likes/is-liked`,
+        url: `${BASE_URL}/article/${articleId}/count`,
         method: 'GET'
     });
 };
@@ -67,7 +57,6 @@ export const articleLikeApi = {
     unlikeArticle,
     checkLikeStatus,
     getLikeCount,
-    isArticleLiked
 };
 
 // 默认导出

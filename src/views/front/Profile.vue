@@ -137,7 +137,7 @@
 
                   <div class="article-meta">
                     <span class="meta-item">
-                      <font-awesome-icon :icon="['fas', 'calendar']"></font-awesome-icon>
+                      <font-awesome-icon :icon="['fas', 'calendar-alt']"></font-awesome-icon>
                       {{ formatDate(article.createTime) }}
                     </span>
                     <span class="meta-item">
@@ -307,9 +307,9 @@
 import {ref, reactive, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
-import {articleApi, userApi, articleCollectionApi} from '../api/index.js'
-import MainLayout from '../components/layout/MainLayout.vue'
-import {formatDate} from '../utils/date/index.js'
+import {articleApi, userApi, articleCollectionApi} from '../../api/index.js'
+import MainLayout from '../../components/layout/MainLayout.vue'
+import {formatDate} from '../../utils/date/index.js'
 
 const router = useRouter()
 const activeTab = ref('0')
@@ -430,8 +430,8 @@ const getUserInfo = async () => {
     }
 
     // 设置时间信息
-    registerTime.value = userInfo.createTime ? new Date(userInfo.createTime).toLocaleString() : ''
-    lastLoginTime.value = userInfo.lastLoginTime ? new Date(userInfo.lastLoginTime).toLocaleString() : ''
+    registerTime.value = userInfo.createTime
+    lastLoginTime.value = userInfo.lastLoginTime
   } catch (e) {
     ElMessage.error('获取用户信息失败')
 

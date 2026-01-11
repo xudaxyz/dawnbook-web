@@ -85,8 +85,8 @@ service.interceptors.response.use(
     async error => {
         const originalRequest = error.config;
 
-        if (error.response && error.response.code === 401) {
-            const errorData = error.response;
+        if (error.response && error.response.status === 401) {
+            const errorData = error.response.data;
             if (errorData && (errorData.message === 'AccessToken expired' || errorData.message === 'Token expired')) {
                 if (isRefreshing) {
                     return new Promise(resolve => {

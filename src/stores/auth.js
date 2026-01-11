@@ -105,10 +105,12 @@ export const useAuthStore = defineStore('auth', {
           return await this.autoLogin()
         }
         
-        this.fetchLatestUserInfo().catch(e => {
-          console.error('获取最新用户信息失败:', e)
-          // 不影响当前登录状态
-        })
+        // 只有在用户信息不存在或为空时才获取最新用户信息
+        if (!this.userInfo || !this.userInfo.id) {
+          this.fetchLatestUserInfo().catch(e => {
+            console.error('获取最新用户信息失败:', e)
+          })
+        }
         
         return this.isLoggedIn
       } 
@@ -130,10 +132,26 @@ export const useAuthStore = defineStore('auth', {
           this.userInfo = userInfoResponse.data
           this.isLoggedIn = true
         } else {
-          await this.autoLogin()
+          const loginSuccess = await this.autoLogin()
+          if (!loginSuccess) {
+            this.isLoggedIn = false
+            this.userInfo = null
+          }
         }
       } catch (e) {
         console.error('获取最新用户信息失败:', e)
+        // 捕获错误后尝试自动登录
+        try {
+          const loginSuccess = await this.autoLogin()
+          if (!loginSuccess) {
+            this.isLoggedIn = false
+            this.userInfo = null
+          }
+        } catch (loginError) {
+          console.error('自动登录失败:', loginError)
+          this.isLoggedIn = false
+          this.userInfo = null
+        }
       }
     },
     

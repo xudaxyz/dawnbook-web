@@ -101,14 +101,14 @@
 <script setup>
 import {onMounted, ref, watch} from 'vue';
 import {useRoute} from 'vue-router';
-import MainLayout from '../components/layout/MainLayout.vue';
-import CategoryList from '../components/article/CategoryList.vue';
-import ArticleList from '../components/article/ArticleList.vue';
-import HotArticles from '../components/article/HotArticles.vue';
-import TagCloud from '../components/article/TagCloud.vue';
+import MainLayout from '../../components/layout/MainLayout.vue';
+import CategoryList from '../../components/article/CategoryList.vue';
+import ArticleList from '../../components/article/ArticleList.vue';
+import HotArticles from '../../components/article/HotArticles.vue';
+import TagCloud from '../../components/article/TagCloud.vue';
 import {ElMessage} from "element-plus";
-import {articleApi, indexApi} from '../api/index.js';
-import config from '../config/index.js';
+import {articleApi, indexApi} from '../../api/index.js';
+import config from '../../config/index.js';
 import router from "@/router/index.js";
 import {formatDate} from "@/utils/date/index.js";
 
@@ -291,7 +291,6 @@ const handleLike = async (articleId) => {
       ElMessage.success(result.message);
     }
   } catch (error) {
-
     ElMessage.error('点赞失败, 请稍后重试');
   }
 };
@@ -337,14 +336,11 @@ const handleShare = async (articleId) => {
     if (article) {
       article.shareCount = (article.shareCount || 0) + 1;
     }
-
     // 实现复制链接功能
     const articleUrl = `${window.location.origin}/article/${articleId}`;
     await navigator.clipboard.writeText(articleUrl);
-
     ElMessage.success('分享成功, 链接已复制到剪贴板');
   } catch (error) {
-
     ElMessage.error('分享失败, 请稍后重试');
   }
 };

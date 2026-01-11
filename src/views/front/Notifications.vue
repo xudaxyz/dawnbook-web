@@ -83,9 +83,9 @@
 <script setup>
 import {ref, onMounted} from 'vue'
 import {ElMessage} from 'element-plus'
-import MainLayout from '../components/layout/MainLayout.vue'
-import {notificationApi} from '../api/index.js'
-import {formatRelativeTime} from '../utils/date/index.js'
+import MainLayout from '../../components/layout/MainLayout.vue'
+import {notificationApi} from '../../api/index.js'
+import {formatRelativeTime} from '../../utils/date/index.js'
 
 // 通知列表数据
 const notifications = ref([])

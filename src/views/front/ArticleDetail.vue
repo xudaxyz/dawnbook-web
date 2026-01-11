@@ -35,7 +35,8 @@
                 </div>
                 <div class="action-btn share-btn" @click="handleShare">
                   <font-awesome-icon
-                      :icon="['fas', 'share-alt']"
+                      :icon="article.isShared ? ['fas', 'share-alt'] : ['fas', 'share-alt']"
+                      :class="{ 'active': article.isShared }"
                       class="icon-large"
                   ></font-awesome-icon>
                   <span class="action-text">{{ article.shareCount || 0 }}</span>
@@ -73,7 +74,9 @@
                       <span>举报</span>
                     </span>
                     <!-- 文章管理下拉菜单, 仅作者可见-->
-                    <el-dropdown v-if="authStore.isLoggedIn && authStore.userInfo && authStore.userInfo.id === article.userId" trigger="click">
+                    <el-dropdown
+                        v-if="authStore.isLoggedIn && authStore.userInfo && authStore.userInfo.id === article.userId"
+                        trigger="click">
                       <el-button type="primary" size="small" class="edit-article-btn">
                         管理
                         <font-awesome-icon :icon="['fas', 'chevron-down']"/>
@@ -109,7 +112,7 @@
 
           <!-- 评论组件 -->
           <div class="comments-section">
-            <Comments :article-id="articleId" :comment-count="article?.commentCount || 0"/>
+            <Comments :article-id="articleId || []" :comment-count="article?.commentCount || 0"/>
           </div>
         </div>
 
@@ -256,16 +259,17 @@ import {
   ElDropdownMenu,
   ElDropdownItem
 } from 'element-plus'
-import Header from '../components/common/Header.vue'
-import Footer from '../components/common/Footer.vue'
-import Comments from '../components/article/Comments.vue'
-import { useAuthStore } from '../stores/auth'
-import {articleApi, userApi, articleLikeApi, articleCollectionApi, articleShareApi } from '../api/index.js'
+import Header from '../../components/common/Header.vue'
+import Footer from '../../components/common/Footer.vue'
+import Comments from '../../components/article/Comments.vue'
+import {useAuthStore} from '@/stores/auth.js'
+import {articleApi, userApi, articleLikeApi, articleCollectionApi, articleShareApi} from '@/api/index.js'
+import {formatDate} from "@/utils/date/index.js";
+
 // 动态导入Vditor, 优化首屏加载速度
 // 引入Vditor样式文件以支持文章内容的正确显示
-import '../assets/vditor/index.css'
-import '../assets/vditor/vditor-light.css'
-import {formatDate} from "../utils/date/index.js";
+import '../../assets/vditor/index.css'
+import '../../assets/vditor/vditor-light.css'
 
 const route = useRoute()
 const router = useRouter()
@@ -444,9 +448,8 @@ const handleLike = async () => {
       // 点赞
       result = await articleLikeApi.likeArticle(articleId.value)
     }
-    
+
     if (result.code === 200) {
-      console.log("点赞结果", result)
       article.value.isLiked = !article.value.isLiked
       article.value.likeCount = (article.value.likeCount || 0) + (article.value.isLiked ? 1 : -1)
       ElMessage.success(result.message)
@@ -488,23 +491,37 @@ const handleCollect = async () => {
 
 // 分享文章
 const handleShare = async () => {
+  if (!authStore.ensureLoggedIn()) {
+    return
+  }
+
   try {
-    const result = await articleShareApi.shareArticle(articleId.value)
+    let result
+    if (article.value.isShared) {
+      // 取消转发
+      result = await articleShareApi.unshareArticle(articleId.value)
+    } else {
+      // 转发
+      result = await articleShareApi.shareArticle(articleId.value)
+    }
 
     if (result.code === 200) {
       // 更新本地文章的分享数
-      article.value.shareCount = (article.value.shareCount || 0) + 1
-
-      // 实现复制链接功能
-      const articleUrl = `${window.location.origin}/article/${articleId.value}`
-      await navigator.clipboard.writeText(articleUrl)
-
-      ElMessage.success('分享成功, 链接已复制到剪贴板')
+      console.log("article.value.isShared", article.value.isShared)
+      console.log("result", result)
+      article.value.isShared = !article.value.isShared
+      article.value.shareCount = (article.value.shareCount || 0) + (article.value.isShared ? 1 : -1)
+      ElMessage.success(result.message)
+      if (result.message === '转发成功') {
+        // 实现复制链接功能
+        const articleUrl = `${window.location.origin}/article/${articleId.value}`
+        await navigator.clipboard.writeText(articleUrl)
+        ElMessage.success('链接已复制到剪贴板')
+      }
     } else {
       ElMessage.error(result.message || '分享失败')
     }
   } catch (error) {
-
     ElMessage.error('分享失败, 请稍后重试')
   }
 }
@@ -619,7 +636,7 @@ const loadArticleDetail = async () => {
 
     // 检查关注状态
     await checkFollowStatus()
-    
+
     // 检查点赞和收藏状态
     if (authStore.isLoggedIn) {
       await checkLikeAndCollectStatus()
@@ -650,8 +667,14 @@ const checkLikeAndCollectStatus = async () => {
     if (collectStatusResult.code === 200) {
       article.value.isCollected = collectStatusResult.data
     }
+
+    // 检查转发状态
+    const shareStatusResult = await articleShareApi.checkShareStatus(articleId.value)
+    if (shareStatusResult.code === 200) {
+      article.value.isShared = shareStatusResult.data
+    }
   } catch (error) {
-    console.error('检查点赞和收藏状态失败:', error)
+    console.error('检查点赞、收藏和转发状态失败:', error)
   }
 }
 

@@ -165,7 +165,7 @@ import {ref, unref, reactive, onMounted, watch} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
 
-import {authApi} from '../api/index.js';
+import {authApi} from '../../api/index.js';
 
 const router = useRouter()
 const registerFormRef = ref(null)

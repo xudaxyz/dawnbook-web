@@ -13,7 +13,7 @@ const routes = [
     {
         path: '/index',
         name: 'Home',
-        component: () => import('../views/Home.vue'),
+        component: () => import('../views/front/Home.vue'),
         meta: {
             title: '首页 - Dawn Web博客论坛',
             requiresAuth: false // 不需要登录
@@ -22,7 +22,7 @@ const routes = [
     {
         path: '/login',
         name: 'Login',
-        component: () => import('../views/Login.vue'),
+        component: () => import('../views/front/Login.vue'),
         meta: {
             title: '登录 - Dawn Web博客论坛',
             requiresAuth: false // 不需要登录
@@ -31,7 +31,7 @@ const routes = [
     {
         path: '/register',
         name: 'Register',
-        component: () => import('../views/Register.vue'),
+        component: () => import('../views/front/Register.vue'),
         meta: {
             title: '注册 - Dawn Web博客论坛',
             requiresAuth: false // 不需要登录
@@ -40,7 +40,7 @@ const routes = [
     {
         path: '/forgot-password',
         name: 'ForgotPassword',
-        component: () => import('../views/ForgotPassword.vue'),
+        component: () => import('../views/front/ForgotPassword.vue'),
         meta: {
             title: '忘记密码 - Dawn Web博客论坛',
             requiresAuth: false // 不需要登录
@@ -49,7 +49,7 @@ const routes = [
     {
         path: '/profile',
         name: 'Profile',
-        component: () => import('../views/Profile.vue'),
+        component: () => import('../views/front/Profile.vue'),
         meta: {
             title: '个人中心 - Dawn Web博客论坛',
             requiresAuth: true // 需要登录
@@ -58,7 +58,7 @@ const routes = [
     {
         path: '/profile/edit',
         name: 'ProfileEdit',
-        component: () => import('../views/ProfileEdit.vue'),
+        component: () => import('../views/front/ProfileEdit.vue'),
         meta: {
             title: '编辑个人资料 - Dawn Web博客论坛',
             requiresAuth: true // 需要登录
@@ -67,7 +67,7 @@ const routes = [
     {
         path: '/MyArticles',
         name: 'MyArticles',
-        component: () => import('../views/MyArticles.vue'),
+        component: () => import('../views/front/MyArticles.vue'),
         meta: {
             title: '我的文章 - Dawn Web博客论坛',
             requiresAuth: true // 需要登录
@@ -76,7 +76,7 @@ const routes = [
     {
         path: '/write-article',
         name: 'WriteArticle',
-        component: () => import('../views/WriteArticle.vue'),
+        component: () => import('../views/front/WriteArticle.vue'),
         meta: {
             title: '写文章 - Dawn Web博客论坛',
             requiresAuth: true // 需要登录
@@ -85,7 +85,7 @@ const routes = [
     {
         path: '/article/:id',
         name: 'ArticleDetail',
-        component: () => import('../views/ArticleDetail.vue'),
+        component: () => import('../views/front/ArticleDetail.vue'),
         meta: {
             title: '文章详情 - Dawn Web博客论坛',
             requiresAuth: false // 不需要登录
@@ -94,7 +94,7 @@ const routes = [
     {
         path: '/article/:id/comments',
         name: 'CommentDetail',
-        component: () => import('../views/CommentDetail.vue'),
+        component: () => import('../views/front/CommentDetail.vue'),
         meta: {
             title: '文章评论 - Dawn Web博客论坛',
             requiresAuth: false // 不需要登录
@@ -103,7 +103,7 @@ const routes = [
     {
         path: '/article/edit',
         name: 'EditArticle',
-        component: () => import('../views/WriteArticle.vue'),
+        component: () => import('../views/front/WriteArticle.vue'),
         meta: {
             title: '编辑文章 - Dawn Web博客论坛',
             requiresAuth: true // 需要登录
@@ -112,7 +112,7 @@ const routes = [
     {
         path: '/article/preview/:id',
         name: 'PreviewArticle',
-        component: () => import('../views/ArticleDetail.vue'),
+        component: () => import('../views/front/ArticleDetail.vue'),
         meta: {
             title: '预览文章 - Dawn Web博客论坛',
             requiresAuth: false // 不需要登录
@@ -121,7 +121,7 @@ const routes = [
     {
         path: '/notifications',
         name: 'Notifications',
-        component: () => import('../views/Notifications.vue'),
+        component: () => import('../views/front/Notifications.vue'),
         meta: {
             title: '通知中心 - Dawn Web博客论坛',
             requiresAuth: true // 需要登录
@@ -130,7 +130,7 @@ const routes = [
     {
         path: '/article-stats',
         name: 'ArticleStats',
-        component: () => import('../views/ArticleStats.vue'),
+        component: () => import('../views/front/ArticleStats.vue'),
         meta: {
             title: '文章统计 - Dawn Web博客论坛',
             requiresAuth: true // 需要登录

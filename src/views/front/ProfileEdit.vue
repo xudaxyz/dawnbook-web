@@ -98,9 +98,20 @@
                 <el-input v-model="profileForm.email" placeholder="请输入邮箱"/>
               </el-form-item>
 
-              <!-- 手机�?-->
+              <!-- 手机号 -->
               <el-form-item label="手机号" prop="phone">
                 <el-input v-model="profileForm.phone" placeholder="请输入手机号"/>
+              </el-form-item>
+
+              <!-- 生日 -->
+              <el-form-item label="生日">
+                <el-date-picker
+                    v-model="profileForm.birthDate"
+                    type="date"
+                    placeholder="请选择生日"
+                    value-format="YYYY-MM-DD"
+                    style="width: 100%;"
+                />
               </el-form-item>
 
               <!-- 个人简介-->
@@ -132,8 +143,8 @@
 import {ref, reactive, onMounted} from 'vue'
 import {useRouter, useRoute} from 'vue-router'
 import {ElMessage} from 'element-plus'
-import {getCurrentUserInfo, updateUserProfile, updateAvatar} from '../api/services/front/user.js'
-import MainLayout from '../components/layout/MainLayout.vue'
+import {getCurrentUserInfo, updateUserProfile, updateAvatar} from '../../api/services/front/user.js'
+import MainLayout from '../../components/layout/MainLayout.vue'
 
 const router = useRouter()
 const route = useRoute()
@@ -152,6 +163,7 @@ const profileForm = reactive({
   email: '',
   phone: '',
   avatar: '',
+  birthDate: '',
 })
 
 // 表单验证规则
@@ -236,7 +248,8 @@ const submitForm = async () => {
       gender: profileForm.gender,
       profile: profileForm.profile,
       email: profileForm.email,
-      phone: profileForm.phone
+      phone: profileForm.phone,
+      birthDate: profileForm.birthDate
     }
 
     const response = await updateUserProfile(formData)

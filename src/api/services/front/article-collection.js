@@ -1,6 +1,8 @@
 // 前台文章收藏相关API服务
 import { request } from '../../core/request';
 
+const BASE_URL = '/collection';
+
 /**
  * 收藏文章
  * @param {Number|String} articleId - 文章ID
@@ -8,7 +10,7 @@ import { request } from '../../core/request';
  */
 export const collectArticle = (articleId) => {
     return request({
-        url: `/articles/${articleId}/collections`,
+        url: `${BASE_URL}/article/${articleId}`,
         method: 'POST'
     });
 };
@@ -20,8 +22,8 @@ export const collectArticle = (articleId) => {
  */
 export const unCollectArticle = (articleId) => {
     return request({
-        url: `/articles/${articleId}/collections`,
-        method: 'DELETE'
+        url: `${BASE_URL}/article/cancel/${articleId}`,
+        method: 'POST'
     });
 };
 
@@ -32,7 +34,7 @@ export const unCollectArticle = (articleId) => {
  */
 export const checkCollectStatus = (articleId) => {
     return request({
-        url: `/articles/${articleId}/collections/status`,
+        url: `${BASE_URL}/article/${articleId}/status`,
         method: 'GET'
     });
 };
@@ -44,7 +46,7 @@ export const checkCollectStatus = (articleId) => {
  */
 export const getArticleCollectCount = (articleId) => {
     return request({
-        url: `/articles/${articleId}/collections/count`,
+        url: `${BASE_URL}/article/${articleId}/count`,
         method: 'GET'
     });
 };
@@ -53,9 +55,9 @@ export const getArticleCollectCount = (articleId) => {
  * 获取当前用户的收藏数量
  * @returns {Promise} - 用户收藏数量
  */
-export const getUserCollectCount = () => {
+export const getUserCollectCount = (userId) => {
     return request({
-        url: `/article-collections/user/count`,
+        url: `${BASE_URL}/user/${userId}/count`,
         method: 'GET'
     });
 };
@@ -64,15 +66,17 @@ export const getUserCollectCount = () => {
  * 获取用户收藏的文章列表
  * @param {Number} page - 页码, 默认1
  * @param {Number} pageSize - 每页数量, 默认10
+ * @param userId
  * @returns {Promise} - 用户收藏文章列表
  */
-export const getUserCollectedArticles = (page = 1, pageSize = 10) => {
+export const getUserCollectedArticles = (page = 1, pageSize = 10, userId) => {
     return request({
-        url: `/article-collections/user`,
+        url: `${BASE_URL}/user/${userId}/collections`,
         method: 'GET',
         params: {
             page,
-            pageSize
+            pageSize,
+            userId
         }
     });
 };

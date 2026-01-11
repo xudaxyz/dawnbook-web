@@ -102,7 +102,7 @@
 import {ref, reactive} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
-import {authApi} from '../api/index.js';
+import {authApi} from '../../api/index.js';
 
 const router = useRouter()
 const forgotPasswordFormRef = ref(null)
