@@ -204,8 +204,11 @@ const loadData = async () => {
     // 获取分类和标签
     const allCategories = await indexApi.getAllCategories()
     const allTags = await indexApi.getAllTags()
-    // 获取首页文章数据
-    const indexArticles = await indexApi.getIndexArticleList(params);
+    // 获取首页文章数据 - 添加状态列表参数, 包含已发布和待审核状态
+        const indexArticles = await indexApi.getIndexArticleList({
+          ...params,
+          statusList: [1, 2] // 1: 待审核, 2: 已发布
+        });
     if (indexArticles.code !== 200) {
       ElMessage.warning(indexArticles.message)
     }
@@ -237,7 +240,8 @@ const handleCategorySelected = async (category) => {
     const response = await articleApi.getArticleList({
       pageNum: currentPage.value,
       pageSize: pageSize.value,
-      categoryId: category
+      categoryId: category,
+      statusList: [1, 2] // 1: 待审核, 2: 已发布
     });
     if (response.code !== 200) {
       ElMessage.warning(response.message)
@@ -363,7 +367,8 @@ const handleSearch = async (keyword) => {
     const result = await articleApi.getArticleList({
       pageNum: currentPage.value,
       pageSize: pageSize.value,
-      keyword: keyword
+      keyword: keyword,
+      statusList: [1, 2] // 1: 待审核, 2: 已发布
     });
     console.log("handleSearchResult", result);
     if (result.code !== 200) {

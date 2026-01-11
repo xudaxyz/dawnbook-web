@@ -66,7 +66,7 @@
 
           <div class="article-meta">
             <span class="meta-item">
-              <font-awesome-icon :icon="['fas', 'calendar']" class="meta-icon"></font-awesome-icon>
+              <font-awesome-icon :icon="['fas', 'calendar-alt']" class="meta-icon"></font-awesome-icon>
               {{ formatDate(article.createTime) }}
             </span>
             <span class="meta-item">
@@ -143,13 +143,17 @@ import {ref, reactive, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage, ElMessageBox} from 'element-plus'
 
-import {articleApi} from '../../api/index.js'
-import { useAuthStore } from '../../stores/auth'
+import {articleApi} from '@/api/index.js'
+import { useAuthStore } from '@/stores/auth.js'
+import { useLayoutStore } from '@/stores/layoutState.js'
 import MainLayout from '../../components/layout/MainLayout.vue'
-import {formatDate} from '../../utils/date/index.js'
+import {formatDate} from '@/utils/date/index.js'
 
 const router = useRouter()
-const activeTab = ref('全部创作')
+// 使用layout store管理选项卡状态
+const layoutStore = useLayoutStore()
+// 从layout store中读取选项卡状态，确保组件初始化时就有正确的状态
+const activeTab = ref(layoutStore.myArticlesActiveTab)
 const searchQuery = ref('')
 const articles = ref([])
 const currentPage = ref(1)
@@ -169,21 +173,23 @@ const getArticles = async () => {
     }
 
     // 根据标签获取对应的状态
-    let status = null
+    let statusList = null
     let isRecycled = false
     if (activeTab.value === '已发布') {
-      status = 1
+      statusList = [2] // 2: 已发布
     } else if (activeTab.value === '草稿箱') {
-      status = 0
+      statusList = [0] // 0: 草稿
+    } else if (activeTab.value === '全部创作') {
+      statusList = [0, 1, 2, 3] // 0: 草稿, 1: 待审核, 2: 已发布, 3: 下架
     } else if (activeTab.value === '回收站') {
-      isRecycled = true
-    } // 全部创作则status为null
+      statusList = [4] // 0: 回收站
+    }
 
     // 调用后端 API 获取文章列表 - 传递当前登录用户的ID、状态、搜索关键词和分页参数
     const response = await articleApi.getUserArticles(authStore.userInfo.id, {
       pageNum: currentPage.value,
       pageSize: pageSize.value,
-      status: status,
+      statusList: statusList,
       keyword: searchQuery.value,
       isRecycled: isRecycled
     })
@@ -298,6 +304,8 @@ const permanentlyDeleteArticle = (id) => {
 
 // 处理标签切换
 const handleTabChange = () => {
+  // 保存选项卡状态到layout store
+layoutStore.setMyArticlesActiveTab(activeTab.value)
   currentPage.value = 1
   getArticles()
 }
@@ -324,9 +332,10 @@ const handleCurrentChange = (current) => {
 const getStatusClass = (status) => {
   const classMap = {
     0: 'status-draft',
-    1: 'status-published',
-    2: 'status-recycled',
-    3: 'status-reviewing'
+    1: 'status-reviewing',
+    2: 'status-published',
+    3: 'status-offline',
+    4: 'status-recycled'
   }
   return classMap[status] || ''
 }
@@ -335,9 +344,10 @@ const getStatusClass = (status) => {
 const getStatusText = (status) => {
   const textMap = {
     0: '草稿箱',
-    1: '已发布',
-    2: '已删除',
-    3: '审核中'
+    1: '审核中',
+    2: '已发布',
+    3: '已下架',
+    4: '已删除'
   }
   return textMap[status] || '未知状态'
 }
@@ -613,6 +623,11 @@ onMounted(async () => {
 .status-reviewing {
   background-color: #fffbe6;
   color: #faad14;
+}
+
+.status-offline {
+  background-color: #f5f5f5;
+  color: #909399;
 }
 
 .article-meta {

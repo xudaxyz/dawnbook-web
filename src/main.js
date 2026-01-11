@@ -1,5 +1,6 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
+import piniaPluginPersistedstate from 'pinia-plugin-persistedstate'
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
 import './assets/css/style.css'
@@ -11,6 +12,7 @@ import VueLazyload from 'vue-lazyload'
 
 // 创建Pinia实例
 const pinia = createPinia()
+pinia.use(piniaPluginPersistedstate)
 
 // 创建Vue应用实例
 const app = createApp(App)

@@ -334,11 +334,15 @@ import {ref, reactive, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
 import {articleApi, userApi, articleCollectionApi} from '@/api/index.js'
+import { useLayoutStore } from '@/stores/layoutState.js'
 import MainLayout from '../../components/layout/MainLayout.vue'
 import {formatDate} from '@/utils/date/index.js'
 
 const router = useRouter()
-const activeTab = ref('0')
+// 使用layout store管理选项卡状态
+const layoutStore = useLayoutStore()
+// 从layout store中读取选项卡状态
+const activeTab = ref(layoutStore.profileActiveTab)
 const userInfo = reactive({})
 const registerTime = ref('')
 const lastLoginTime = ref('')
@@ -482,7 +486,7 @@ const loadArticles = async () => {
     const response = await articleApi.getUserArticles(userInfo.id, {
       pageNum: articlesPage.value,
       pageSize: articlesPageSize.value,
-      status: 3, // 文章状态为非删除的文章 即<=3
+      statusList: [0, 1, 2, 3], // 0: 草稿, 1: 待审核, 2: 已发布, 3: 下架
       keyword: '',
       isRecycled: false
     })
@@ -515,6 +519,8 @@ const loadCollections = async () => {
 
 // 处理标签页变化, 加载对应内容
 const handleTabChange = (tabName) => {
+  // 保存选项卡状态到layout store
+layoutStore.setProfileActiveTab(tabName)
   if (tabName === '0') {
     // 我的文章
     loadArticles()
@@ -593,9 +599,10 @@ const handleCollectionsCurrentChange = (current) => {
 const getStatusClass = (status) => {
   const classMap = {
     0: 'status-draft',
-    1: 'status-published',
-    2: 'status-recycled',
-    3: 'status-reviewing'
+    1: 'status-reviewing',
+    2: 'status-published',
+    3: 'status-offline',
+    4: 'status-recycled'
   }
   return classMap[status] || ''
 }
@@ -603,10 +610,11 @@ const getStatusClass = (status) => {
 // 获取文章状态
 const getStatusText = (status) => {
   const textMap = {
-    0: '草稿',
-    1: '已发布',
-    2: '已删除',
-    3: '审核中'
+    0: '草稿箱',
+    1: '审核中',
+    2: '已发布',
+    3: '已下架',
+    4: '已删除'
   }
   return textMap[status] || '未知状态'
 }
@@ -674,10 +682,17 @@ const onAvatarChange = async (e) => {
   }
 }
 
-// 组件挂载时获取用户信息和文章列表
+// 组件挂载时获取用户信息和对应选项卡的数据
 onMounted(async () => {
   await getUserInfo()
-  await loadArticles()
+  // 根据当前选中的选项卡加载对应的数据
+  if (activeTab.value === '0') {
+    // 我的文章
+    await loadArticles()
+  } else if (activeTab.value === '1') {
+    // 我的收藏
+    await loadCollections()
+  }
 })
 </script>
 
@@ -990,12 +1005,11 @@ onMounted(async () => {
 }
 
 .profile-tabs :deep(.el-tabs__item) {
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 500;
   color: #606266;
-  padding: 18px 30px;
-  transition: all 0.3s ease;
-  border-bottom: 2px solid transparent;
+  padding: 12px 24px;
+  transition: all 0.2s ease;
 }
 
 .profile-tabs :deep(.el-tabs__item:hover) {
@@ -1005,11 +1019,13 @@ onMounted(async () => {
 .profile-tabs :deep(.el-tabs__item.is-active) {
   color: #667eea;
   font-weight: 600;
-  border-bottom-color: #667eea;
 }
 
 .profile-tabs :deep(.el-tabs__active-bar) {
-  display: none;
+  background-color: #667eea;
+  height: 3px;
+  border-radius: 2px;
+  transition: all 0.3s ease;
 }
 
 .articles-section,

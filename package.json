@@ -17,6 +17,7 @@
     "chart.js": "^4.5.1",
     "element-plus": "^2.11.9",
     "pinia": "^3.0.4",
+    "pinia-plugin-persistedstate": "^4.7.1",
     "vditor": "^3.11.2",
     "vue": "^3.5.24",
     "vue-lazyload": "^3.0.0",
