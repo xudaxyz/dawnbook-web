@@ -189,6 +189,19 @@
                 </el-card>
               </div>
             </div>
+            
+            <!-- 文章列表分页 -->
+            <div class="pagination-container" v-if="articlesTotal > 0">
+              <el-pagination
+                  v-model:current-page="articlesPage"
+                  v-model:page-size="articlesPageSize"
+                  :page-sizes="[5, 10, 20, 50]"
+                  layout="total, sizes, prev, pager, next, jumper"
+                  :total="articlesTotal"
+                  @size-change="handleArticlesSizeChange"
+                  @current-change="handleArticlesCurrentChange"
+              />
+            </div>
           </el-tab-pane>
 
           <el-tab-pane label="我的收藏">
@@ -235,6 +248,19 @@
                     </el-button>
                   </div>
                 </el-card>
+              </div>
+              
+              <!-- 收藏列表分页 -->
+              <div class="pagination-container" v-if="collectionsTotal > 0">
+                <el-pagination
+                    v-model:current-page="collectionsPage"
+                    v-model:page-size="collectionsPageSize"
+                    :page-sizes="[5, 10, 20, 50]"
+                    layout="total, sizes, prev, pager, next, jumper"
+                    :total="collectionsTotal"
+                    @size-change="handleCollectionsSizeChange"
+                    @current-change="handleCollectionsCurrentChange"
+                />
               </div>
             </div>
           </el-tab-pane>
@@ -307,9 +333,9 @@
 import {ref, reactive, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
-import {articleApi, userApi, articleCollectionApi} from '../../api/index.js'
+import {articleApi, userApi, articleCollectionApi} from '@/api/index.js'
 import MainLayout from '../../components/layout/MainLayout.vue'
-import {formatDate} from '../../utils/date/index.js'
+import {formatDate} from '@/utils/date/index.js'
 
 const router = useRouter()
 const activeTab = ref('0')
@@ -324,13 +350,13 @@ const showDetailedInfo = ref(false)
 const articles = ref([])
 const articlesTotal = ref(0)
 const articlesPage = ref(1)
-const articlesPageSize = ref(10)
+const articlesPageSize = ref(5)
 
 // 收藏相关数据
 const collections = ref([])
 const collectionsTotal = ref(0)
 const collectionsPage = ref(1)
-const collectionsPageSize = ref(10)
+const collectionsPageSize = ref(5)
 
 // 密码对话框
 const passwordDialogVisible = ref(false)
@@ -385,7 +411,7 @@ const getGenderIconStyle = (gender) => {
     case 1:
       return {color: '#409eff'} // 蓝色
     case 2:
-      return {color: '#67c23a'} // 绿色
+      return {color: '#df1947'} // 红色
     default:
       return {}
   }
@@ -433,7 +459,7 @@ const getUserInfo = async () => {
     registerTime.value = userInfo.createTime
     lastLoginTime.value = userInfo.lastLoginTime
   } catch (e) {
-    ElMessage.error('获取用户信息失败')
+    ElMessage.error(e.message || '获取用户信息失败')
 
     // 从本地存储获取- 优先从sessionStorage获取
     const userInfoStr = sessionStorage.getItem('userInfo') || localStorage.getItem('userInfo')
@@ -453,7 +479,13 @@ const loadArticles = async () => {
   try {
     if (!userInfo.id) return
 
-    const response = await articleApi.getUserArticles(userInfo.id)
+    const response = await articleApi.getUserArticles(userInfo.id, {
+      pageNum: articlesPage.value,
+      pageSize: articlesPageSize.value,
+      status: 3, // 文章状态为非删除的文章 即<=3
+      keyword: '',
+      isRecycled: false
+    })
     console.log(response)
     if (response.code === 200) {
       articles.value = response.data.record || []
@@ -469,7 +501,7 @@ const loadArticles = async () => {
 // 获取用户收藏文章列表
 const loadCollections = async () => {
   try {
-    const response = await articleCollectionApi.getUserCollectedArticles(collectionsPage.value, collectionsPageSize.value)
+    const response = await articleCollectionApi.getUserCollectedArticles(collectionsPage.value, collectionsPageSize.value, userInfo.id)
     if (response.code === 200) {
       collections.value = response.data.record || []
       collectionsTotal.value = response.data.total || 0
@@ -507,12 +539,13 @@ const deleteArticle = async (articleId) => {
   try {
     const response = await articleApi.deleteArticle(articleId)
     if (response.code === 200) {
-      articles.value = articles.value.filter(article => article.articleId !== articleId)
+      articles.value = articles.value.filter(article => article.id !== articleId)
       articlesTotal.value = articlesTotal.value - 1
-      ElMessage.success('删除成功')
+      ElMessage.success(response.message || '删除成功, 文章已移至回收站')
     } else {
       ElMessage.error(response.message || '删除文章失败')
     }
+    await loadArticles()
   } catch (error) {
     ElMessage.error('删除文章失败')
   }
@@ -521,13 +554,39 @@ const deleteArticle = async (articleId) => {
 // 取消收藏
 const unCollectArticle = async (articleId) => {
   try {
-    await articleCollectionApi.unCollectArticle(articleId)
-    ElMessage.success('取消收藏成功')
+    const result = await articleCollectionApi.unCollectArticle(articleId)
+    if(result.code === 200) {
+      ElMessage.success(result.message || '取消收藏成功')
+    }
     // 重新加载收藏列表
     await loadCollections()
   } catch (error) {
     ElMessage.error('取消收藏失败')
   }
+}
+
+// 文章列表分页处理
+const handleArticlesSizeChange = (size) => {
+  articlesPageSize.value = size
+  articlesPage.value = 1
+  loadArticles()
+}
+
+const handleArticlesCurrentChange = (current) => {
+  articlesPage.value = current
+  loadArticles()
+}
+
+// 收藏列表分页处理
+const handleCollectionsSizeChange = (size) => {
+  collectionsPageSize.value = size
+  collectionsPage.value = 1
+  loadCollections()
+}
+
+const handleCollectionsCurrentChange = (current) => {
+  collectionsPage.value = current
+  loadCollections()
 }
 
 // 获取文章状态样式类
@@ -1348,6 +1407,55 @@ onMounted(async () => {
   .security-item:hover {
     padding: 16px 8px;
     margin: 0 -8px;
+  }
+}
+
+/* 分页容器样式 */
+.pagination-container {
+  margin-top: 24px;
+  display: flex;
+  justify-content: center;
+  padding: 16px 0;
+  border-top: 1px solid #f0f0f0;
+}
+
+.profile-tabs :deep(.el-pagination) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-tabs :deep(.el-pagination__sizes) {
+  margin-right: 8px;
+}
+
+.profile-tabs :deep(.el-pagination__jump) {
+  margin-left: 8px;
+}
+
+.profile-tabs :deep(.el-pagination__total) {
+  font-size: 14px;
+  color: #606266;
+}
+
+@media (max-width: 768px) {
+  .pagination-container {
+    margin-top: 20px;
+    padding: 12px 0;
+  }
+
+  .profile-tabs :deep(.el-pagination) {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .profile-tabs :deep(.el-pagination__sizes) {
+    margin-right: 0;
+  }
+
+  .profile-tabs :deep(.el-pagination__jump) {
+    margin-left: 0;
   }
 }
 </style>
