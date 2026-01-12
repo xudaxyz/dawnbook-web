@@ -162,12 +162,7 @@ const routes = [
                 component: () => import('../views/admin/ArticleManagement.vue'),
                 meta: {requiresAuth: true, isAdmin: true, title: '文章管理 - Dawn Web博客论坛'}
             },
-            {
-                path: 'articleAudit',
-                name: 'articleAudit',
-                component: () => import('../views/admin/ArticleAudit.vue'),
-                meta: {requiresAuth: true, isAdmin: true, title: '文章管理 - Dawn Web博客论坛'}
-            },
+
             {
                 path: 'categories',
                 name: 'CategoryManagement',

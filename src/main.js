@@ -71,6 +71,7 @@ import {
     faGear,
     // 其他常用图标
     faChevronUp,
+    faSpinner,
     faFloppyDisk,
     faRotateRight,
     faCheck,
@@ -146,6 +147,7 @@ library.add(
   faGear,
   // 其他常用图标
   faChevronUp,
+  faSpinner,
   faFloppyDisk,
   faRotateRight,
   faCheck,
@@ -167,6 +169,8 @@ library.add(
   faFileAlt,
   faTimes,
   faShare,
+  faHeart,
+  faComment,
   // 注册页面使用的图标
   faEnvelope,
   // UserDetail.vue中使用的图标

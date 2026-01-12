@@ -85,7 +85,7 @@
                   alt="用户头像"
                   class="avatar-img"
               />
-              <span class="username">{{ authStore.userInfo.username || '用户' }}</span>
+              <span class="nickname">{{ authStore.userInfo.nickname || '用户' }}</span>
               <!-- 用户下拉菜单 -->
               <div class="dropdown-menu" v-show="showUserDropdown" @click.stop>
                 <div class="dropdown-item" @click="goToProfile">
@@ -188,8 +188,8 @@
 <script setup>
 import {ref, computed, watch, onMounted, onBeforeUnmount} from 'vue'
 import {useRouter, useRoute} from 'vue-router'
-import { useAuthStore } from '../../stores/auth'
-import { useThemeStore } from '../../stores/theme'
+import { useAuthStore } from '@/stores/auth.js'
+import { useThemeStore } from '@/stores/theme.js'
 
 // 导入相关API
 import * as notificationApi from '../../api/services/front/notification'
@@ -633,7 +633,7 @@ watch(
   object-fit: cover;
 }
 
-.username {
+.nickname {
   font-size: 14px;
   font-weight: 500;
   color: var(--text-color);

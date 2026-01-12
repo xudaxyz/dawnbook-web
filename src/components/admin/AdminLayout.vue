@@ -21,10 +21,6 @@
           <font-awesome-icon :icon="['fas', 'file-lines']"/>
           <span>文章管理</span>
         </el-menu-item>
-        <el-menu-item index="/admin/articleAudit">
-          <font-awesome-icon :icon="['fas', 'file-circle-check']"/>
-          <span>文章审核</span>
-        </el-menu-item>
         <el-menu-item index="/admin/categories">
           <font-awesome-icon :icon="['fas', 'folder']"/>
           <span>分类管理</span>

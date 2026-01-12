@@ -571,7 +571,7 @@ onMounted(() => {
   font-weight: 500;
   color: var(--text-secondary-color, #64748b);
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 1px;
 }
 
 .info-value {

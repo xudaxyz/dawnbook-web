@@ -243,6 +243,7 @@ onMounted(() => {
   font-size: 24px;
   color: #303133;
   margin-bottom: 20px;
+  padding-left: 20px;
   font-weight: bold;
 }
 

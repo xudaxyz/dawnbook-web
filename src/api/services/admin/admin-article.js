@@ -70,13 +70,41 @@ export const auditArticle = (articleId, auditData) => {
     });
 };
 
+/**
+ * 设置文章置顶
+ * @param {Number|String} articleId - 文章ID
+ * @param {Boolean} top - 是否置顶
+ * @returns {Promise} - 设置结果
+ */
+export const setArticleTop = (articleId, top) => {
+    return request({
+        url: `${ADMIN_BASE_URL}/${articleId}/top`,
+        method: 'POST',
+        params: { top }
+    });
+};
+
+/**
+ * 删除文章（逻辑删除）
+ * @param {Number|String} articleId - 文章ID
+ * @returns {Promise} - 删除结果
+ */
+export const deleteArticle = (articleId) => {
+    return request({
+        url: `${ADMIN_BASE_URL}/${articleId}`,
+        method: 'DELETE'
+    });
+};
+
 // 后台文章相关API集合
 export const adminArticleApi = {
     getArticleListByAdmin,
     getPendingArticles,
     searchArticlesByAdmin,
     getAdminArticleStats,
-    auditArticle
+    auditArticle,
+    setArticleTop,
+    deleteArticle
 };
 
 // 默认导出
