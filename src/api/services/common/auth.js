@@ -28,13 +28,16 @@ export const sendEmailVerificationCode = (data) => {
 
 /**
  * 刷新访问令牌
+ * @param {string} refreshToken - 刷新令牌
  * @returns {Promise} - 刷新结果
  */
-export const refreshToken = () => {
-    // 获取refreshToken
-    const refreshToken = localStorage.getItem('refreshToken') || sessionStorage.getItem('refreshToken');
+export const refreshToken = (refreshToken) => {
     if (!refreshToken) {
-        return Promise.reject(new Error('Refresh token is missing'));
+        // 如果没有提供refreshToken, 尝试获取用户的refreshToken
+        refreshToken = localStorage.getItem('refreshToken') || sessionStorage.getItem('refreshToken');
+        if (!refreshToken) {
+            return Promise.reject(new Error('Refresh token is missing'));
+        }
     }
     
     return axios({

@@ -240,29 +240,29 @@ router.beforeEach(async (to, from, next) => {
     const authStore = useAuthStore()
 
     // 检查登录状态
-    await authStore.checkLoginStatus()
+    await authStore.checkLoginStatus('user')
+    await authStore.checkLoginStatus('admin')
 
     if (to.meta.requiresAuth) {
-        if (!authStore.isLoggedIn) {
-            ElMessage.warning('请先登录')
-            if (to.path.startsWith('/admin')) {
-                next({path: '/admin/login', query: {redirect: to.fullPath}})
-            } else {
-                next({name: 'Login', query: {redirect: to.fullPath}})
-            }
-            return
-        }
-
-        // 检查是否需要管理员权限
         if (to.meta.isAdmin) {
-            // 检查用户角色是否为管理员
-            if (authStore.userInfo && authStore.userInfo.role === 0) {
-                next()
+            // 后台页面需要管理员登录
+            if (!authStore.isAdminLoggedIn) {
+                ElMessage.warning('请先登录')
+                next({path: '/admin/login', query: {redirect: to.fullPath}})
                 return
-            } else {
-                // 非管理员, 跳转到首页
-                ElMessage.error('您没有管理员权限')
-                next({path: '/'})
+            }
+            
+            // 检查用户角色是否为管理员
+            if (!authStore.adminUserInfo || authStore.adminUserInfo.role !== 0) {
+                ElMessage.error('您没有管理员权限, 请使用管理员账号登录')
+                next({path: '/admin/login', query: {redirect: to.fullPath}})
+                return
+            }
+        } else {
+            // 前台页面需要用户登录
+            if (!authStore.isLoggedIn) {
+                ElMessage.warning('请先登录')
+                next({name: 'Login', query: {redirect: to.fullPath}})
                 return
             }
         }

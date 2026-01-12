@@ -97,7 +97,7 @@ const toggleSidebar = () => {
 }
 
 const handleLogout = async () => {
-  authStore.logout()
+  authStore.adminLogout()
   await router.push('/admin/login')
 }
 </script>

@@ -42,7 +42,13 @@ service.interceptors.request.use(
         }
 
         // 获取AccessToken并添加到请求头
-        const accessToken = sessionStorage.getItem('accessToken');
+        let accessToken = sessionStorage.getItem('accessToken');
+        
+        // 检查是否是后台API请求
+        if (config.url.startsWith('/admin') && !accessToken) {
+            accessToken = sessionStorage.getItem('adminAccessToken');
+        }
+        
         if (accessToken) {
             config.headers['Authorization'] = `Bearer ${accessToken}`;
         }

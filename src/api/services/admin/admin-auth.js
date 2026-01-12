@@ -10,7 +10,10 @@ export const adminLogin = (data) => {
     return request({
         url: '/admin/auth/login',
         method: 'POST',
-        data
+        data: {
+            ...data,
+            role: 'admin' // 添加管理员角色标识
+        }
     });
 };
 

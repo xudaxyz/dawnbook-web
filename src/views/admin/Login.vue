@@ -94,10 +94,11 @@ const handleLogin = async () => {
         // 检查响应是否成功
         if (response.code === 200) {
           // 登录成功, 更新本地状态
-          authStore.login(response.data.accessToken, response.data.refreshToken, response.data.user)
+          authStore.adminLogin(response.data.accessToken, response.data.refreshToken, response.data.user)
           ElMessage.success('登录成功')
-          // 登录成功后跳转到后台首页
-          await router.push('/admin/dashboard')
+          // 登录成功后跳转到后台首页或重定向页面
+          const redirectPath = router.currentRoute.value.query.redirect || '/admin/dashboard'
+          await router.push(redirectPath)
         } else {
           ElMessage.error(response.message)
         }

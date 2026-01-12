@@ -23,7 +23,10 @@ export const userLogin = (data) => {
     return request({
         url: '/auth/login',
         method: 'POST',
-        data
+        data: {
+            ...data,
+            role: 'user' // 添加普通用户角色标识
+        }
     });
 };
 
