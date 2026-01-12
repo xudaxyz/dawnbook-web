@@ -81,10 +81,10 @@ const selectCategory = (categoryId) => {
 
 <style scoped>
 .category-list {
-  background-color: #fff;
+  background-color: var(--card-background);
   border-radius: 8px;
   padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-md);
   height: fit-content;
 }
 
@@ -92,9 +92,9 @@ const selectCategory = (categoryId) => {
   margin: 0 0 20px 0;
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: var(--text-color);
   padding-bottom: 10px;
-  border-bottom: 2px solid #f0f0f0;
+  border-bottom: 2px solid var(--border-color);
 }
 
 .categories {
@@ -118,19 +118,19 @@ const selectCategory = (categoryId) => {
   justify-content: space-between;
   padding: 10px 12px;
   border-radius: 6px;
-  color: #666;
+  color: var(--text-secondary-color);
   text-decoration: none;
   transition: all 0.3s ease;
-  background-color: #f5f7fa;
+  background-color: var(--hover-background);
 }
 
 .category-link:hover {
-  background-color: #efefef;
-  color: #1890ff;
+  background-color: var(--active-background);
+  color: var(--primary-color);
 }
 
 .category-item.active .category-link {
-  background-color: #1890ff;
+  background-color: var(--primary-color);
   color: #fff;
 }
 

@@ -89,7 +89,7 @@ onUnmounted(() => {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background-color: #f5f7fa;
+  background-color: var(--background-color);
 }
 
 /* 主要内容区域 */
@@ -187,16 +187,18 @@ onUnmounted(() => {
   }
 }
 
+
 .default-sidebar,
 .default-content {
-  background-color: #fff;
+  background-color: var(--card-background);
   border-radius: 8px;
   padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-md);
   min-height: 200px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #999;
+  color: var(--text-secondary-color);
 }
+
 </style>

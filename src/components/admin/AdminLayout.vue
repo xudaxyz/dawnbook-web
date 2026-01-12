@@ -107,7 +107,7 @@ const handleLogout = async () => {
   display: flex;
   height: 100vh;
   overflow: hidden;
-  background-color: #f0f2f5;
+  background-color: var(--background-color);
 }
 
 .admin-sidebar {

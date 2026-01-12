@@ -20,8 +20,8 @@
 
 <style scoped>
 .app-footer {
-  background-color: #f8f9fa;
-  border-top: 1px solid #e9ecef;
+  background-color: var(--card-background);
+  border-top: 1px solid var(--border-color);
   padding: 20px 0;
   margin-top: auto;
 }
@@ -38,7 +38,7 @@
 
 .footer-info {
   text-align: center;
-  color: #6c757d;
+  color: var(--text-secondary-color);
   font-size: 14px;
 }
 
@@ -48,14 +48,14 @@
 }
 
 .footer-link {
-  color: #6c757d;
+  color: var(--text-secondary-color);
   text-decoration: none;
   font-size: 14px;
   transition: color 0.3s;
 }
 
 .footer-link:hover {
-  color: #007bff;
+  color: var(--primary-color);
 }
 
 @media (max-width: 768px) {

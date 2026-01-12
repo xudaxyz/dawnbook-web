@@ -91,15 +91,15 @@ const getTagType = (tag) => {
 
 <style scoped>
 .tag-cloud-container {
-  background: #fff;
+  background-color: var(--card-background);
   border-radius: 8px;
   padding: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
   transition: box-shadow 0.3s ease;
 }
 
 .tag-cloud-container:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-lg);
 }
 
 .tag-cloud-header {
@@ -110,20 +110,20 @@ const getTagType = (tag) => {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: var(--text-color);
   display: flex;
   align-items: center;
 }
 
 .tag-cloud-header h3 i {
   margin-right: 8px;
-  color: #1890ff;
+  color: var(--primary-color);
 }
 
 .no-data {
   text-align: center;
   padding: 20px 0;
-  color: #999;
+  color: var(--text-secondary-color);
 }
 
 .tags-wrapper {
@@ -140,7 +140,7 @@ const getTagType = (tag) => {
 
 .tag-item:hover {
   transform: translateY(-2px);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-md);
 }
 
 /* 动画效果 */

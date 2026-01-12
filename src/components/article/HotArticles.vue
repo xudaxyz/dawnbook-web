@@ -82,16 +82,16 @@ const formatNumber = (num) => {
 
 <style scoped>
 .hot-articles-container {
-  background: #fff;
+  background-color: var(--card-background);
   border-radius: 8px;
   padding: 16px;
   margin-bottom: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
   transition: box-shadow 0.3s ease;
 }
 
 .hot-articles-container:hover {
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  box-shadow: var(--shadow-lg);
 }
 
 .hot-articles-header {
@@ -103,7 +103,7 @@ const formatNumber = (num) => {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
-  color: #333;
+  color: var(--text-color);
   display: flex;
   align-items: center;
 }
@@ -116,7 +116,7 @@ const formatNumber = (num) => {
 .no-data {
   text-align: center;
   padding: 20px 0;
-  color: #999;
+  color: var(--text-secondary-color);
 }
 
 .hot-articles-list {
@@ -129,7 +129,7 @@ const formatNumber = (num) => {
   display: flex;
   align-items: center;
   padding: 8px 0;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--border-color);
   transition: all 0.3s ease;
 }
 
@@ -138,7 +138,7 @@ const formatNumber = (num) => {
 }
 
 .hot-article-item:hover {
-  background-color: #fafafa;
+  background-color: var(--hover-background);
   padding-left: 4px;
 }
 
@@ -151,8 +151,8 @@ const formatNumber = (num) => {
   margin-right: 10px;
   font-size: 12px;
   font-weight: 600;
-  color: #666;
-  background: #f0f0f0;
+  color: var(--text-secondary-color);
+  background: var(--hover-background);
   border-radius: 4px;
 }
 
@@ -174,7 +174,7 @@ const formatNumber = (num) => {
 .hot-article-link {
   flex: 1;
   font-size: 14px;
-  color: #333;
+  color: var(--text-color);
   text-decoration: none;
   line-height: 1.5;
   transition: color 0.3s ease;
@@ -184,12 +184,12 @@ const formatNumber = (num) => {
 }
 
 .hot-article-link:hover {
-  color: #1890ff;
+  color: var(--primary-color);
 }
 
 .hot-article-views {
   font-size: 12px;
-  color: #999;
+  color: var(--text-secondary-color);
   margin-left: 10px;
   display: flex;
   align-items: center;
