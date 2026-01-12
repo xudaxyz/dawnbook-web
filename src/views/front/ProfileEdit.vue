@@ -1,5 +1,37 @@
 <template>
   <MainLayout class="profile-edit-layout">
+    <!-- 图片编辑弹窗 -->
+    <el-dialog
+        v-model="showImageEditor"
+        title="编辑头像"
+        width="500px"
+        :close-on-click-modal="false"
+        @close="cancelImageEdit"
+    >
+      <div class="image-editor-container">
+        <div class="image-preview">
+          <AvatarEditor 
+            ref="avatarEditor"
+            :image-src="imageEditorSrc" 
+            :crop-size="250"
+            @image-loaded="handleImageLoaded"
+            @image-error="handleImageError"
+            @crop-changed="handleCropChanged"
+          />
+        </div>
+        <div class="editor-actions">
+          <el-button type="info" @click="resetPreview">
+            重置
+          </el-button>
+        </div>
+      </div>
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="cancelImageEdit">取消</el-button>
+          <el-button type="primary" @click="confirmImageEdit">保存</el-button>
+        </span>
+      </template>
+    </el-dialog>
     <div class="profile-edit-container">
       <!-- 返回按钮 -->
       <div class="back-btn-wrapper">
@@ -140,16 +172,25 @@
 </template>
 
 <script setup>
-import {ref, reactive, onMounted} from 'vue'
-import {useRouter, useRoute} from 'vue-router'
+import {ref, reactive, onMounted, onBeforeUnmount} from 'vue'
+import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
-import {getCurrentUserInfo, updateUserProfile, updateAvatar} from '../../api/services/front/user.js'
+import {getCurrentUserInfo, updateUserProfile, updateAvatar} from '@/api/services/front/user.js'
+import { useAuthStore } from '@/stores/auth.js'
 import MainLayout from '../../components/layout/MainLayout.vue'
+import AvatarEditor from '../../components/common/AvatarEditor.vue'
+
 
 const router = useRouter()
-const route = useRoute()
 const profileFormRef = ref(null)
 const avatarFile = ref(null)
+const authStore = useAuthStore()
+
+// 图片编辑相关
+const showImageEditor = ref(false)
+const imageEditorSrc = ref('')
+const avatarEditor = ref(null)
+const currentFile = ref(null)
 
 // 激活的菜单
 const activeMenu = ref('/profile/edit')
@@ -203,34 +244,39 @@ const handleAvatarUpload = () => {
 }
 
 // 头像文件变化处理
-const onAvatarChange = async (e) => {
+const onAvatarChange = (e) => {
   const file = e.target.files[0]
   if (!file) return
 
   // 检查文件大小
   if (file.size > 5 * 1024 * 1024) {
     ElMessage.error('图片大小不能超过5MB')
+    return
   }
 
-  try {
-    const formData = new FormData()
-    formData.append('avatar', file)
+  // 检查文件类型
+  if (!file.type.startsWith('image/')) {
+    ElMessage.error('请选择图片文件')
+    return
+  }
 
-    const response = await updateAvatar(formData)
-    if (response.code === 200) {
-      // 更新头像URL
-      profileForm.avatar = typeof response.data.avatar === 'object' ? response.data.avatar.url || '' : response.data.avatar
-      ElMessage.success('头像更新成功')
-    } else {
-      ElMessage.error(response.message || '头像更新失败')
-    }
-  } catch (error) {
-    ElMessage.error('头像更新失败')
-  } finally {
-    // 清空文件选择
-    if (avatarFile.value) {
-      avatarFile.value.value = ''
-    }
+  // 保存当前文件
+  currentFile.value = file
+
+  // 读取文件并显示在编辑器中
+  const reader = new FileReader()
+  reader.onload = (e) => {
+    imageEditorSrc.value = e.target.result
+    // 延迟显示，确保DOM已更新
+    setTimeout(() => {
+      showImageEditor.value = true
+    }, 100)
+  }
+  reader.readAsDataURL(file)
+
+  // 清空文件选择
+  if (avatarFile.value) {
+    avatarFile.value.value = ''
   }
 }
 
@@ -269,9 +315,107 @@ const goBack = () => {
   router.push('/profile')
 }
 
+// 处理图片加载完成
+const handleImageLoaded = () => {
+  console.log('Image loaded in editor');
+}
+
+// 处理裁剪框变化
+const handleCropChanged = (cropData) => {
+  console.log('Crop changed:', cropData);
+}
+
+// 处理图片加载错误
+const handleImageError = (error) => {
+  console.error('图片加载失败:', error);
+  ElMessage.error('图片加载失败，请重试');
+  showImageEditor.value = false;
+}
+
+// 重置预览
+const resetPreview = () => {
+  if (avatarEditor.value) {
+    avatarEditor.value.resetEditor();
+    ElMessage.info('预览已重置');
+  }
+}
+
+// 确认编辑并上传
+const confirmImageEdit = async () => {
+  if (!currentFile.value) return
+
+  try {
+    // 使用AvatarEditor组件的截取功能
+    if (avatarEditor.value) {
+      const croppedBlob = await avatarEditor.value.getCroppedImage(300);
+      
+      // 创建FormData并上传
+      const formData = new FormData();
+      formData.append('avatar', croppedBlob, 'avatar.jpg');
+      
+      await uploadAvatarFile(formData);
+    } else {
+      // 直接上传原始文件
+      const formData = new FormData();
+      formData.append('avatar', currentFile.value);
+      
+      await uploadAvatarFile(formData);
+    }
+  } catch (error) {
+    console.error('Image processing error:', error);
+    ElMessage.error('图片处理失败');
+  }
+}
+
+// 上传头像文件
+const uploadAvatarFile = async (formData) => {
+  try {
+    const response = await updateAvatar(formData);
+    if (response.code === 200) {
+      // 更新头像URL
+      profileForm.avatar = typeof response.data.avatar === 'object' ? response.data.avatar.url || '' : response.data.avatar;
+      // 更新authStore中的用户信息，确保Header中的头像同步更新
+      if (response.data && authStore.isLoggedIn) {
+        authStore.userInfo = response.data;
+        // 同时更新存储中的用户信息
+        const keys = {
+          USER_INFO: 'userInfo'
+        };
+        sessionStorage.setItem(keys.USER_INFO, JSON.stringify(response.data));
+        if (localStorage.getItem('refreshToken')) {
+          localStorage.setItem(keys.USER_INFO, JSON.stringify(response.data));
+        }
+      }
+      ElMessage.success('头像更新成功');
+      // 确保弹窗关闭
+      setTimeout(() => {
+        showImageEditor.value = false;
+      }, 100);
+    } else {
+      ElMessage.error(response.message || '头像更新失败');
+    }
+  } catch (error) {
+    console.error('Avatar upload error:', error);
+    ElMessage.error('头像上传失败');
+  }
+}
+
+// 取消编辑
+const cancelImageEdit = () => {
+  // 确保弹窗关闭
+  setTimeout(() => {
+    showImageEditor.value = false;
+  }, 50);
+}
+
 // 组件挂载时获取用户信息
 onMounted(async () => {
   await getUserInfo()
+})
+
+// 组件卸载前的清理
+onBeforeUnmount(() => {
+  // 清理资源
 })
 </script>
 
@@ -552,6 +696,111 @@ onMounted(async () => {
   .avatar-preview {
     width: 80px;
     height: 80px;
+  }
+}
+
+/* 图片编辑器样式 */
+.image-editor-container {
+  margin-bottom: 15px;
+}
+
+.image-preview {
+  position: relative;
+  width: 100%;
+  height: 350px;
+  border: 1px solid #ebeef5;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 15px;
+  background-color: #fafafa;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.preview-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.preview-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+  transition: transform 0.3s ease;
+}
+
+/* 截取框样式 */
+.crop-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+
+
+.editor-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.editor-actions .el-button {
+  border-radius: 6px;
+  font-size: 14px;
+  padding: 8px 16px;
+}
+
+.dialog-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 15px 20px;
+  border-top: 1px solid #ebeef5;
+}
+
+.dialog-footer .el-button {
+  border-radius: 6px;
+  font-size: 14px;
+  padding: 8px 20px;
+}
+
+.dialog-footer .el-button--primary {
+  background-color: #667eea;
+  border-color: #667eea;
+}
+
+.dialog-footer .el-button--primary:hover {
+  background-color: #5c6bc0;
+  border-color: #5c6bc0;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .image-preview {
+    height: 280px;
+  }
+
+  
+
+  .editor-actions {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .editor-actions .el-button {
+    width: 100%;
+    max-width: 200px;
   }
 }
 </style>

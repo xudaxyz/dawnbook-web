@@ -103,6 +103,7 @@ import {
     // UserDetail.vue中使用的图标
     faCircleInfo,
     faKey,
+    faEllipsisH,
     faToggleOn
 } from '@fortawesome/free-solid-svg-icons'
 import {
@@ -177,6 +178,7 @@ library.add(
   faCircleInfo,
   faUserFriends,
   faKey,
+  faEllipsisH,
   faToggleOn,
   // 常规图标
   farThumbsUp,

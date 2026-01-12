@@ -16,9 +16,9 @@
         </div>
       </li>
       
-      <!-- 具体分类选项 -->
+      <!-- 显示的分类选项 -->
       <li 
-        v-for="category in categories" 
+        v-for="category in displayCategories" 
         :key="category.id"
         class="category-item"
         :class="{ active: currentCategory === category.id }"
@@ -26,6 +26,15 @@
       >
         <div class="category-link">
           <span class="category-name">{{ category.name }}</span>
+        </div>
+      </li>
+      
+      <!-- 更多分类按钮 -->
+      <li v-if="!showAllCategories && hasMoreCategories" class="category-item more-item">
+        <div class="category-link more-link" @click="showAllCategories = true">
+          <span class="category-name">更多分类
+          <font-awesome-icon :icon="['fas', 'ellipsis-h']"></font-awesome-icon>
+          </span>
         </div>
       </li>
     </ul>
@@ -41,7 +50,7 @@
 </template>
 
 <script setup>
-import { ref, defineProps } from 'vue'
+import { ref, defineProps, computed } from 'vue'
 
 
 const props = defineProps({
@@ -64,6 +73,11 @@ const props = defineProps({
   showActions: {
     type: Boolean,
     default: false
+  },
+  // 最大显示分类数量
+  maxDisplayCount: {
+    type: Number,
+    default: 10
   }
 })
 
@@ -71,6 +85,20 @@ const props = defineProps({
 const emit = defineEmits(['category-selected', 'add-category'])
 
 const currentCategory = ref(props.selectedCategory)
+const showAllCategories = ref(false)
+
+// 计算属性：显示的分类列表
+const displayCategories = computed(() => {
+  if (showAllCategories.value) {
+    return props.categories
+  }
+  return props.categories.slice(0, props.maxDisplayCount)
+})
+
+// 计算属性：是否有更多分类
+const hasMoreCategories = computed(() => {
+  return props.categories.length > props.maxDisplayCount
+})
 
 // 选择分类
 const selectCategory = (categoryId) => {
@@ -86,6 +114,7 @@ const selectCategory = (categoryId) => {
   padding: 20px;
   box-shadow: var(--shadow-md);
   height: fit-content;
+  position: relative;
 }
 
 .category-title {
@@ -106,6 +135,7 @@ const selectCategory = (categoryId) => {
 .category-item {
   margin-bottom: 8px;
   transition: all 0.3s ease;
+  position: relative;
 }
 
 .category-item:hover {
@@ -144,6 +174,23 @@ const selectCategory = (categoryId) => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 更多分类按钮样式 */
+.more-item {
+  cursor: pointer;
+  margin-top: 4px; /* 添加顶部间距 */
+}
+
+.more-link {
+  position: relative;
+  font-weight: 500; /* 稍微加粗 */
+  justify-content: flex-start; /* 左侧对齐 */
+}
+
+.more-link:hover {
+  background-color: var(--active-background);
+  color: var(--primary-color);
 }
 
 .category-stats p {
@@ -194,4 +241,13 @@ const selectCategory = (categoryId) => {
 .category-item:nth-child(4) { animation-delay: 0.3s; }
 .category-item:nth-child(5) { animation-delay: 0.4s; }
 .category-item:nth-child(6) { animation-delay: 0.5s; }
+.category-item:nth-child(7) { animation-delay: 0.6s; }
+.category-item:nth-child(8) { animation-delay: 0.7s; }
+.category-item:nth-child(9) { animation-delay: 0.8s; }
+.category-item:nth-child(10) { animation-delay: 0.9s; }
+.category-item:nth-child(11) { animation-delay: 1.0s; }
+.category-item:nth-child(12) { animation-delay: 1.1s; }
+.category-item:nth-child(13) { animation-delay: 1.2s; }
+.category-item:nth-child(14) { animation-delay: 1.3s; }
+.category-item:nth-child(15) { animation-delay: 1.4s; }
 </style>
