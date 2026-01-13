@@ -5,14 +5,20 @@ import { request } from '../../core/request';
 const BASE_URL = '/comment';
 
 /**
- * 获取文章评论
+ * 分页获取文章评论
  * @param {Number|String} articleId - 文章ID
+ * @param {Number} pageNum - 页码
+ * @param {Number} pageSize - 每页大小
  * @returns {Promise} - 评论列表
  */
-export const getArticleComments = (articleId) => {
+export const getArticleComments = (articleId, pageNum = 1, pageSize = 10) => {
     return request({
         url: `${BASE_URL}/article/${articleId}`,
-        method: 'GET'
+        method: 'GET',
+        params: {
+            pageNum,
+            pageSize
+        }
     });
 };
 

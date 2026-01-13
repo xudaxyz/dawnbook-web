@@ -21,7 +21,7 @@
     <div class="comments-list">
       <h3 class="comments-title">{{ commentCount || 0 }} 条评论</h3>
       <!-- 主评论-->
-      <div class="comment-item" v-for="comment in comments" :key="comment.id">
+      <div class="comment-item" v-for="comment in displayedComments" :key="comment.id">
         <div class="comment-avatar">
           <el-avatar :size="40" :src="comment.avatar"></el-avatar>
         </div>
@@ -166,6 +166,32 @@
           </div>
         </div>
       </div>
+      
+      <!-- 加载更多按钮 -->
+      <div v-if="showLoadMore" class="load-more-section">
+        <el-button 
+          type="primary" 
+          plain 
+          @click="loadMoreComments"
+          :loading="loading"
+        >
+          加载更多评论
+        </el-button>
+      </div>
+      
+      <!-- 分页组件 -->
+      <div v-if="showPagination" class="pagination-section">
+        <el-pagination
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[50, 100, 200]"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="commentCount"
+          @size-change="handleSizeChange"
+          @current-change="handlePageChange"
+        />
+      </div>
+      
       <div v-if="commentCount === 0" class="no-comments">
         <p>暂无评论, 快来发表你的看法!</p>
       </div>
@@ -174,10 +200,10 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useRouter } from 'vue-router'
-import { ElButton, ElInput, ElAvatar, ElMessage } from 'element-plus'
+import { ElButton, ElInput, ElAvatar, ElMessage, ElPagination } from 'element-plus'
 
 import { useAuthStore } from '@/stores/auth.js'
 import { commentApi } from '@/api/index.js'
@@ -199,20 +225,33 @@ const comments = ref([])
 const newComment = ref({content: '', replies: {}})
 const replyingCommentId = ref(null)
 const editComment = ref('')
+const loading = ref(false)
+const currentPage = ref(1)
+const pageSize = ref(20)
+const showLoadMore = ref(true)
+const showPagination = ref(false)
 
 const authStore = useAuthStore()
 
 // 使用storeToRefs从authStore中解构出登录状态和用户信息, 保持响应性
 const { isLoggedIn, userInfo } = storeToRefs(authStore)
 
+// 计算属性：显示的评论
+const displayedComments = computed(() => {
+  return comments.value
+})
+
 // 加载文章评论
-const loadComments = async () => {
+const loadComments = async (pageNum = 1, pageSize = 10, isLoadMore = false) => {
   if (!props.articleId) return
+  
+  loading.value = true
   try {
-    const result = await commentApi.getArticleComments(props.articleId)
+    const result = await commentApi.getArticleComments(props.articleId, pageNum, pageSize)
     console.log("comment", result)
     if (result.code === 200) {
-      const commentsData = result.data || []
+      const commentsData = result.data?.record || result.data || []
+      
       // 处理评论数据
       const processComments = (comments) => {
         return comments.map(comment => {
@@ -234,12 +273,48 @@ const loadComments = async () => {
         })
       }
       
-      // 直接使用后端返回的评论数据, 添加状态即可
-      comments.value = processComments(commentsData)
+      // 处理加载更多逻辑
+      if (isLoadMore) {
+        const processedComments = processComments(commentsData)
+        comments.value = [...comments.value, ...processedComments]
+      } else {
+        comments.value = processComments(commentsData)
+      }
+      
+      // 更新显示状态
+      if (comments.value.length >= 50) {
+        showLoadMore.value = false
+        showPagination.value = true
+      } else if (comments.value.length >= props.commentCount) {
+        showLoadMore.value = false
+        showPagination.value = false
+      }
     }
   } catch (error) {
     console.error('加载评论失败:', error)
+    ElMessage.error('加载评论失败, 请稍后重试')
+  } finally {
+    loading.value = false
   }
+}
+
+// 加载更多评论
+const loadMoreComments = async () => {
+  currentPage.value++
+  await loadComments(currentPage.value, 20, true)
+}
+
+// 处理页码变化
+const handlePageChange = async (page) => {
+  currentPage.value = page
+  await loadComments(currentPage.value, pageSize.value)
+}
+
+// 处理每页大小变化
+const handleSizeChange = async (size) => {
+  pageSize.value = size
+  currentPage.value = 1
+  await loadComments(currentPage.value, pageSize.value)
 }
 
 // 查找评论或回复
@@ -262,7 +337,6 @@ const findComment = (commentId) => {
   
   return null
 }
-
 // 回复评论
 const replyComment = async (commentId) => {
   // 检查用户是否登录, 未登录则跳转到登录页面
@@ -291,7 +365,7 @@ const replyComment = async (commentId) => {
     
     if (result.code === 200) {
       // 提交成功, 重新加载评论列表
-      await loadComments()
+      refreshComments()
       // 清空回复输入框并隐藏
       delete newComment.value.replies[commentId]
       replyingCommentId.value = null
@@ -307,13 +381,13 @@ const replyComment = async (commentId) => {
     // 如果是401错误, 重新检查登录状态并引导用户重新登录
     if (error.response?.status === 401) {
       ElMessage.warning('登录已过期,请重新登录')
-      ensureLoggedIn()
+      if (!authStore.ensureLoggedIn()) {
+      }
     } else {
       ElMessage.error('回复发表失败, 请稍后再试')
     }
   }
 }
-
 // 点赞评论
 const likeCommentAction = async (commentId) => {
   // 检查用户是否登录, 未登录则跳转到登录页面
@@ -346,10 +420,11 @@ const likeCommentAction = async (commentId) => {
       ElMessage.error(result.message || '点赞失败')
     }
   } catch (error) {
-    // 如果�?01错误, 重新检查登录状态并引导用户重新登录
+    // 如果出现401错误, 重新检查登录状态并引导用户重新登录
     if (error.response?.status === 401) {
       ElMessage.warning('登录已过期,请重新登录')
-      ensureLoggedIn()
+      if (!authStore.ensureLoggedIn()) {
+      }
     } else {
       ElMessage.error('点赞失败, 请稍后再试')
     }
@@ -389,7 +464,8 @@ const unlikeCommentAction = async (commentId) => {
   } catch (error) {
     if (error.response?.status === 401) {
       ElMessage.warning('登录已过期,请重新登录')
-      ensureLoggedIn()
+      if (!authStore.ensureLoggedIn()) {
+      }
     } else {
       ElMessage.error('取消点赞失败, 请稍后再试!')
     }
@@ -425,10 +501,11 @@ const updateCommentAction = async (commentId) => {
       ElMessage.error(result.message || '评论更新失败')
     }
   } catch (error) {
-    // 如果�?01错误, 重新检查登录状态并引导用户重新登录
+    // 如果出现01错误, 重新检查登录状态并引导用户重新登录
     if (error.response?.status === 401) {
       ElMessage.warning('登录已过期,请重新登录')
-      ensureLoggedIn()
+      if (!authStore.ensureLoggedIn()) {
+      }
     } else {
       ElMessage.error('更新失败, 请稍后再试!')
     }
@@ -454,7 +531,8 @@ const deleteCommentAction = async (commentId) => {
   } catch (error) {
     if (error.response?.status === 401) {
       ElMessage.warning('登录已过期,请重新登录')
-      ensureLoggedIn()
+      if (!authStore.ensureLoggedIn()) {
+      }
     } else {
       ElMessage.error('删除失败, 请稍后再试')
     }
@@ -540,7 +618,7 @@ const submitComment = async () => {
     
     if (result.code === 200) {
       // 提交成功, 重新加载评论列表
-      await loadComments()
+      refreshComments()
       // 清空评论输入内容
       newComment.value.content = ''
       ElMessage.success('评论发表成功')
@@ -553,7 +631,8 @@ const submitComment = async () => {
   } catch (error) {
     if (error.response?.status === 401) {
       ElMessage.warning('登录已过期,请重新登录')
-      ensureLoggedIn()
+      if (!authStore.ensureLoggedIn()) {
+      }
     } else {
       ElMessage.error('评论发表失败, 请稍后再试')
     }
@@ -565,6 +644,10 @@ loadComments()
 
 // 暴露方法供父组件调用
 const refreshComments = () => {
+  currentPage.value = 1
+  showLoadMore.value = true
+  showPagination.value = false
+  comments.value = []
   loadComments()
 }
 
@@ -884,5 +967,36 @@ defineExpose({
   padding: 40px 0;
   color: #909399;
   font-size: 14px;
+}
+
+/* 加载更多按钮样式 */
+.load-more-section {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  padding: 10px 0;
+}
+
+/* 分页组件样式 */
+.pagination-section {
+  margin-top: 20px;
+  padding: 10px 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* 响应式调整 */
+@media (max-width: 768px) {
+  .load-more-section {
+    margin-top: 15px;
+  }
+  
+  .pagination-section {
+    margin-top: 15px;
+  }
+  
+  .pagination-section .el-pagination {
+    font-size: 12px;
+  }
 }
 </style>
