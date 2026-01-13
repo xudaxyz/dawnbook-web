@@ -107,7 +107,7 @@ import ArticleList from '../../components/article/ArticleList.vue';
 import HotArticles from '../../components/article/HotArticles.vue';
 import TagCloud from '../../components/article/TagCloud.vue';
 import {ElMessage} from "element-plus";
-import {articleApi, indexApi} from '../../api/index.js';
+import {articleApi, indexApi} from '@/api/index.js';
 import config from '../../config/index.js';
 import router from "@/router/index.js";
 import {formatDate} from "@/utils/date/index.js";
@@ -205,10 +205,10 @@ const loadData = async () => {
     const allCategories = await indexApi.getAllCategories()
     const allTags = await indexApi.getAllTags()
     // 获取首页文章数据 - 添加状态列表参数, 包含已发布和待审核状态
-        const indexArticles = await indexApi.getIndexArticleList({
-          ...params,
-          statusList: [1, 2] // 1: 待审核, 2: 已发布
-        });
+    const indexArticles = await indexApi.getIndexArticleList({
+      ...params,
+      statusList: [1, 2] // 1: 待审核, 2: 已发布
+    });
     if (indexArticles.code !== 200) {
       ElMessage.warning(indexArticles.message)
     }
@@ -223,8 +223,13 @@ const loadData = async () => {
       // 取前5篇热门文章作为轮播图
       // bannerArticles.value = bannerList.data.slice(0, 5);
     }
+
+    // 获取热门文章
+    const hotArticlesResult = await articleApi.getHotArticles();
+    if (hotArticlesResult.code === 200) {
+      hotArticles.value = hotArticlesResult.data;
+    }
   } catch (error) {
-    ElMessage.error('加载数据失败, 请稍后重试');
     console.log(error);
   } finally {
     loading.value = false;

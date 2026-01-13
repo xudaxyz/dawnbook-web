@@ -13,7 +13,7 @@
         v-for="(article, index) in limitedArticles" 
         :key="article.id" 
         class="hot-article-item"
-        :class="{ 'hot-article-top': index < 3 }"
+        :class="{ 'hot-article-top': index < 5 }"
       >
         <span class="hot-article-rank">{{ index + 1 }}</span>
         <a 
@@ -76,7 +76,7 @@ const formatNumber = (num) => {
   } else if (num >= 1000) {
     return (num / 1000).toFixed(1) + 'k';
   }
-  return num.toString();
+  return num?.toString();
 };
 </script>
 
@@ -168,6 +168,16 @@ const formatNumber = (num) => {
 
 .hot-article-top:nth-child(3) .hot-article-rank {
   background: #1890ff;
+  color: #fff;
+}
+
+.hot-article-top:nth-child(4) .hot-article-rank {
+  background: #52e4d3;
+  color: #fff;
+}
+
+.hot-article-top:nth-child(5) .hot-article-rank {
+  background: #d6a4ef;
   color: #fff;
 }
 

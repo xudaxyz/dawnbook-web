@@ -202,6 +202,17 @@ export const updateCollectCount = (articleId, increment) => {
     });
 };
 
+/**
+ * 获取热门文章列表
+ * @returns {Promise} - 热门文章列表
+ */
+export const getHotArticles = () => {
+    return request({
+        url: `${BASE_URL}/hot`,
+        method: 'GET'
+    });
+};
+
 // 前台文章相关API集合
 export const articleApi = {
     getArticleList,
@@ -218,7 +229,8 @@ export const articleApi = {
     updateLikeCount,
     updateCommentCount,
     updateShareCount,
-    updateCollectCount
+    updateCollectCount,
+    getHotArticles
 };
 
 // 默认导出
