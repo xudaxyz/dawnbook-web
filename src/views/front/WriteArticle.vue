@@ -110,13 +110,13 @@
               </el-tooltip>
             </div>
           </div>
-          <vditor-editor 
-            v-model="article.content" 
-            ref="vditorEditorRef"
-            :mode="editorMode"
-            :height="500"
-            :placeholder="'开始撰写你的文章...'"
-            @ready="handleEditorReady"
+          <vditor-editor
+              v-model="article.content"
+              ref="vditorEditorRef"
+              :mode="editorMode"
+              :height="500"
+              :placeholder="'开始撰写你的文章...'"
+              @ready="handleEditorReady"
           ></vditor-editor>
         </div>
 
@@ -156,7 +156,8 @@
                     <div class="cover-preview" v-if="coverPreviewUrl">
                       <img :src="coverPreviewUrl" alt="封面预览" class="cover-image"/>
                       <div class="cover-actions">
-                        <el-button class="cover-action-btn" size="small" @click="removeCoverImg" :loading="uploadStatus === 'uploading'">
+                        <el-button class="cover-action-btn" size="small" @click="removeCoverImg"
+                                   :loading="uploadStatus === 'uploading'">
                           <font-awesome-icon :icon="['fas', 'trash']"/>
                         </el-button>
                       </div>
@@ -174,7 +175,9 @@
                         :disabled="uploadStatus === 'uploading'"
                     >
                       <div v-if="uploadStatus === 'uploading'" class="uploading-state">
-                        <el-icon class="is-loading"><font-awesome-icon :icon="['fas', 'spinner']" spin/></el-icon>
+                        <el-icon class="is-loading">
+                          <font-awesome-icon :icon="['fas', 'spinner']" spin/>
+                        </el-icon>
                         <div class="uploading-text">上传中...</div>
                         <el-progress :percentage="uploadProgress" :stroke-width="2"/>
                       </div>
@@ -195,29 +198,29 @@
                     <div class="option-item">
                       <div class="option-label">文章来源:</div>
                       <el-radio-group v-model="article.original" class="option-radios">
-                        <el-radio :label="true">原创</el-radio>
-                        <el-radio :label="false">转载</el-radio>
+                        <el-radio :label="1">原创</el-radio>
+                        <el-radio :label="0">转载</el-radio>
                       </el-radio-group>
                     </div>
                     <div class="option-item">
                       <div class="option-label">是否公开:</div>
                       <el-radio-group v-model="article.visible" class="option-radios">
-                        <el-radio :label="true">公开</el-radio>
-                        <el-radio :label="false">私密</el-radio>
+                        <el-radio :label="1">公开</el-radio>
+                        <el-radio :label="0">私密</el-radio>
                       </el-radio-group>
                     </div>
                     <div class="option-item">
                       <div class="option-label">是否置顶:</div>
                       <el-radio-group v-model="article.top" class="option-radios">
-                        <el-radio :label="true">置顶</el-radio>
-                        <el-radio :label="false">不置顶</el-radio>
+                        <el-radio :label="1">置顶</el-radio>
+                        <el-radio :label="0">不置顶</el-radio>
                       </el-radio-group>
                     </div>
                     <div class="option-item">
                       <div class="option-label">是否允许转发:</div>
                       <el-radio-group v-model="article.allowForward" class="option-radios">
-                        <el-radio :label="true">允许</el-radio>
-                        <el-radio :label="false">禁止</el-radio>
+                        <el-radio :label="1">允许</el-radio>
+                        <el-radio :label="0">禁止</el-radio>
                       </el-radio-group>
                     </div>
                   </div>
@@ -266,7 +269,7 @@ import {ElMessageBox, ElMessage} from "element-plus";
 // 导入自定义Vditor编辑器组件
 import VditorEditor from '../../components/editor/VditorEditor.vue';
 import {articleApi, categoryApi, tagApi, fileApi} from '@/api/index.js';
-import { useAuthStore } from '@/stores/auth.js';
+import {useAuthStore} from '@/stores/auth.js';
 
 // 路由
 const router = useRouter()
@@ -287,10 +290,10 @@ const article = reactive({
   summary: '',
   coverImage: '',
   articleStatus: 1, // 0-DRAFT:草稿, 1-PUBLISHED:已发布 2-OFFLINE:已下架
-  original: true, // 是否原创(false:否 true:是
-  visible: true, // 可见性(false:私有, true:公开)
-  top: true, // 是否置顶(false:不置顶 true:置顶)
-  allowForward: true, // 是否允许转发(false:不允许 true:允许)
+  original: 1, // 是否原创(0:否 1:是)
+  visible: 1, // 可见性(0:私有, 1:公开)
+  top: 0, // 是否置顶(0:不置顶 1:置顶)
+  allowForward: 1, // 是否允许转发(0:不允许 1:允许)
   publishTime: null // 发布时间
 })
 
@@ -349,7 +352,7 @@ watch(showAdditionalInfo, (newValue) => {
 // 编辑器就绪事件处理
 const handleEditorReady = (instance) => {
   vditorInstance = instance
-  
+
   // 如果是编辑模式且article.content已经有值(从服务器加载的), 则优先使用该模式
   if (isEditMode.value && article.content) {
     instance.setValue(article.content)
@@ -412,7 +415,7 @@ const handleCoverImgUpload = async (file) => {
       // 上传成功
       article.coverImage = uploadResponse.data
       uploadStatus.value = 'success'
-      
+
       // 如果有旧的封面图，删除它
       if (oldCoverImageUrl.value) {
         try {
@@ -438,14 +441,18 @@ const removeCoverImg = async () => {
   // 如果有封面图URL, 删除服务器上的文件
   if (article.coverImage) {
     try {
-      await fileApi.deleteFile(article.coverImage)
+      console.log("article.coverImage", article.coverImage)
+      const result = await fileApi.deleteFile(article.coverImage)
+      if (result.code === 200) {
+        article.coverImage = result.data
+      }
     } catch (error) {
       // 删除失败不影响前端操作
     }
   }
-  
+
   // 重置前端状态
-  article.coverImage = ''
+  article.coverImage = null
   coverFile.value = null
   coverPreviewUrl.value = ''
   uploadStatus.value = 'idle'
@@ -518,15 +525,15 @@ const loadArticleData = async (id) => {
         categoryId: categoryId,
         tagIds: tagIds,
         summary: articleData.summary || '',
-        coverImage: articleData.coverImage || '',
+        coverImage: articleData.coverImage && articleData.coverImage !== 'null' ? articleData.coverImage : null,
         status: articleData.status || 0,
-        original: articleData.original !== undefined ? Boolean(articleData.original) : true,
-        visible: articleData.visible !== undefined ? Boolean(articleData.visible) : true,
-        top: articleData.top !== undefined ? Boolean(articleData.top) : false,
-        allowForward: articleData.allowForward !== undefined ? Boolean(articleData.allowForward) : true,
+        original: articleData.original !== undefined ? Number(articleData.original) : 1,
+        visible: articleData.visible !== undefined ? Number(articleData.visible) : 1,
+        top: articleData.top !== undefined ? Number(articleData.top) : 0,
+        allowForward: articleData.allowForward !== undefined ? Number(articleData.allowForward) : 1,
         publishTime: articleData.publishTime || null
       })
-      
+
       // 如果有封面图，设置预览URL
       if (article.coverImage) {
         coverPreviewUrl.value = article.coverImage
@@ -570,118 +577,124 @@ const saveDraft = () => {
 }
 
 const publishArticle = async () => {
-    if (!authStore.ensureLoggedIn()) {
-      return
-    }
+  if (!authStore.ensureLoggedIn()) {
+    return
+  }
 
-    if (vditorInstance) {
-      article.content = vditorInstance.getValue()
-    }
+  if (vditorInstance) {
+    article.content = vditorInstance.getValue()
+  }
 
-    if (!article.title.trim()) {
-      ElMessage.warning('请输入文章标题')
-      return
-    }
+  if (!article.title.trim()) {
+    ElMessage.warning('请输入文章标题')
+    return
+  }
 
-    if (!article.content.trim()) {
-      ElMessage.warning('请输入文章内容')
-      return
-    }
+  if (!article.content.trim()) {
+    ElMessage.warning('请输入文章内容')
+    return
+  }
 
-    article.articleStatus = 1 // 设置文章状态为已发布
-    try {
-      // 检查是否需要上传封面图
-      // 只有当有封面文件但还没有上传成功时才需要上传
-      if (coverFile.value && !article.coverImage) {
-        // 上传图片到服务器
-        try {
-          const uploadResponse = await fileApi.uploadFile(coverFile.value)
-          
-          if (uploadResponse.code === 200) {
-            article.coverImage = uploadResponse.data
-          } else {
-            ElMessage.error('封面图片上传失败: ' + (uploadResponse.message || '未知错误'))
-            return
-          }
-        } catch (error) {
-          ElMessage.error('封面图片上传失败: ' + error.message)
+  article.articleStatus = 1 // 设置文章状态为已发布
+  try {
+    // 检查是否需要上传封面图
+    // 只有当有封面文件但还没有上传成功时才需要上传
+    if (coverFile.value && !article.coverImage) {
+      // 上传图片到服务器
+      try {
+        const uploadResponse = await fileApi.uploadFile(coverFile.value)
+
+        if (uploadResponse.code === 200) {
+          article.coverImage = uploadResponse.data
+        } else {
+          ElMessage.error('封面图片上传失败: ' + (uploadResponse.message || '未知错误'))
           return
         }
-      }
-
-      // 获取文章ID
-      const articleId = route.query.id
-      article.id = articleId
-      let response
-
-      const tagsToSend = article.tagIds || []
-
-      const tagList = []
-
-      for (const tagId of tagsToSend) {
-        // 查找标签在availableTags中的位置
-        const tagIndex = availableTags.value.findIndex(tag => tag.value === tagId)
-        if (tagIndex >= 0) {
-          // 已有标签包含id和name
-          const tag = availableTags.value[tagIndex]
-          tagList.push({
-            id: tag.value,
-            name: tag.label
-          })
-        } else {
-          tagList.push({
-            id: null,
-            name: tagId
-          })
-        }
-      }
-      article.tagList = tagList
-
-      const articleData = {
-        id: article.id,
-        title: article.title,
-        content: article.content,
-        summary: article.summary,
-        coverImage: article.coverImage || null,
-        categoryId: article.categoryId,
-        articleStatus: article.articleStatus,
-        original: article.original ? 1 : 0,
-        visible: article.visible ? 1 : 0,
-        top: article.top ? 1 : 0,
-        allowForward: article.allowForward ? 1 : 0,
-        publishTime: article.publishTime,
-        tagList: article.tagList
-      }
-      if (articleId) {
-        // 更新现有文章
-        response = await articleApi.updateArticle(articleId, articleData)
-      } else {
-        // 创建新文章
-        response = await articleApi.createArticle(articleData)
-      }
-
-      if (response.code !== 200) {
-        ElMessage.error(response.message)
+      } catch (error) {
+        ElMessage.error('封面图片上传失败: ' + error.message)
         return
       }
-
-      // 显示成功消息
-      if (articleId) {
-        ElMessage.success('文章更新成功')
-      } else {
-        ElMessage.success('文章发布成功')
-      }
-
-      shouldSaveDraftOnUnmount.value = false
-      // 清除草稿缓存
-      localStorage.removeItem('article-draft-content')
-      localStorage.removeItem('article-draft')
-
-      goToHome()
-    } catch (error) {
-      ElMessage.error(error.message || '服务器异常 请重试')
     }
+
+    // 获取文章ID
+    const articleId = route.query.id
+    article.id = articleId
+    let response
+
+    const tagsToSend = article.tagIds || []
+
+    const tagList = []
+
+    for (const tagId of tagsToSend) {
+      // 查找标签在availableTags中的位置
+      const tagIndex = availableTags.value.findIndex(tag => tag.value === tagId)
+      if (tagIndex >= 0) {
+        // 已有标签包含id和name
+        const tag = availableTags.value[tagIndex]
+        tagList.push({
+          id: tag.value,
+          name: tag.label
+        })
+      } else {
+        tagList.push({
+          id: null,
+          name: tagId
+        })
+      }
+    }
+    article.tagList = tagList
+
+    const articleData = {
+      id: article.id,
+      title: article.title,
+      content: article.content,
+      summary: article.summary,
+      coverImage: article.coverImage === 'null' ? null : article.coverImage,
+      categoryId: article.categoryId,
+      articleStatus: article.articleStatus,
+      original: article.original,
+      visible: article.visible,
+      top: article.top,
+      allowForward: article.allowForward,
+      publishTime: article.publishTime,
+      tagList: article.tagList
+    }
+    console.log("send data", articleData)
+    console.log("coverImage type:", typeof article.coverImage)
+    console.log("coverImage value:", article.coverImage)
+    console.log("coverImage is null:", article.coverImage === null)
+    console.log("coverImage is 'null':", article.coverImage === 'null')
+    if (articleId) {
+      // 更新现有文章
+      response = await articleApi.updateArticle(articleId, articleData)
+    } else {
+      // 创建新文章
+
+      response = await articleApi.createArticle(articleData)
+    }
+
+    if (response.code !== 200) {
+      ElMessage.error(response.message)
+      return
+    }
+
+    // 显示成功消息
+    if (articleId) {
+      ElMessage.success('文章更新成功')
+    } else {
+      ElMessage.success('文章发布成功')
+    }
+
+    shouldSaveDraftOnUnmount.value = false
+    // 清除草稿缓存
+    localStorage.removeItem('article-draft-content')
+    localStorage.removeItem('article-draft')
+
+    goToHome()
+  } catch (error) {
+    ElMessage.error(error.message || '服务器异常 请重试')
   }
+}
 
 // 切换全屏
 const toggleFullscreen = () => {
@@ -741,10 +754,10 @@ onMounted(async () => {
       summary: '',
       coverImage: '',
       articleStatus: 1,
-      original: true,
-      visible: true,
-      top: true,
-      allowForward: true,
+      original: 1,
+      visible: 1,
+      top: 1,
+      allowForward: 1,
       publishTime: null
     })
   }

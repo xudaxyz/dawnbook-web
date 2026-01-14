@@ -28,18 +28,10 @@ export const uploadFile = (file, onProgress) => {
 
 /**
  * 删除文件
- * @param {String} objectName - 要删除的文件对象名称
+ * @param {String} fileName - 要删除的文件
  * @returns {Promise} - 删除结果
  */
-export const deleteFile = (objectName) => {
-    // 从URL中提取对象名称（如果是完整URL）
-    let fileName = objectName;
-    if (fileName.includes('/')) {
-        // 提取文件名部分
-        const urlParts = fileName.split('/');
-        // 获取最后一部分作为文件名
-        fileName = urlParts[urlParts.length - 1];
-    }
+export const deleteFile = (fileName) => {
     return request({
         url: `/file/delete`,
         method: 'POST',

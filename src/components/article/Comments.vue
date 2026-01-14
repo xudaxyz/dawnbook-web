@@ -248,7 +248,6 @@ const loadComments = async (pageNum = 1, pageSize = 10, isLoadMore = false) => {
   loading.value = true
   try {
     const result = await commentApi.getArticleComments(props.articleId, pageNum, pageSize)
-    console.log("comment", result)
     if (result.code === 200) {
       const commentsData = result.data?.record || result.data || []
       
