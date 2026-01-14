@@ -435,7 +435,7 @@ const handleCoverImgUpload = async (file) => {
 
 // 移除封面
 const removeCoverImg = async () => {
-  // 如果有封面图URL，删除服务器上的文件
+  // 如果有封面图URL, 删除服务器上的文件
   if (article.coverImage) {
     try {
       await fileApi.deleteFile(article.coverImage)
@@ -642,7 +642,7 @@ const publishArticle = async () => {
         title: article.title,
         content: article.content,
         summary: article.summary,
-        coverImage: article.coverImage,
+        coverImage: article.coverImage || null,
         categoryId: article.categoryId,
         articleStatus: article.articleStatus,
         original: article.original ? 1 : 0,
@@ -652,7 +652,6 @@ const publishArticle = async () => {
         publishTime: article.publishTime,
         tagList: article.tagList
       }
-
       if (articleId) {
         // 更新现有文章
         response = await articleApi.updateArticle(articleId, articleData)

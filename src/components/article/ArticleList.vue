@@ -17,16 +17,19 @@
           v-for="article in articles"
           :key="article.id || article.articleId"
           class="article-item"
+          :class="{ 'has-cover': article.coverImage && article.coverImage !== '' && article.coverImage !== null }"
       >
-        <!-- 文章标题 -->
-        <h3 class="article-title">
-          <router-link :to="`/article/${article.id || article.articleId}`" class="title-link">
-            {{ article.title }}
-          </router-link>
-        </h3>
+        <!-- 文章内容 -->
+        <div class="article-content">
+          <!-- 文章标题 -->
+          <h3 class="article-title">
+            <router-link :to="`/article/${article.id || article.articleId}`" class="title-link">
+              {{ article.title }}
+            </router-link>
+          </h3>
 
-        <!-- 文章内容摘要 -->
-        <p class="article-summary">{{ article.summary }}</p>
+          <!-- 文章内容摘要 -->
+        <p class="article-summary">{{ article.summary || '暂无简介...'}}</p>
 
         <!-- 文章元数据-->
         <div class="article-meta">
@@ -89,6 +92,14 @@
             <font-awesome-icon :icon="['fas', 'share-alt']" class="mr-1"></font-awesome-icon>
             {{ article.shareCount || 0 }}
           </el-button>
+        </div>
+        </div>
+
+        <!-- 文章封面图 -->
+        <div class="article-cover" v-if="article.coverImage && article.coverImage !== '' && article.coverImage !== null">
+          <router-link :to="`/article/${article.id || article.articleId}`">
+            <img :src="article.coverImage" :alt="article.title" class="cover-image" />
+          </router-link>
         </div>
       </div>
     </div>
@@ -263,13 +274,56 @@ const handleShare = (articleId) => {
 
 .article-item {
   padding: 24px;
-  margin-bottom: 20px;
+  margin-bottom: 24px;
   border-radius: var(--border-radius-lg);
   background-color: var(--card-background);
   box-shadow: var(--shadow-sm);
   border: 1px solid var(--border-color);
   position: relative;
+  display: flex;
+  gap: 28px;
+  align-items: flex-start;
+  transition: all 0.3s ease;
+  min-height: 180px;
+  max-height: 280px;
   overflow: hidden;
+}
+
+.article-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.article-cover {
+  flex-shrink: 0;
+  max-width: 280px;
+  max-height: 180px;
+  border-radius: var(--border-radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.3s ease;
+  background-color: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.article-item:hover .article-cover {
+  box-shadow: var(--shadow-md);
+}
+
+.cover-image {
+  max-height: 180px;
+  max-width: 250px;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.article-item:hover .cover-image {
+  transform: scale(1.05);
 }
 
 .article-item:hover {
@@ -299,6 +353,12 @@ const handleShare = (articleId) => {
   transition: var(--transition-all);
   padding-left: 12px;
   border-left: 3px solid transparent;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  max-height: 56px;
 }
 
 .title-link {
@@ -328,6 +388,7 @@ const handleShare = (articleId) => {
   overflow: hidden;
   text-overflow: ellipsis;
   padding-left: 12px;
+  flex-shrink: 0;
 }
 
 .article-meta {
@@ -426,7 +487,6 @@ const handleShare = (articleId) => {
   padding: 24px 0 0;
   border-top: 1px solid var(--border-color);
 }
-
 @media (max-width: 767px) {
   .article-list {
     padding: 20px;
@@ -446,6 +506,22 @@ const handleShare = (articleId) => {
   .article-item {
     padding: 20px;
     margin-bottom: 16px;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .article-item.has-cover {
+    flex-direction: row;
+    align-items: flex-start;
+  }
+
+  .article-cover {
+    width: 120px;
+    height: 80px;
+  }
+
+  .article-content {
+    flex: 1;
   }
 
   .article-title {
@@ -476,7 +552,6 @@ const handleShare = (articleId) => {
     padding-top: 16px;
   }
 }
-
 @media (max-width: 480px) {
   .article-list {
     padding: 16px;

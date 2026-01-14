@@ -115,13 +115,13 @@ const loadData = async () => {
 
   try {
     // 获取热门文章(前20条)
-    const hotResult = await articleApi.getHotArticles(20);
+    const hotResult = await indexApi.getHotArticles(20);
     if (hotResult.code === 200) {
       hotArticles.value = hotResult.data;
     }
 
-    // 获取最新文章（右侧边栏）
-    const latestResult = await articleApi.getLatestArticles(10);
+    // 获取最新文章(右侧边栏)
+    const latestResult = await indexApi.getLatestArticles(10);
     if (latestResult.code === 200) {
       latestArticles.value = latestResult.data;
     }
@@ -305,6 +305,7 @@ onMounted(() => {
   margin: 0 0 12px 0;
   line-height: 1.5;
   display: -webkit-box;
+  line-clamp: 2;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;

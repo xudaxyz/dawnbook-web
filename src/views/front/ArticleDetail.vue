@@ -92,6 +92,11 @@
                   </div>
                 </div>
 
+                <!-- 文章封面图 -->
+                <div class="article-cover" v-if="article.coverImage && article.coverImage !== '' && article.coverImage !== null">
+                  <img :src="article.coverImage" :alt="article.title" class="cover-image" />
+                </div>
+
                 <!-- 正文内容 -->
                 <div class="article-body vditor-reset" v-html="htmlContent" ref="articleBodyRef"></div>
                 <!-- 文章标签 -->
@@ -715,6 +720,22 @@ watchEffect(async () => {
   display: flex;
   flex-direction: column;
   gap: 24px;
+}
+
+.article-cover {
+  width: 100%;
+  margin-bottom: 24px;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.cover-image {
+  width: 100%;
+  height: auto;
+  max-height: 400px;
+  object-fit: cover;
+  transition: transform 0.3s ease;
 }
 
 .article-title {

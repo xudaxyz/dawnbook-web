@@ -34,6 +34,32 @@ export const getIndexArticleList = (params) => {
 };
 
 /**
+ * 获取最新文章列表
+ * @param {Number} limit - 限制数量
+ * @returns {Promise} - 最新文章列表
+ */
+export const getLatestArticles = (limit) => {
+    return request({
+        url: `${INDEX_BASE_URL}/latest`,
+        method: 'GET',
+        params: {limit}
+    });
+};
+
+/**
+ * 获取热门文章列表
+ * @param {Number} limit - 限制数量
+ * @returns {Promise} - 热门文章列表
+ */
+export const getHotArticles = (limit) => {
+    return request({
+        url: `${INDEX_BASE_URL}/hot`,
+        method: 'GET',
+        params: {limit}
+    });
+};
+
+/**
  * 获取首页所有分类
  * @returns {Promise} - 分类列表
  */
@@ -72,6 +98,8 @@ export const searchIndexArticles = (params) => {
 export const indexApi = {
     getBannerList,
     getIndexArticleList,
+    getLatestArticles,
+    getHotArticles,
     searchIndexArticles,
     getAllCategories,
     getAllTags

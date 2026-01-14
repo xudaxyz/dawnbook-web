@@ -202,31 +202,7 @@ export const updateCollectCount = (articleId, increment) => {
     });
 };
 
-/**
- * 获取最新文章列表
- * @param {Number} limit - 限制数量
- * @returns {Promise} - 最新文章列表
- */
-export const getLatestArticles = (limit) => {
-    return request({
-        url: `${BASE_URL}/latest`,
-        method: 'GET',
-        params: {limit}
-    });
-};
 
-/**
- * 获取热门文章列表
- * @param {Number} limit - 限制数量
- * @returns {Promise} - 热门文章列表
- */
-export const getHotArticles = (limit) => {
-    return request({
-        url: `${BASE_URL}/hot`,
-        method: 'GET',
-        params: {limit}
-    });
-};
 
 // 前台文章相关API集合
 export const articleApi = {
@@ -244,9 +220,7 @@ export const articleApi = {
     updateLikeCount,
     updateCommentCount,
     updateShareCount,
-    updateCollectCount,
-    getLatestArticles,
-    getHotArticles
+    updateCollectCount
 };
 
 // 默认导出

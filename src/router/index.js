@@ -8,7 +8,7 @@ import { useAuthStore } from '../stores/auth'
 const routes = [
     {
         path: '/',
-        redirect: '/index' // 默认重定向到首页
+        redirect: '/index?type=recommend' // 默认重定向到推荐页面
     },
     {
         path: '/index',

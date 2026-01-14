@@ -12,7 +12,7 @@
       <nav class="main-nav">
         <ul>
           <li>
-            <router-link to="/index"
+            <router-link to="/index?type=recommend"
                          :class="{ active: activeNav === 'recommend' }">
               推荐
             </router-link>
@@ -208,7 +208,7 @@ const themeStore = useThemeStore()
 const activeNav = computed(() => {
   if (route.path === '/hot-articles') {
     return 'hot'
-  } else if(route.path === '/recommend') {
+  } else if (route.query.type === 'recommend' || (!route.query.type && route.path === '/index')) {
     return 'recommend'
   }
   return 'recommend'

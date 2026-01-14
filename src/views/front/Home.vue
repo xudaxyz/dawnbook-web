@@ -107,7 +107,7 @@ import ArticleList from '../../components/article/ArticleList.vue';
 import LatestArticles from '../../components/article/LatestArticles.vue';
 import TagCloud from '../../components/article/TagCloud.vue';
 import {ElMessage} from "element-plus";
-import {articleApi, indexApi} from '@/api/index.js';
+import {indexApi} from '@/api/index.js';
 import config from '../../config/index.js';
 import router from "@/router/index.js";
 import {formatDate} from "@/utils/date/index.js";
@@ -189,7 +189,7 @@ const clearSearchHistory = () => {
 // 返回首页
 const goBack = () => {
   searchQuery.value = '';
-  router.push('/index');
+  router.push('/index?type=recommend');
 };
 
 // 加载数据函数
@@ -204,18 +204,21 @@ const loadData = async () => {
     // 获取分类和标签
     const allCategories = await indexApi.getAllCategories()
     const allTags = await indexApi.getAllTags()
-    // 获取首页文章数据 - 添加状态列表参数, 包含已发布和待审核状态
-    const indexArticles = await indexApi.getIndexArticleList({
+    
+    // 获取推荐文章
+    const articlesData = await indexApi.getIndexArticleList({
       ...params,
+      articleType: 'recommend',
       statusList: [1, 2] // 1: 待审核, 2: 已发布
     });
-    if (indexArticles.code !== 200) {
-      ElMessage.warning(indexArticles.message)
+    
+    if (articlesData.code !== 200) {
+      ElMessage.warning(articlesData.message)
     }
     categories.value = allCategories.data;
     tags.value = allTags.data;
-    articles.value = indexArticles.data.record;
-    totalArticles.value = indexArticles.data.total; // 设置文章总数
+    articles.value = articlesData.data.record || [];
+    totalArticles.value = articlesData.data.total || 0; // 设置文章总数
 
     // 获取热门文章作为轮播图
     const bannerList = await indexApi.getBannerList();
@@ -224,8 +227,8 @@ const loadData = async () => {
       // bannerArticles.value = bannerList.data.slice(0, 5);
     }
 
-    // 获取热门文章
-    const result = await articleApi.getLatestArticles( 5);
+    // 获取最新文章
+    const result = await indexApi.getLatestArticles(5);
     if (result.code === 200) {
       latestArticles.value = result.data;
     }
@@ -405,6 +408,8 @@ watch(() => route.query.search, (newSearch) => {
   }
 });
 
+
+
 // 组件挂载时加载数据
 onMounted(() => {
   // 加载搜索历史
@@ -416,7 +421,7 @@ onMounted(() => {
     searchQuery.value = initialSearch;
     handleSearch(initialSearch);
   } else {
-    // 否则加载默认数据
+    // 加载数据
     loadData();
   }
 });

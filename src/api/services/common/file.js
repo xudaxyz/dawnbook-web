@@ -33,19 +33,17 @@ export const uploadFile = (file, onProgress) => {
  */
 export const deleteFile = (objectName) => {
     // 从URL中提取对象名称（如果是完整URL）
-    let path = objectName;
-    if (path.includes('/')) {
-        // 提取路径部分
-        const urlParts = path.split('/');
-        // 找到第一个可能的对象名称开始位置
-        const startIndex = urlParts.findIndex(part => part === 'files' || part === 'avatars');
-        if (startIndex !== -1) {
-            path = urlParts.slice(startIndex).join('/');
-        }
+    let fileName = objectName;
+    if (fileName.includes('/')) {
+        // 提取文件名部分
+        const urlParts = fileName.split('/');
+        // 获取最后一部分作为文件名
+        fileName = urlParts[urlParts.length - 1];
     }
     return request({
-        url: `/file/${path}`,
-        method: 'DELETE'
+        url: `/file/delete`,
+        method: 'POST',
+        params: { fileName }
     });
 };
 

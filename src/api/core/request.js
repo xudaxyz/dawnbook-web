@@ -156,7 +156,7 @@ service.interceptors.response.use(
                     errorMessage = `请求失败 (${status})`;
                 }
             } else if (error.request) {
-                errorMessage = '网络连接失败, 请检查网络';
+                errorMessage = error.message;
             }
 
             error.message = errorMessage;
