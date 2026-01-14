@@ -22,7 +22,6 @@
                       class="icon-large"
                   ></font-awesome-icon>
                   <span class="action-text">{{ article.likeCount || 0 }}</span>
-                  <span class="action-label">点赞</span>
                 </div>
                 <div class="action-btn collect-btn" @click="handleCollect">
                   <font-awesome-icon
@@ -31,7 +30,6 @@
                       class="icon-large"
                   ></font-awesome-icon>
                   <span class="action-text">{{ article.collectCount || 0 }}</span>
-                  <span class="action-label">收藏</span>
                 </div>
                 <div class="action-btn share-btn" @click="handleShare">
                   <font-awesome-icon
@@ -40,7 +38,6 @@
                       class="icon-large"
                   ></font-awesome-icon>
                   <span class="action-text">{{ article.shareCount || 0 }}</span>
-                  <span class="action-label">分享</span>
                 </div>
               </div>
 
@@ -507,8 +504,6 @@ const handleShare = async () => {
 
     if (result.code === 200) {
       // 更新本地文章的分享数
-      console.log("article.value.isShared", article.value.isShared)
-      console.log("result", result)
       article.value.isShared = !article.value.isShared
       article.value.shareCount = (article.value.shareCount || 0) + (article.value.isShared ? 1 : -1)
       ElMessage.success(result.message)
@@ -625,7 +620,6 @@ const loadArticleDetail = async () => {
   userLoading.value = true
   try {
     const result = await articleApi.getArticleDetail(articleId.value)
-    console.log("result", result)
     // 检查返回结果格式
     if (result.code !== 200) {
       ElMessage.error(result.message || '加载失败: 数据格式错误')

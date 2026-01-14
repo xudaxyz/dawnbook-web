@@ -33,13 +33,15 @@
             </h3>
 
             <!-- 文章简介 -->
-            <p class="hot-article-summary" v-if="article.summary">
-              {{ article.summary }}
+            <p class="hot-article-summary">
+              {{ article.summary || '暂无简介...'}}
             </p>
 
             <!-- 文章元信息 -->
             <div class="hot-article-meta">
-              <span class="hot-article-author">{{ article.username }}</span>
+              <span class="hot-article-author">
+                {{ article.nickname }}
+              </span>
               <span class="hot-article-views">
                 <font-awesome-icon :icon="['fas', 'eye']" size="1x"></font-awesome-icon>
                 {{ formatNumber(article.viewCount || 0) }}
@@ -130,9 +132,8 @@ const loadData = async () => {
       tags.value = tagsResult.data;
     }
   } catch (error) {
-    console.error('加载热门文章失败:', error);
-    ElMessage.error('加载热门文章失败, 请稍后重试');
-  } finally {
+      ElMessage.error('加载热门文章失败, 请稍后重试');
+    } finally {
     loading.value = false;
   }
 };
@@ -228,8 +229,28 @@ onMounted(() => {
 }
 
 .hot-article-top-3 {
-  background-color: #fff8f0;
-  border-left: 4px solid #ff4d4f;
+  border-left: 4px solid var(--hot-article-top1-border);
+}
+
+/* 前三名文章的背景颜色依次变淡 */
+.hot-article-top-3:nth-child(1) {
+  background-color: var(--hot-article-top1-bg); /* 最深 */
+  border-left-color: var(--hot-article-top1-border);
+}
+
+.hot-article-top-3:nth-child(2) {
+  background-color: var(--hot-article-top2-bg); /* 中等 */
+  border-left-color: var(--hot-article-top2-border);
+}
+
+.hot-article-top-3:nth-child(3) {
+  background-color: var(--hot-article-top3-bg); /* 最浅 */
+  border-left-color: var(--hot-article-top3-border);
+}
+
+/* 其他文章的样式 */
+.hot-article-item:not(.hot-article-top-3) {
+  border-left: 4px solid var(--hot-article-normal-border); /* 浅灰色 */
 }
 
 .hot-article-rank {
@@ -318,6 +339,7 @@ onMounted(() => {
   padding: 4px 8px;
   border-radius: 12px;
   background-color: transparent;
+  border: 1px solid transparent;
   color: var(--text-secondary-color);
   font-size: 12px;
   cursor: pointer;

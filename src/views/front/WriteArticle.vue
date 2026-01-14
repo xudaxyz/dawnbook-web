@@ -156,9 +156,12 @@
                     <div class="cover-preview" v-if="coverPreviewUrl">
                       <img :src="coverPreviewUrl" alt="封面预览" class="cover-image"/>
                       <div class="cover-actions">
-                        <el-button class="cover-action-btn" size="small" @click="removeCoverImg">
+                        <el-button class="cover-action-btn" size="small" @click="removeCoverImg" :loading="uploadStatus === 'uploading'">
                           <font-awesome-icon :icon="['fas', 'trash']"/>
                         </el-button>
+                      </div>
+                      <div v-if="uploadStatus === 'uploading'" class="cover-progress">
+                        <el-progress :percentage="uploadProgress" :format="() => ''" :stroke-width="2"/>
                       </div>
                     </div>
                     <el-upload
@@ -168,10 +171,19 @@
                         :show-file-list="false"
                         :before-upload="handleCoverImgUpload"
                         accept="image/*"
+                        :disabled="uploadStatus === 'uploading'"
                     >
-                      <font-awesome-icon :icon="['fas', 'plus']" class="cover-upload-icon"/>
-                      <div class="cover-upload-text">点击上传封面</div>
-                      <div class="cover-upload-hint">建议尺寸: 1200 x 630px</div>
+                      <div v-if="uploadStatus === 'uploading'" class="uploading-state">
+                        <el-icon class="is-loading"><font-awesome-icon :icon="['fas', 'spinner']" spin/></el-icon>
+                        <div class="uploading-text">上传中...</div>
+                        <el-progress :percentage="uploadProgress" :stroke-width="2"/>
+                      </div>
+                      <div v-else class="upload-placeholder">
+                        <font-awesome-icon :icon="['fas', 'plus']" class="cover-upload-icon"/>
+                        <div class="cover-upload-text">点击上传封面</div>
+                        <div class="cover-upload-hint">建议尺寸: 1200 x 630px</div>
+                        <div class="cover-upload-tip">支持 JPG、PNG、WEBP 格式，最大 10MB</div>
+                      </div>
                     </el-upload>
                   </div>
                 </div>
@@ -286,6 +298,12 @@ const article = reactive({
 const coverFile = ref(null)
 // 保存本地预览URL
 const coverPreviewUrl = ref('')
+// 上传进度
+const uploadProgress = ref(0)
+// 上传状态: idle, uploading, success, error
+const uploadStatus = ref('idle')
+// 保存旧的封面图URL，用于替换时删除
+const oldCoverImageUrl = ref('')
 
 // 控制组件卸载时是否保存草稿的标志位
 const shouldSaveDraftOnUnmount = ref(true)
@@ -366,12 +384,11 @@ const handleTagChange = () => {
   })
 }
 
-// 封面图片上传 - 只进行本地预览,不立即上传到服务器
-const handleCoverImgUpload = (file) => {
+// 封面图片上传 - 即时上传到服务器
+const handleCoverImgUpload = async (file) => {
   try {
-    // 保存原始文件对象, 用于后续上传
+    // 保存原始文件对象
     coverFile.value = file
-
     // 生成本地预览URL
     const reader = new FileReader()
     reader.onload = (e) => {
@@ -379,18 +396,61 @@ const handleCoverImgUpload = (file) => {
     }
     reader.readAsDataURL(file)
 
-    // 不再重置article.coverImage, 因为会在提交时上传并设置
+    // 保存旧的封面图URL，用于后续删除
+    oldCoverImageUrl.value = article.coverImage
+
+    // 开始上传
+    uploadStatus.value = 'uploading'
+    uploadProgress.value = 0
+
+    // 上传文件到服务器
+    const uploadResponse = await fileApi.uploadFile(file, (progress) => {
+      uploadProgress.value = Math.round(progress * 100)
+    })
+
+    if (uploadResponse.code === 200) {
+      // 上传成功
+      article.coverImage = uploadResponse.data
+      uploadStatus.value = 'success'
+      
+      // 如果有旧的封面图，删除它
+      if (oldCoverImageUrl.value) {
+        try {
+          await fileApi.deleteFile(oldCoverImageUrl.value)
+        } catch (error) {
+          // 删除旧图片失败不影响新图片上传
+        }
+      }
+    } else {
+      // 上传失败
+      uploadStatus.value = 'error'
+      ElMessage.error('封面图片上传失败: ' + (uploadResponse.message || '未知错误'))
+    }
   } catch (error) {
-    ElMessage.error('封面图片预览失败: ' + error.message)
+    uploadStatus.value = 'error'
+    ElMessage.error('封面图片上传失败: ' + error.message)
   }
   return false // 阻止默认上传行为
 }
 
 // 移除封面
-const removeCoverImg = () => {
+const removeCoverImg = async () => {
+  // 如果有封面图URL，删除服务器上的文件
+  if (article.coverImage) {
+    try {
+      await fileApi.deleteFile(article.coverImage)
+    } catch (error) {
+      // 删除失败不影响前端操作
+    }
+  }
+  
+  // 重置前端状态
   article.coverImage = ''
   coverFile.value = null
   coverPreviewUrl.value = ''
+  uploadStatus.value = 'idle'
+  uploadProgress.value = 0
+  oldCoverImageUrl.value = ''
 }
 
 // 导航到首页
@@ -466,6 +526,11 @@ const loadArticleData = async (id) => {
         allowForward: articleData.allowForward !== undefined ? Boolean(articleData.allowForward) : true,
         publishTime: articleData.publishTime || null
       })
+      
+      // 如果有封面图，设置预览URL
+      if (article.coverImage) {
+        coverPreviewUrl.value = article.coverImage
+      }
 
       if (vditorInstance && articleData.content) {
         vditorInstance.setValue(articleData.content)
@@ -525,23 +590,23 @@ const publishArticle = async () => {
 
     article.articleStatus = 1 // 设置文章状态为已发布
     try {
-      console.log("发布前 - coverFile.value:", coverFile.value)
-      console.log("发布前 - article.coverImage:", article.coverImage)
-      
-      if (coverFile.value) {
+      // 检查是否需要上传封面图
+      // 只有当有封面文件但还没有上传成功时才需要上传
+      if (coverFile.value && !article.coverImage) {
         // 上传图片到服务器
-        console.log("开始上传封面图片")
-        const uploadResponse = await fileApi.uploadFile(coverFile.value)
-        console.log("上传响应:", uploadResponse)
-        if (uploadResponse.code === 200) {
-          article.coverImage = uploadResponse.data
-          console.log("上传成功后 - article.coverImage:", article.coverImage)
-        } else {
-          ElMessage.error('封面图片上传失败')
+        try {
+          const uploadResponse = await fileApi.uploadFile(coverFile.value)
+          
+          if (uploadResponse.code === 200) {
+            article.coverImage = uploadResponse.data
+          } else {
+            ElMessage.error('封面图片上传失败: ' + (uploadResponse.message || '未知错误'))
+            return
+          }
+        } catch (error) {
+          ElMessage.error('封面图片上传失败: ' + error.message)
           return
         }
-      } else {
-        console.log("没有封面文件，跳过上传")
       }
 
       // 获取文章ID
@@ -587,7 +652,7 @@ const publishArticle = async () => {
         publishTime: article.publishTime,
         tagList: article.tagList
       }
-      console.log("最终发送到后端的数据:", articleData)
+
       if (articleId) {
         // 更新现有文章
         response = await articleApi.updateArticle(articleId, articleData)
@@ -615,8 +680,7 @@ const publishArticle = async () => {
 
       goToHome()
     } catch (error) {
-      console.error("发布文章失败:", error)
-      ElMessage.error(error.message || '服务器异�? 请重�?')
+      ElMessage.error(error.message || '服务器异常 请重试')
     }
   }
 
@@ -1132,6 +1196,41 @@ onUnmounted(() => {
   font-size: 12px;
   color: #94a3b8;
   margin-left: 10px;
+}
+
+.cover-upload-tip {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 4px;
+}
+
+.uploading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 24px;
+}
+
+.uploading-text {
+  font-size: 14px;
+  color: #64748b;
+}
+
+.cover-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 8px;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.upload-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
 }
 
 .summary-input :deep(.el-textarea__inner) {

@@ -109,7 +109,6 @@ service.interceptors.response.use(
                     const {refreshToken} = await import('../services/common/auth.js');
                     
                     const refreshResponse = await refreshToken();
-                    console.log("调用刷新token的API refreshResponse", refreshResponse);
                     if (refreshResponse.code === 200) {
                         const newAccessToken = refreshResponse.data.accessToken;
 

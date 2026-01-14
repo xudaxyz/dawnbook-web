@@ -14,10 +14,12 @@
   --header-background: #ffffff;
   --text-color: #1e293b;
   --text-secondary-color: #64748b;
+  --text-tertiary-color: #94a3b8;
   --border-color: #e2e8f0;
   --hover-background: #f1f5f9;
   --active-background: #e0f2fe;
   --primary-color: #3b82f6;
+  --primary-light: #dbeafe;
   --success-color: #10b981;
   --warning-color: #f59e0b;
   --error-color: #ef4444;
@@ -40,6 +42,15 @@
   --border-radius-xl: 16px;
   --transition-all: all 0.3s ease;
   --transition-colors: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease;
+  
+  /* 热门文章变量 */
+  --hot-article-top1-bg: #fff5e6;
+  --hot-article-top1-border: #ff4d4f;
+  --hot-article-top2-bg: #fff8f0;
+  --hot-article-top2-border: #faad14;
+  --hot-article-top3-bg: #fffbf5;
+  --hot-article-top3-border: #1890ff;
+  --hot-article-normal-border: #e0e0e0;
 }
 
 /* 暗色主题变量 */
@@ -49,10 +60,12 @@
   --header-background: #1e293b;
   --text-color: #f1f5f9;
   --text-secondary-color: #94a3b8;
+  --text-tertiary-color: #64748b;
   --border-color: #334155;
   --hover-background: #334155;
   --active-background: #1e40af;
   --primary-color: #60a5fa;
+  --primary-light: #1e40af;
   --success-color: #34d399;
   --warning-color: #fbbf24;
   --error-color: #f87171;
@@ -68,6 +81,15 @@
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.2);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+  
+  /* 热门文章变量 */
+  --hot-article-top1-bg: #332d24;
+  --hot-article-top1-border: #f87171;
+  --hot-article-top2-bg: #332f24;
+  --hot-article-top2-border: #fbbf24;
+  --hot-article-top3-bg: #242a33;
+  --hot-article-top3-border: #60a5fa;
+  --hot-article-normal-border: #334155;
 }
 
 /* 主题切换过渡效果 */
