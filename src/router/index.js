@@ -83,6 +83,15 @@ const routes = [
         }
     },
     {
+        path: '/hot-articles',
+        name: 'HotArticles',
+        component: () => import('../views/front/HotArticles.vue'),
+        meta: {
+            title: '热门文章排行榜 - Dawn Web博客论坛',
+            requiresAuth: false // 不需要登录
+        }
+    },
+    {
         path: '/article/:id',
         name: 'ArticleDetail',
         component: () => import('../views/front/ArticleDetail.vue'),

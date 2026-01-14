@@ -1,5 +1,5 @@
 // 前台文章相关API服务
-import { request } from '../../core/request';
+import {request} from '../../core/request';
 
 // 基础URL
 const BASE_URL = '/article';
@@ -53,7 +53,7 @@ export const getUserArticleStats = (userId, days) => {
     return request({
         url: `${BASE_URL}/stats/${userId}`,
         method: 'GET',
-        params: { days }
+        params: {days}
     });
 };
 
@@ -130,7 +130,7 @@ export const setArticleTop = (articleId, top) => {
     return request({
         url: `${BASE_URL}/${articleId}/top`,
         method: 'POST',
-        params: { top }
+        params: {top}
     });
 };
 
@@ -156,7 +156,7 @@ export const updateLikeCount = (articleId, increment) => {
     return request({
         url: `${BASE_URL}/${articleId}/like`,
         method: 'POST',
-        params: { increment }
+        params: {increment}
     });
 };
 
@@ -170,7 +170,7 @@ export const updateCommentCount = (articleId, increment) => {
     return request({
         url: `${BASE_URL}/${articleId}/comment`,
         method: 'POST',
-        params: { increment }
+        params: {increment}
     });
 };
 
@@ -184,7 +184,7 @@ export const updateShareCount = (articleId, increment) => {
     return request({
         url: `${BASE_URL}/${articleId}/share`,
         method: 'POST',
-        params: { increment }
+        params: {increment}
     });
 };
 
@@ -198,18 +198,33 @@ export const updateCollectCount = (articleId, increment) => {
     return request({
         url: `${BASE_URL}/${articleId}/collect`,
         method: 'POST',
-        params: { increment }
+        params: {increment}
+    });
+};
+
+/**
+ * 获取最新文章列表
+ * @param {Number} limit - 限制数量
+ * @returns {Promise} - 最新文章列表
+ */
+export const getLatestArticles = (limit) => {
+    return request({
+        url: `${BASE_URL}/latest`,
+        method: 'GET',
+        params: {limit}
     });
 };
 
 /**
  * 获取热门文章列表
+ * @param {Number} limit - 限制数量
  * @returns {Promise} - 热门文章列表
  */
-export const getHotArticles = () => {
+export const getHotArticles = (limit) => {
     return request({
         url: `${BASE_URL}/hot`,
-        method: 'GET'
+        method: 'GET',
+        params: {limit}
     });
 };
 
@@ -230,6 +245,7 @@ export const articleApi = {
     updateCommentCount,
     updateShareCount,
     updateCollectCount,
+    getLatestArticles,
     getHotArticles
 };
 

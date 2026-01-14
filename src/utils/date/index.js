@@ -57,7 +57,7 @@ export const formatDate = (time, format = 'YYYY-MM-DD HH:mm') => {
 /**
  * 格式化时间 (相对时间/具体时间动态切换) 
  * @param {Date | number | string} time - 待格式化的时间 (Date实例/时间戳/合法时间字符串) 
- * @returns {string} 格式化结果 (1分钟内→刚刚 | 1分钟~7天→相对时间 | 超过7天→具体时间) 
+ * @returns {string} 格式化结果 (1分钟内→刚刚 | 1分钟~2天→相对时间 | 超过2天→具体时间) 
  */
 export const formatRelativeTime = (time) => {
   // 1. 基础参数校验: 过滤无效空值 (保留0时间戳) 
@@ -76,23 +76,20 @@ export const formatRelativeTime = (time) => {
   // 3. 计算时间差 (仅处理过去时间, 未来时间按具体时间显示) 
   const now = Date.now();
   const diff = now - targetDate.getTime();
-  const sevenDaysMs = 7 * 24 * 60 * 60 * 1000; // 7天的毫秒数
+  const twoDaysMs = 2 * 24 * 60 * 60 * 1000; // 2天的毫秒数
 
-  // 4. 超过7天 → 显示具体时间 (格式: YYYY-MM-DD HH:mm) 
-  if (diff > sevenDaysMs || diff < 0) {
-    const year = targetDate.getFullYear();
+  // 4. 超过2天 → 显示具体时间 (格式: MM-DD) 
+  if (diff > twoDaysMs || diff < 0) {
     const month = String(targetDate.getMonth() + 1).padStart(2, '0');
     const day = String(targetDate.getDate()).padStart(2, '0');
-    const hour = String(targetDate.getHours()).padStart(2, '0');
-    const minute = String(targetDate.getMinutes()).padStart(2, '0');
-    return `${year}-${month}-${day} ${hour}:${minute}`;
+    return `${month}-${day}`;
   }
 
   // 5. 1分钟内 → 刚刚
   const oneMinuteMs = 60 * 1000;
   if (diff < oneMinuteMs) return '刚刚';
 
-  // 6. 1分钟~7天 → 显示相对时间
+  // 6. 1分钟~2天 → 显示相对时间
   const timeUnits = [
     { unit: '天', value: 24 * 60 * 60 * 1000 },
     { unit: '小时', value: 60 * 60 * 1000 },

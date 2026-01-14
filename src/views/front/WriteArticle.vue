@@ -253,8 +253,8 @@ import {useRouter, useRoute} from 'vue-router'
 import {ElMessageBox, ElMessage} from "element-plus";
 // 导入自定义Vditor编辑器组件
 import VditorEditor from '../../components/editor/VditorEditor.vue';
-import {articleApi, categoryApi, tagApi, fileApi} from '../../api/index.js';
-import { useAuthStore } from '../../stores/auth';
+import {articleApi, categoryApi, tagApi, fileApi} from '@/api/index.js';
+import { useAuthStore } from '@/stores/auth.js';
 
 // 路由
 const router = useRouter()
@@ -379,8 +379,7 @@ const handleCoverImgUpload = (file) => {
     }
     reader.readAsDataURL(file)
 
-    // 重置article.coverImage, 因为现在只在提交时上传
-    article.coverImage = ''
+    // 不再重置article.coverImage, 因为会在提交时上传并设置
   } catch (error) {
     ElMessage.error('封面图片预览失败: ' + error.message)
   }
@@ -506,102 +505,120 @@ const saveDraft = () => {
 }
 
 const publishArticle = async () => {
-  if (!authStore.ensureLoggedIn()) {
-    return
-  }
-
-  if (vditorInstance) {
-    article.content = vditorInstance.getValue()
-  }
-
-  if (!article.title.trim()) {
-    ElMessage.warning('请输入文章标题')
-    return
-  }
-
-  if (!article.content.trim()) {
-    ElMessage.warning('请输入文章内容')
-    return
-  }
-
-  article.articleStatus = 1 // 设置文章状态为已发布
-  try {
-    if (coverFile.value) {
-      // 上传图片到服务器
-      const uploadResponse = await fileApi.uploadFile(coverFile.value)
-      if (uploadResponse.code === 200) {
-        article.coverImage = uploadResponse.data
-      } else {
-        ElMessage.error('封面图片上传失败')
-        return
-      }
-    }
-
-    // 获取文章ID
-    const articleId = route.query.id
-    article.id = articleId
-    let response
-
-    const tagsToSend = article.tagIds || []
-
-    const tagList = []
-
-    for (const tagId of tagsToSend) {
-      // 查找标签在availableTags中的位置
-      const tagIndex = availableTags.value.findIndex(tag => tag.value === tagId)
-      if (tagIndex >= 0) {
-        // 已有标签包含id和name
-        const tag = availableTags.value[tagIndex]
-        tagList.push({
-          id: tag.value,
-          name: tag.label
-        })
-      } else {
-        tagList.push({
-          id: null,
-          name: tagId
-        })
-      }
-    }
-    article.tagList = tagList
-
-    const articleData = {
-      ...article,
-      original: article.original ? 1 : 0,
-      visible: article.visible ? 1 : 0,
-      top: article.top ? 1 : 0,
-      allowForward: article.allowForward ? 1 : 0
-    }
-    if (articleId) {
-      // 更新现有文章
-      response = await articleApi.updateArticle(articleId, articleData)
-    } else {
-      // 创建新文章
-      response = await articleApi.createArticle(articleData)
-    }
-
-    if (response.code !== 200) {
-      ElMessage.error(response.message)
+    if (!authStore.ensureLoggedIn()) {
       return
     }
 
-    // 显示成功消息
-    if (articleId) {
-      ElMessage.success('文章更新成功')
-    } else {
-      ElMessage.success('文章发布成功')
+    if (vditorInstance) {
+      article.content = vditorInstance.getValue()
     }
 
-    shouldSaveDraftOnUnmount.value = false
-    // 清除草稿缓存
-    localStorage.removeItem('article-draft-content')
-    localStorage.removeItem('article-draft')
+    if (!article.title.trim()) {
+      ElMessage.warning('请输入文章标题')
+      return
+    }
 
-    goToHome()
-  } catch (error) {
-    ElMessage.error(error.message || '服务器异�? 请重�?')
+    if (!article.content.trim()) {
+      ElMessage.warning('请输入文章内容')
+      return
+    }
+
+    article.articleStatus = 1 // 设置文章状态为已发布
+    try {
+      console.log("发布前 - coverFile.value:", coverFile.value)
+      console.log("发布前 - article.coverImage:", article.coverImage)
+      
+      if (coverFile.value) {
+        // 上传图片到服务器
+        console.log("开始上传封面图片")
+        const uploadResponse = await fileApi.uploadFile(coverFile.value)
+        console.log("上传响应:", uploadResponse)
+        if (uploadResponse.code === 200) {
+          article.coverImage = uploadResponse.data
+          console.log("上传成功后 - article.coverImage:", article.coverImage)
+        } else {
+          ElMessage.error('封面图片上传失败')
+          return
+        }
+      } else {
+        console.log("没有封面文件，跳过上传")
+      }
+
+      // 获取文章ID
+      const articleId = route.query.id
+      article.id = articleId
+      let response
+
+      const tagsToSend = article.tagIds || []
+
+      const tagList = []
+
+      for (const tagId of tagsToSend) {
+        // 查找标签在availableTags中的位置
+        const tagIndex = availableTags.value.findIndex(tag => tag.value === tagId)
+        if (tagIndex >= 0) {
+          // 已有标签包含id和name
+          const tag = availableTags.value[tagIndex]
+          tagList.push({
+            id: tag.value,
+            name: tag.label
+          })
+        } else {
+          tagList.push({
+            id: null,
+            name: tagId
+          })
+        }
+      }
+      article.tagList = tagList
+
+      const articleData = {
+        id: article.id,
+        title: article.title,
+        content: article.content,
+        summary: article.summary,
+        coverImage: article.coverImage,
+        categoryId: article.categoryId,
+        articleStatus: article.articleStatus,
+        original: article.original ? 1 : 0,
+        visible: article.visible ? 1 : 0,
+        top: article.top ? 1 : 0,
+        allowForward: article.allowForward ? 1 : 0,
+        publishTime: article.publishTime,
+        tagList: article.tagList
+      }
+      console.log("最终发送到后端的数据:", articleData)
+      if (articleId) {
+        // 更新现有文章
+        response = await articleApi.updateArticle(articleId, articleData)
+      } else {
+        // 创建新文章
+        response = await articleApi.createArticle(articleData)
+      }
+
+      if (response.code !== 200) {
+        ElMessage.error(response.message)
+        return
+      }
+
+      // 显示成功消息
+      if (articleId) {
+        ElMessage.success('文章更新成功')
+      } else {
+        ElMessage.success('文章发布成功')
+      }
+
+      shouldSaveDraftOnUnmount.value = false
+      // 清除草稿缓存
+      localStorage.removeItem('article-draft-content')
+      localStorage.removeItem('article-draft')
+
+      goToHome()
+    } catch (error) {
+      console.error("发布文章失败:", error)
+      ElMessage.error(error.message || '服务器异�? 请重�?')
+    }
   }
-}
 
 // 切换全屏
 const toggleFullscreen = () => {

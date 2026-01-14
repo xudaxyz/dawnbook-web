@@ -81,10 +81,10 @@
       />
     </div>
 
-    <!-- 右侧边栏：热门文章和标签云-->
+    <!-- 右侧边栏：最新文章和标签云-->
     <template #right-sidebar>
-      <HotArticles
-          :articles="hotArticles"
+      <LatestArticles
+          :articles="latestArticles"
           :limit="10"
           @article-click="handleArticleClick"
       />
@@ -104,7 +104,7 @@ import {useRoute} from 'vue-router';
 import MainLayout from '../../components/layout/MainLayout.vue';
 import CategoryList from '../../components/article/CategoryList.vue';
 import ArticleList from '../../components/article/ArticleList.vue';
-import HotArticles from '../../components/article/HotArticles.vue';
+import LatestArticles from '../../components/article/LatestArticles.vue';
 import TagCloud from '../../components/article/TagCloud.vue';
 import {ElMessage} from "element-plus";
 import {articleApi, indexApi} from '@/api/index.js';
@@ -120,7 +120,7 @@ const categories = ref([]);
 const tags = ref([]);
 const articles = ref([]);
 const bannerArticles = ref([]);
-const hotArticles = ref([]);
+const latestArticles = ref([]);
 const loading = ref(false);
 const currentCategory = ref(0);
 const currentPage = ref(1);
@@ -225,9 +225,9 @@ const loadData = async () => {
     }
 
     // 获取热门文章
-    const hotArticlesResult = await articleApi.getHotArticles();
-    if (hotArticlesResult.code === 200) {
-      hotArticles.value = hotArticlesResult.data;
+    const result = await articleApi.getLatestArticles( 5);
+    if (result.code === 200) {
+      latestArticles.value = result.data;
     }
   } catch (error) {
     console.log(error);
@@ -486,7 +486,7 @@ onMounted(() => {
 }
 
 
-.hot-articles h3, .tag-cloud h3, .section-title {
+.latest-articles h3, .tag-cloud h3, .section-title {
   margin-top: 0;
   margin-bottom: 16px;
   font-size: 18px;
@@ -540,24 +540,24 @@ onMounted(() => {
   font-weight: 700;
 }
 
-.hot-articles ul {
+.latest-articles ul {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
-.hot-articles li {
+.latest-articles li {
   margin-bottom: 12px;
 }
 
-.hot-articles a {
+.latest-articles a {
   color: #666;
   text-decoration: none;
   transition: color 0.3s;
   font-size: 14px;
 }
 
-.hot-articles a:hover {
+.latest-articles a:hover {
   color: #1890ff;
 }
 

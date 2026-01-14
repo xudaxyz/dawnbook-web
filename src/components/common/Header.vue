@@ -18,15 +18,9 @@
             </router-link>
           </li>
           <li>
-            <router-link to="/index"
+            <router-link to="/hot-articles"
                          :class="{ active: activeNav === 'hot' }">
               热门
-            </router-link>
-          </li>
-          <li>
-            <router-link to="/index"
-                         :class="{ active: activeNav === 'feature' }">
-              专栏
             </router-link>
           </li>
         </ul>
@@ -135,7 +129,7 @@
               </router-link>
             </li>
             <li>
-              <router-link to="/index?type=hot"
+              <router-link to="/hot-articles"
                            @click="showMobileMenu = false"
                            :class="{ active: activeNav === 'hot' }">
                 热门
@@ -212,13 +206,9 @@ const themeStore = useThemeStore()
 
 // 计算当前激活的导航栏
 const activeNav = computed(() => {
-  if (route.query.type === 'hot') {
+  if (route.path === '/hot-articles') {
     return 'hot'
-  }
-  if (route.query.type === 'feature') {
-    return 'feature'
-  }
-  if (route.query.type === 'recommend') {
+  } else if(route.path === '/recommend') {
     return 'recommend'
   }
   return 'recommend'
