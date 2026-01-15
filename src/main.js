@@ -56,6 +56,11 @@ import {
     faHome,
     faBook,
     faFire,
+    faBookmark,
+    faDownload,
+    faLightbulb,
+    faChartBar,
+    faSyncAlt,
     faBolt,
     faEye,
     faFileLines,
@@ -185,6 +190,11 @@ library.add(
   // 常规图标
   farThumbsUp,
   farFile,
+  faBookmark,
+  faDownload,
+  faLightbulb,
+  faChartBar,
+  faSyncAlt,
   farStar
 )
 
