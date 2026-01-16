@@ -10,6 +10,7 @@ import frontArticleCollectionApi from './services/front/article-collection.js';
 import frontArticleShareApi from './services/front/article-share.js';
 import frontAuthApi from './services/front/auth.js';
 import frontIndexApi from './services/front/index.js';
+import frontArticleReportApi from './services/front/article-report.js';
 
 // 导入后台API
 import adminArticleApi from './services/admin/admin-article.js';
@@ -48,6 +49,7 @@ const commentApi = {
 const notificationApi = frontNotificationApi;
 const articleLikeApi = frontArticleLikeApi;
 const articleCollectionApi = frontArticleCollectionApi;
+const articleReportApi = frontArticleReportApi;
 const articleShareApi = frontArticleShareApi;
 const authApi = {
     ...frontAuthApi,
@@ -76,7 +78,8 @@ export {
     tagApi,
     userApi,
     articleCollectionApi,
-    articleShareApi
+    articleShareApi,
+    articleReportApi
 };
 
 // 默认导出所有API
@@ -93,5 +96,6 @@ export default {
     fileApi,
     notificationApi,
     tagApi,
-    userApi
+    userApi,
+    articleReportApi
 };

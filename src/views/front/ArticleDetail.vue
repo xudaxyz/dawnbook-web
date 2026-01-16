@@ -265,7 +265,7 @@ import Header from '../../components/common/Header.vue'
 import Footer from '../../components/common/Footer.vue'
 import Comments from '../../components/article/Comments.vue'
 import {useAuthStore} from '@/stores/auth.js'
-import {articleApi, userApi, articleLikeApi, articleCollectionApi, articleShareApi} from '@/api/index.js'
+import {articleApi, userApi, articleLikeApi, articleCollectionApi, articleShareApi, articleReportApi} from '@/api/index.js'
 import {formatDate} from "@/utils/date/index.js";
 
 // 动态导入Vditor, 优化首屏加载速度
@@ -528,13 +528,13 @@ const handleShare = async () => {
 
 // 举报文章
 const showReportDialog = ref(false)
-const reportReason = ref(null)
+const reportReason = ref('')
 const reportDescription = ref('')
 const reportReasons = [
-  {value: 0, label: '违规内容'},
-  {value: 1, label: '广告垃圾'},
-  {value: 2, label: '政治敏感'},
-  {value: 3, label: '其他'}
+  {value: '0', label: '违规内容'},
+  {value: '1', label: '广告垃圾'},
+  {value: '2', label: '政治敏感'},
+  {value: '3', label: '其他'}
 ]
 
 // 打开举报对话框
@@ -542,7 +542,7 @@ const handleReport = () => {
   if (!authStore.ensureLoggedIn()) {
     return
   }
-  reportReason.value = null
+  reportReason.value = ''
   reportDescription.value = ''
   showReportDialog.value = true
 }
@@ -555,9 +555,9 @@ const submitReport = async () => {
   }
 
   try {
-    const result = await articleApi.submitReport(
+    const result = await articleReportApi.submitReport(
         articleId.value,
-        reportReason.value,
+        parseInt(reportReason.value),
         reportDescription.value
     )
 
@@ -790,6 +790,16 @@ watchEffect(async () => {
   align-items: center;
   gap: 6px;
   color: #606266;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.stat-item:hover {
+  color: var(--el-color-primary);
+}
+
+.stat-item:hover .icon-with-margin {
+  color: var(--el-color-primary);
 }
 
 .icon {
@@ -1215,5 +1225,28 @@ watchEffect(async () => {
   .meta-right > * {
     margin-left: 8px;
   }
+}
+/* 举报对话框样式优化 */
+:deep(.el-dialog__body) {
+  padding: 20px;
+}
+
+:deep(.el-form-item) {
+  margin-bottom: 20px;
+}
+
+:deep(.el-form-item__label) {
+  width: 80px;
+  text-align: right;
+}
+
+:deep(.el-select),
+:deep(.el-input) {
+  width: 100%;
+}
+
+:deep(.el-dialog__footer) {
+  padding: 15px 20px;
+  border-top: 1px solid #ebeef5;
 }
 </style>

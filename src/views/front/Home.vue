@@ -107,7 +107,7 @@ import ArticleList from '../../components/article/ArticleList.vue';
 import LatestArticles from '../../components/article/LatestArticles.vue';
 import TagCloud from '../../components/article/TagCloud.vue';
 import {ElMessage} from "element-plus";
-import {indexApi} from '@/api/index.js';
+import {indexApi, articleApi} from '@/api/index.js';
 import config from '../../config/index.js';
 import router from "@/router/index.js";
 import {formatDate} from "@/utils/date/index.js";
@@ -385,6 +385,7 @@ const handleSearch = async (keyword) => {
     currentPage.value = 1;
   } catch (error) {
     ElMessage.error('搜索文章失败, 请稍后再试');
+    console.log(error, '搜索文章失败, 请稍后再试');
   } finally {
     loading.value = false;
   }
@@ -405,8 +406,6 @@ watch(() => route.query.search, (newSearch) => {
     loadData();
   }
 });
-
-
 
 // 组件挂载时加载数据
 onMounted(() => {
