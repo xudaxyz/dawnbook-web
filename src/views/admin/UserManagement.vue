@@ -354,7 +354,6 @@ const handleResetPassword = async (row) => {
 
     const response = await userApi.resetUserPassword(row.id)
     ElMessage.success(response.message || "密码重置成功")
-    console.log('新密码:', response.data)
   } catch (error) {
     if (error === 'cancel') return
     ElMessage.error('重置密码失败: ' + (error.response?.data?.message || error.message))

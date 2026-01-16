@@ -144,7 +144,7 @@
           <!-- 文章发布趋势图 -->
           <div class="chart-card">
             <h2 class="chart-title">
-              <font-awesome-icon :icon="['fas', 'calendar-alt']"></font-awesome-icon>
+              <font-awesome-icon :icon="['fas', 'chart-line']"></font-awesome-icon>
               文章发布趋势
             </h2>
             <div class="chart-container">
@@ -395,7 +395,6 @@ const fetchStats = async () => {
     
     // 调用后端API获取统计数据
     const response = await articleApi.getUserArticleStats(authStore.userInfo.id, selectedDays.value)
-    console.log(response)
     if (response.code === 200 && response.data) {
       const statsData = response.data
       
@@ -1051,12 +1050,12 @@ onBeforeUnmount(() => {
 /* 图表区域 */
 .charts-section {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
   gap: 32px;
   margin-bottom: 48px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 768px) {
   .charts-section {
     grid-template-columns: 1fr;
   }
@@ -1086,8 +1085,20 @@ onBeforeUnmount(() => {
 }
 
 .chart-container {
-  height: 320px;
+  height: 250px;
   position: relative;
+}
+
+@media (max-width: 768px) {
+  .chart-container {
+    height: 230px;
+  }
+}
+
+@media (max-width: 480px) {
+  .chart-container {
+    height: 200px;
+  }
 }
 
 /* 热门文章区域 */

@@ -3,7 +3,6 @@ import {request} from '../../core/request';
 
 // 基础URL
 const ADMIN_BASE_URL = '/admin/user';
-const BASE_URL = '/user';
 
 /**
  * 管理员获取用户列表

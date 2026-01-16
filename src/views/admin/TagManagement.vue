@@ -290,9 +290,7 @@ const handlePermanentDelete = (id) => {
 const handleStatusChange = async (row) => {
   try {
     // 调用后端API更新标签状态
-    console.log(row)
     const response = await tagApi.updateTagStatus(row.id, row.status)
-    console.log(response)
     if (response.code === 200) {
       ElMessage.success(row.status === 1 ? '标签已启用' : '标签已禁用')
     } else {

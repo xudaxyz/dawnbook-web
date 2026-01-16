@@ -233,7 +233,6 @@ const loadData = async () => {
       latestArticles.value = result.data;
     }
   } catch (error) {
-    console.log(error);
   } finally {
     loading.value = false;
   }
@@ -378,7 +377,6 @@ const handleSearch = async (keyword) => {
       keyword: keyword,
       statusList: [1, 2] // 1: 待审核, 2: 已发布
     });
-    console.log("handleSearchResult", result);
     if (result.code !== 200) {
       ElMessage.warning(result.message)
     }

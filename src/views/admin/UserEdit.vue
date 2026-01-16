@@ -272,8 +272,6 @@ const handleSubmit = async () => {
       } catch (error) {
         ElMessage.error('保存失败: ' + (error.response?.data?.message || error.message))
       }
-    } else {
-      console.log('表单验证失败:', fields)
     }
   })
 }

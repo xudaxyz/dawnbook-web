@@ -490,7 +490,6 @@ const loadArticles = async () => {
       keyword: '',
       isRecycled: false
     })
-    console.log(response)
     if (response.code === 200) {
       articles.value = response.data.record || []
       articlesTotal.value = articles.value.length

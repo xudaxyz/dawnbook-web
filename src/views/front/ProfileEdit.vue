@@ -317,17 +317,14 @@ const goBack = () => {
 
 // 处理图片加载完成
 const handleImageLoaded = () => {
-  console.log('Image loaded in editor');
 }
 
 // 处理裁剪框变化
 const handleCropChanged = (cropData) => {
-  console.log('Crop changed:', cropData);
 }
 
 // 处理图片加载错误
 const handleImageError = (error) => {
-  console.error('图片加载失败:', error);
   ElMessage.error('图片加载失败，请重试');
   showImageEditor.value = false;
 }
@@ -362,7 +359,6 @@ const confirmImageEdit = async () => {
       await uploadAvatarFile(formData);
     }
   } catch (error) {
-    console.error('Image processing error:', error);
     ElMessage.error('图片处理失败');
   }
 }
@@ -395,7 +391,6 @@ const uploadAvatarFile = async (formData) => {
       ElMessage.error(response.message || '头像更新失败');
     }
   } catch (error) {
-    console.error('Avatar upload error:', error);
     ElMessage.error('头像上传失败');
   }
 }

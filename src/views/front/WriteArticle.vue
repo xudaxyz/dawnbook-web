@@ -289,7 +289,7 @@ const article = reactive({
   content: '',
   summary: '',
   coverImage: '',
-  articleStatus: 1, // 0-DRAFT:草稿, 1-PUBLISHED:已发布 2-OFFLINE:已下架
+  status: 1, // 0-DRAFT:草稿, 1-PUBLISHED:已发布 2-OFFLINE:已下架
   original: 1, // 是否原创(0:否 1:是)
   visible: 1, // 可见性(0:私有, 1:公开)
   top: 0, // 是否置顶(0:不置顶 1:置顶)
@@ -441,7 +441,6 @@ const removeCoverImg = async () => {
   // 如果有封面图URL, 删除服务器上的文件
   if (article.coverImage) {
     try {
-      console.log("article.coverImage", article.coverImage)
       const result = await fileApi.deleteFile(article.coverImage)
       if (result.code === 200) {
         article.coverImage = result.data
@@ -554,29 +553,8 @@ const loadArticleData = async (id) => {
   }
 }
 
-// 保存草稿
-const saveDraft = () => {
-  // 从编辑器获取最新内容
-  if (vditorInstance) {
-    article.content = vditorInstance.getValue()
-  }
-
-  article.articleStatus = 0 // 设置文章状态为草稿
-
-  // 保存到localStorage
-  localStorage.setItem('article-draft', JSON.stringify(article))
-  localStorage.setItem('article-draft-content', article.content)
-
-  // 显示成功消息
-  if (isEditMode.value) {
-    ElMessage.success('文章草稿已保存')
-  } else {
-    ElMessage.success('草稿保存成功')
-  }
-
-}
-
-const publishArticle = async () => {
+// 提交文章（发布或保存草稿）
+const submitArticle = async (status) => {
   if (!authStore.ensureLoggedIn()) {
     return
   }
@@ -595,7 +573,7 @@ const publishArticle = async () => {
     return
   }
 
-  article.articleStatus = 1 // 设置文章状态为已发布
+  article.status = status // 设置文章状态
   try {
     // 检查是否需要上传封面图
     // 只有当有封面文件但还没有上传成功时才需要上传
@@ -651,7 +629,7 @@ const publishArticle = async () => {
       summary: article.summary,
       coverImage: article.coverImage === 'null' ? null : article.coverImage,
       categoryId: article.categoryId,
-      articleStatus: article.articleStatus,
+      status: article.status,
       original: article.original,
       visible: article.visible,
       top: article.top,
@@ -659,17 +637,11 @@ const publishArticle = async () => {
       publishTime: article.publishTime,
       tagList: article.tagList
     }
-    console.log("send data", articleData)
-    console.log("coverImage type:", typeof article.coverImage)
-    console.log("coverImage value:", article.coverImage)
-    console.log("coverImage is null:", article.coverImage === null)
-    console.log("coverImage is 'null':", article.coverImage === 'null')
     if (articleId) {
       // 更新现有文章
       response = await articleApi.updateArticle(articleId, articleData)
     } else {
       // 创建新文章
-
       response = await articleApi.createArticle(articleData)
     }
 
@@ -680,20 +652,38 @@ const publishArticle = async () => {
 
     // 显示成功消息
     if (articleId) {
-      ElMessage.success('文章更新成功')
+      if (status === 1) {
+        ElMessage.success('文章更新成功')
+      } else if (status === 0) {
+        ElMessage.success('文章草稿已保存')
+      }
     } else {
-      ElMessage.success('文章发布成功')
+      if (status === 1) {
+        ElMessage.success('文章发布成功')
+      } else if (status === 0) {
+        ElMessage.success('草稿保存成功')
+      }
     }
 
+    // 无论是发布还是保存草稿，都清除草稿缓存并返回首页
     shouldSaveDraftOnUnmount.value = false
     // 清除草稿缓存
     localStorage.removeItem('article-draft-content')
     localStorage.removeItem('article-draft')
-
     goToHome()
   } catch (error) {
     ElMessage.error(error.message || '服务器异常 请重试')
   }
+}
+
+// 保存草稿
+const saveDraft = () => {
+  submitArticle(0) // 0: 草稿状态
+}
+
+// 发布文章
+const publishArticle = () => {
+  submitArticle(1) // 1: 已发布状态
 }
 
 // 切换全屏
@@ -753,7 +743,7 @@ onMounted(async () => {
       content: '',
       summary: '',
       coverImage: '',
-      articleStatus: 1,
+      status: 1,
       original: 1,
       visible: 1,
       top: 1,

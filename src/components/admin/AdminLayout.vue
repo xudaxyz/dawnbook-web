@@ -247,10 +247,9 @@ const handleLogout = async () => {
 
 .admin-content {
   flex: 1;
-  padding: 20px 10px;
+  padding: 20px 20px;
   overflow-y: auto;
   background-color: #f0f2f5;
   box-sizing: border-box;
-  overflow-x: hidden;
 }
 </style>

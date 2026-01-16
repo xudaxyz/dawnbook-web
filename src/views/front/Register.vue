@@ -292,7 +292,6 @@ const refreshCaptcha = async () => {
       ElMessage.error(response.message || '获取验证码失败, 请重试');
     }
   } catch (error) {
-    console.log("error", error)
     ElMessage.error('获取验证码失败, 请重试');
     // 重置验证码ID
     captchaId.value = '';

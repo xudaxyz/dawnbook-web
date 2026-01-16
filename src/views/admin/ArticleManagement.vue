@@ -284,7 +284,6 @@ const getArticles = async () => {
     })
 
     const response = await articleApi.getArticleListByAdmin(params)
-    console.log("response", response)
     articles.value = response.data.record || []
     pagination.total = response.data.total || 0
   } catch (error) {
@@ -451,12 +450,17 @@ getArticles()
 }
 
 .article-title {
-  display: flex;
+  display: block;
   align-items: center;
   cursor: pointer;
   color: #303133;
   text-decoration: none;
   transition: color 0.2s ease;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+  max-width: 100%;
 }
 
 .article-title:hover {

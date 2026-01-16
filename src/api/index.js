@@ -18,6 +18,7 @@ import adminTagApi from './services/admin/admin-tag.js';
 import adminUserApi from './services/admin/admin-user.js';
 import adminAuthApi from './services/admin/admin-auth.js';
 import adminCommentApi from './services/admin/admin-comment.js';
+import adminDashboardApi from './services/admin/admin-dashboard.js';
 
 // 导入通用API
 import commonAuthApi from './services/common/auth.js';
@@ -55,6 +56,11 @@ const authApi = {
 };
 const indexApi = frontIndexApi;
 
+// 后台仪表盘API
+const dashboardApi = {
+    ...adminDashboardApi
+};
+
 const fileApi = commonFileApi;
 
 export {
@@ -64,6 +70,7 @@ export {
     authApi,
     categoryApi,
     commentApi,
+    dashboardApi,
     fileApi,
     notificationApi,
     tagApi,
@@ -82,6 +89,7 @@ export default {
     authApi,
     categoryApi,
     commentApi,
+    dashboardApi,
     fileApi,
     notificationApi,
     tagApi,

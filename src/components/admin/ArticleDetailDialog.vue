@@ -153,7 +153,6 @@ const loadArticleDetail = async (id) => {
   loading.value = true
   try {
     const response = await articleApi.getArticleDetail(id)
-    console.log(response)
     article.value = response.data
   } catch (error) {
     ElMessage.error(error.message || '获取文章详情失败')

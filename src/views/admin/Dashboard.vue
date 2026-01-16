@@ -58,15 +58,15 @@
       <el-card shadow="hover" class="stat-card">
         <div class="stat-content">
           <div class="stat-info">
-            <p class="stat-label">总访问量</p>
-            <h3 class="stat-value">{{ stats.visitCount }}</h3>
+            <p class="stat-label">总点赞量</p>
+            <h3 class="stat-value">{{ stats.likeCount }}</h3>
             <p class="stat-change">
               <font-awesome-icon :icon="['fas', 'arrow-down']" class="text-danger"/>
-              <span class="change-value negative">{{ stats.visitGrowth }}%</span>
+              <span class="change-value negative">{{ stats.likeGrowth }}%</span>
               <span class="change-label">较昨天</span>
             </p>
           </div>
-          <div class="stat-icon visit-icon">
+          <div class="stat-icon like-icon">
             <font-awesome-icon :icon="['fas', 'eye']"/>
           </div>
         </div>
@@ -84,11 +84,15 @@
           </div>
         </template>
         <el-table :data="latestArticles" stripe style="width: 100%">
-          <el-table-column prop="title" label="标题" min-width="200"/>
-          <el-table-column prop="username" label="作者" width="120"/>
-          <el-table-column prop="createTime" label="发布时间" width="180">
+          <el-table-column prop="title" label="标题" min-width="200">
             <template #default="scope">
-              {{ formatDate(scope.row.createTime) }}
+              <div class="truncate-text">{{ scope.row.title }}</div>
+            </template>
+          </el-table-column>
+          <el-table-column prop="username" label="作者" width="120"/>
+          <el-table-column prop="publishTime" label="发布时间" width="180">
+            <template #default="scope">
+              {{ formatDate(scope.row.publishTime) }}
             </template>
           </el-table-column>
           <el-table-column prop="status" label="状态" width="100">
@@ -98,7 +102,7 @@
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="views" label="浏览量" width="100"/>
+          <el-table-column prop="viewCount" label="浏览量" width="100"/>
         </el-table>
       </el-card>
 
@@ -112,20 +116,21 @@
         </template>
         <el-table :data="latestUsers" stripe style="width: 100%">
           <el-table-column prop="username" label="用户名" width="150"/>
-          <el-table-column prop="email" label="邮箱" min-width="200"/>
-          <el-table-column prop="createTime" label="注册时间" width="180">
+          <el-table-column prop="nickname" label="用户昵称" width="150"/>
+          <el-table-column prop="email" label="邮箱" min-width="180"/>
+          <el-table-column prop="createTime" label="注册时间" width="150">
             <template #default="scope">
               {{ formatDate(scope.row.createTime) }}
             </template>
           </el-table-column>
-          <el-table-column prop="role" label="角色" width="120">
+          <el-table-column prop="role" label="角色" width="80">
             <template #default="scope">
               <el-tag :type="scope.row.role === 'ADMIN' ? 'primary' : 'info'">
                 {{ scope.row.role === 'ADMIN' ? '管理员' : '普通用户' }}
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column prop="status" label="状态" width="100">
+          <el-table-column prop="status" label="状态" width="70">
             <template #default="scope">
               <el-tag :type="scope.row.status === 1 ? 'success' : 'danger'">
                 {{ scope.row.status === 1 ? '启用' : '禁用' }}
@@ -142,7 +147,7 @@
 import {ref, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 
-import {articleApi, userApi} from '@/api/index.js'
+import {articleApi, dashboardApi, userApi} from '@/api/index.js'
 import {formatDate} from "@/utils/date/index.js";
 
 const router = useRouter()
@@ -155,8 +160,8 @@ const stats = ref({
   userGrowth: 0,
   commentCount: 0,
   commentGrowth: 0,
-  visitCount: 0,
-  visitGrowth: 0
+  likeCount: 0,
+  likeGrowth: 0
 })
 
 // 最新文章
@@ -167,38 +172,52 @@ const latestUsers = ref([])
 
 // 初始化数据
 const initData = async () => {
-  // 模拟统计数据, 实际项目中应该从后端获取
-  stats.value = {
-    articleCount: 128,
-    articleGrowth: 12.5,
-    userCount: 56,
-    userGrowth: 8.3,
-    commentCount: 342,
-    commentGrowth: 15.2,
-    visitCount: 2567,
-    visitGrowth: 5.8
-  }
-
-  // 获取最新文章
   try {
-    const response = await articleApi.getArticles({
-      pageNum: 1,
-      pageSize: 5
-    })
-    latestArticles.value = response.record || []
+    // 并行获取所有数据，提高性能
+    const [dashboardStats, articleList, userList] = await Promise.all([
+      // 获取仪表盘统计数据
+      dashboardApi.getDashboardStats(),
+      // 获取最新文章
+      articleApi.getArticleListByAdmin({
+        pageNum: 1,
+        pageSize: 5,
+        sortBy: 'publishTime',
+        sortOrder: 'desc'
+      }),
+      // 获取最新用户
+      userApi.getUsers({
+        pageNum: 1,
+        pageSize: 5,
+        sortBy: 'createTime',
+        sortOrder: 'desc'
+      })
+    ]);
+
+    // 处理统计数据
+    if (dashboardStats.code === 200 && dashboardStats.data) {
+      stats.value = {
+        articleCount: dashboardStats.data.articleTotalCount || 0,
+        articleGrowth: dashboardStats.data.articleGrowthRate || 0,
+        userCount: dashboardStats.data.userTotalCount || 0,
+        userGrowth: dashboardStats.data.userGrowthRate || 0,
+        commentCount: dashboardStats.data.commentTotalCount || 0,
+        commentGrowth: dashboardStats.data.commentGrowthRate || 0,
+        likeCount: dashboardStats.data.likeTotalCount || 0,
+        likeGrowth: dashboardStats.data.likeGrowthRate || 0
+      };
+    }
+
+    // 处理最新文章数据
+    if (articleList.code === 200 && articleList.data) {
+      latestArticles.value = articleList.data.record || [];
+    }
+
+    // 处理最新用户数据
+    if (userList.code === 200 && userList.data) {
+      latestUsers.value = userList.data.record || [];
+    }
   } catch (error) {
-
-  }
-
-  // 获取最新用户
-  try {
-    const response = await userApi.getUsers({
-      pageNum: 1,
-      pageSize: 5
-    })
-    latestUsers.value = response.record || []
-  } catch (error) {
-
+    console.error('获取仪表盘数据失败:', error);
   }
 }
 
@@ -220,7 +239,6 @@ onMounted(() => {
 
 <style scoped>
 .admin-dashboard {
-  width: 100%;
   padding: 0 20px;
 }
 
@@ -325,13 +343,13 @@ onMounted(() => {
   background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
 }
 
-.visit-icon {
+.like-icon {
   background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
 }
 
 .dashboard-content {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: 1fr;
   gap: 20px;
 }
 
@@ -349,5 +367,11 @@ onMounted(() => {
   margin: 0;
   font-size: 16px;
   color: #303133;
+}
+
+.truncate-text {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 </style>

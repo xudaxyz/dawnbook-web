@@ -108,15 +108,38 @@
               <font-awesome-icon :icon="['fas', 'pen-to-square']" class="btn-icon"></font-awesome-icon>
               编辑
             </el-button>
-            <el-button
-                type="danger"
-                link
-                @click="deleteArticle(article.id)"
-                class="action-btn delete-btn"
-            >
-              <font-awesome-icon :icon="['fas', 'trash']" class="btn-icon"></font-awesome-icon>
-              删除
-            </el-button>
+            <!-- 根据当前标签页显示不同的操作按钮 -->
+            <template v-if="activeTab === '回收站'">
+              <el-button
+                  type="info"
+                  link
+                  @click="restoreArticle(article.id)"
+                  class="action-btn restore-btn"
+              >
+                <font-awesome-icon :icon="['fas', 'rotate-left']" class="btn-icon"></font-awesome-icon>
+                恢复
+              </el-button>
+              <el-button
+                  type="danger"
+                  link
+                  @click="permanentlyDeleteArticle(article.id)"
+                  class="action-btn delete-btn"
+              >
+                <font-awesome-icon :icon="['fas', 'trash-can']" class="btn-icon"></font-awesome-icon>
+                彻底删除
+              </el-button>
+            </template>
+            <template v-else>
+              <el-button
+                  type="danger"
+                  link
+                  @click="deleteArticle(article.id)"
+                  class="action-btn delete-btn"
+              >
+                <font-awesome-icon :icon="['fas', 'trash']" class="btn-icon"></font-awesome-icon>
+                删除
+              </el-button>
+            </template>
           </div>
         </el-card>
       </div>

@@ -88,7 +88,7 @@
                 </div>
                 <div class="dropdown-item" @click="goToMyArticles">
                   <font-awesome-icon :icon="['fas', 'file']" size="1x"></font-awesome-icon>
-                  <span>我的文章</span>
+                  <span>我的创作</span>
                 </div>
                 <div class="dropdown-item" @click="goToNotifications">
                   <font-awesome-icon :icon="['fas', 'bell']" size="1x"></font-awesome-icon>
