@@ -30,17 +30,21 @@
           <span>标签管理</span>
         </el-menu-item>
         <el-menu-item index="/admin/comments">
-          <font-awesome-icon :icon="['fas', 'comments']"/>
-          <span>评论管理</span>
-        </el-menu-item>
-        <el-menu-item index="/admin/users">
-          <font-awesome-icon :icon="['fas', 'users']"/>
-          <span>用户管理</span>
-        </el-menu-item>
-        <el-menu-item index="/admin/settings">
-          <font-awesome-icon :icon="['fas', 'gear']"/>
-          <span>系统设置</span>
-        </el-menu-item>
+             <font-awesome-icon :icon="['fas', 'comments']"/>
+             <span>评论管理</span>
+           </el-menu-item>
+           <el-menu-item index="/admin/users">
+             <font-awesome-icon :icon="['fas', 'users']"/>
+             <span>用户管理</span>
+           </el-menu-item>
+           <el-menu-item index="/admin/report">
+             <font-awesome-icon :icon="['fas', 'flag']"/>
+             <span>举报管理</span>
+           </el-menu-item>
+           <el-menu-item index="/admin/settings">
+             <font-awesome-icon :icon="['fas', 'gear']"/>
+             <span>系统设置</span>
+           </el-menu-item>
       </el-menu>
     </div>
     <div class="admin-main">

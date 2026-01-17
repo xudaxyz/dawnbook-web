@@ -28,7 +28,7 @@
 
               <!-- 基本信息 -->
               <div class="basic-info">
-                <h1 class="username">{{ userInfo.nickname || userInfo.username || '用户' }}</h1>
+                <h1 class="username">{{ userInfo.nickname|| '用户' }}</h1>
 
                 <!-- 性别和个人简介-->
                 <div class="bio-gender">
@@ -706,7 +706,7 @@ onMounted(async () => {
 .profile-layout :deep(.main-content) {
   grid-template-columns: 1fr !important;
   gap: 0 !important;
-  background-color: #f5f7fa;
+  background-color: var(--background-color);
 }
 
 .profile-container {
@@ -724,9 +724,9 @@ onMounted(async () => {
 .profile-card {
   border: none;
   border-radius: 12px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: var(--card-background);
 }
 
 .profile-content-wrapper {
@@ -803,7 +803,7 @@ onMounted(async () => {
   margin: 0 0 12px 0;
   font-size: 26px;
   font-weight: 700;
-  color: #303133;
+  color: var(--text-color);
   letter-spacing: -0.3px;
   line-height: 1.3;
 }
@@ -833,7 +833,7 @@ onMounted(async () => {
 .user-bio {
   margin: 0;
   font-size: 15px;
-  color: #606266;
+  color: var(--text-secondary-color);
   line-height: 1.6;
   flex: 1;
   min-width: 0;
@@ -841,11 +841,11 @@ onMounted(async () => {
 }
 
 .detailed-info {
-  background-color: #fafafa;
+  background-color: var(--card-background);
   border-radius: 8px;
   padding: 20px;
   margin-top: 12px;
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--border-color);
   transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
   opacity: 0;
   max-height: 0;
@@ -860,31 +860,31 @@ onMounted(async () => {
 }
 
 .view-detail-btn {
-  border-color: #d9d9d9 !important;
-  color: #909399 !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-tertiary-color) !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
   background-color: transparent !important;
   box-shadow: none !important;
 }
 
 .view-detail-btn:hover {
-  border-color: #c0c4cc !important;
-  color: #606266 !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-secondary-color) !important;
   background-color: rgba(0, 0, 0, 0.02) !important;
   transform: translateY(-1px);
 }
 
 .toggle-btn {
-  border-color: #d9d9d9 !important;
-  color: #909399 !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-tertiary-color) !important;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
   background-color: transparent !important;
   box-shadow: none !important;
 }
 
 .toggle-btn:hover {
-  border-color: #c0c4cc !important;
-  color: #606266 !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-secondary-color) !important;
   background-color: rgba(0, 0, 0, 0.02) !important;
   transform: translateY(-1px);
 }
@@ -902,13 +902,13 @@ onMounted(async () => {
 }
 
 .info-label {
-  color: #909399;
+  color: var(--text-tertiary-color);
   font-weight: 500;
   min-width: 70px;
 }
 
 .info-value {
-  color: #303133;
+  color: var(--text-color);
   font-weight: 400;
 }
 
@@ -927,16 +927,17 @@ onMounted(async () => {
   padding: 8px 20px;
   font-size: 14px;
   font-weight: 500;
-  background-color: #667eea;
+  background-color: var(--primary-color);
   border: none;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+  box-shadow: var(--shadow-sm);
 }
 
 .edit-btn:hover {
-  background-color: #5c6bc0;
+  background-color: var(--primary-color);
+  opacity: 0.9;
   transform: translateY(-1px);
-  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+  box-shadow: var(--shadow-md);
 }
 
 .user-stats {
@@ -944,8 +945,8 @@ onMounted(async () => {
   gap: 40px;
   align-items: center;
   padding: 20px 30px;
-  border-top: 1px solid #ebeef5;
-  background-color: #fafafa;
+  border-top: 1px solid var(--border-color);
+  background-color: var(--card-background);
 }
 
 .stat-item {
@@ -958,19 +959,19 @@ onMounted(async () => {
 }
 
 .stat-item:hover {
-  color: #667eea;
+  color: var(--primary-color);
 }
 
 .stat-value {
   font-size: 22px;
   font-weight: 700;
-  color: #303133;
+  color: var(--text-color);
   margin-bottom: 6px;
 }
 
 .stat-label {
   font-size: 14px;
-  color: #909399;
+  color: var(--text-tertiary-color);
   font-weight: 400;
 }
 
@@ -981,47 +982,56 @@ onMounted(async () => {
 .profile-tabs :deep(.el-tabs) {
   --el-tabs-header-height: 56px;
   --el-tabs-header-padding: 0;
+  --el-tabs-border-color: transparent;
+  --el-tabs-header-bottom-border-color: var(--border-color);
+  --el-tabs-item-color: var(--text-secondary-color);
+  --el-tabs-item-hover-color: var(--primary-color);
+  --el-tabs-item-active-color: var(--primary-color);
+  --el-tabs-active-bar-color: var(--primary-color);
+  background-color: var(--card-background);
+  border-radius: var(--border-radius-md);
+  box-shadow: var(--shadow-md);
 }
 
 .profile-tabs :deep(.el-tabs__nav-wrap) {
-  margin-bottom: 20px;
-  background-color: #ffffff;
+  margin-bottom: 0;
+  background-color: transparent;
   padding: 0 30px;
-  border-radius: 8px 8px 0 0;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  border-radius: var(--border-radius-md) var(--border-radius-md) 0 0;
+  box-shadow: none;
 }
 
 .profile-tabs :deep(.el-tabs__content) {
-  background-color: #ffffff;
-  border-radius: 0 0 8px 8px;
+  background-color: transparent;
+  border-radius: 0 0 var(--border-radius-md) var(--border-radius-md);
   padding: 30px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: none;
   min-height: 300px;
 }
 
 .profile-tabs :deep(.el-tabs__nav) {
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .profile-tabs :deep(.el-tabs__item) {
   font-size: 15px;
   font-weight: 500;
-  color: #606266;
+  color: var(--text-secondary-color);
   padding: 12px 24px;
   transition: all 0.2s ease;
 }
 
 .profile-tabs :deep(.el-tabs__item:hover) {
-  color: #667eea;
+  color: var(--primary-color);
 }
 
 .profile-tabs :deep(.el-tabs__item.is-active) {
-  color: #667eea;
+  color: var(--primary-color);
   font-weight: 600;
 }
 
 .profile-tabs :deep(.el-tabs__active-bar) {
-  background-color: #667eea;
+  background-color: var(--primary-color);
   height: 3px;
   border-radius: 2px;
   transition: all 0.3s ease;
@@ -1041,18 +1051,18 @@ onMounted(async () => {
 
 .article-item,
 .collection-item {
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--border-color);
   border-radius: 8px;
   overflow: hidden;
   transition: all 0.3s ease;
-  background-color: #ffffff;
+  background-color: var(--card-background);
 }
 
 .article-item:hover,
 .collection-item:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-  border-color: #e0e6ed;
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-color);
 }
 
 .article-header,
@@ -1064,7 +1074,7 @@ onMounted(async () => {
 .collection-title {
   font-size: 18px;
   font-weight: 600;
-  color: #303133;
+  color: var(--text-color);
   margin: 0;
   line-height: 1.5;
   transition: color 0.3s ease;
@@ -1073,7 +1083,7 @@ onMounted(async () => {
 
 .article-title:hover,
 .collection-title:hover {
-  color: #667eea;
+  color: var(--primary-color);
 }
 
 .article-status {
@@ -1111,7 +1121,7 @@ onMounted(async () => {
   align-items: center;
   gap: 24px;
   margin-bottom: 12px;
-  color: #909399;
+  color: var(--text-tertiary-color);
   font-size: 13px;
   flex-wrap: wrap;
 }
@@ -1124,22 +1134,22 @@ onMounted(async () => {
 }
 
 .meta-item:hover {
-  color: #667eea;
+  color: var(--primary-color);
 }
 
 .meta-icon {
   font-size: 12px;
-  color: #c0c4cc;
+  color: var(--text-tertiary-color);
   transition: color 0.2s ease;
 }
 
 .meta-item:hover .meta-icon {
-  color: #667eea;
+  color: var(--primary-color);
 }
 
 .article-summary,
 .collection-summary {
-  color: #606266;
+  color: var(--text-secondary-color);
   font-size: 14px;
   line-height: 1.6;
   margin-bottom: 16px;
@@ -1159,7 +1169,7 @@ onMounted(async () => {
   gap: 16px;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #f5f7fa;
+  border-top: 1px solid var(--border-color);
 }
 
 .security-section {
@@ -1167,10 +1177,10 @@ onMounted(async () => {
 }
 
 .security-container {
-  background-color: #ffffff;
+  background-color: var(--card-background);
   border-radius: 8px;
   padding: 24px 30px;
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--border-color);
 }
 
 .security-item {
@@ -1198,13 +1208,13 @@ onMounted(async () => {
   margin: 0;
   font-size: 15px;
   font-weight: 500;
-  color: #303133;
+  color: var(--text-color);
 }
 
 .item-desc {
   margin: 0;
   font-size: 13px;
-  color: #909399;
+  color: var(--text-tertiary-color);
   line-height: 1.5;
 }
 
@@ -1216,12 +1226,12 @@ onMounted(async () => {
 
 .item-status {
   font-size: 14px;
-  color: #909399;
+  color: var(--text-tertiary-color);
 }
 
 .security-divider {
   height: 1px;
-  background-color: #ebeef5;
+  background-color: var(--border-color);
   margin: 0 -12px;
 }
 
@@ -1229,10 +1239,10 @@ onMounted(async () => {
 .empty-collections {
   text-align: center;
   padding: 60px 0;
-  color: #909399;
-  background-color: #fafafa;
+  color: var(--text-tertiary-color);
+  background-color: var(--card-background);
   border-radius: 8px;
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--border-color);
 }
 
 :deep(.el-button--primary) {
@@ -1431,7 +1441,7 @@ onMounted(async () => {
   display: flex;
   justify-content: center;
   padding: 16px 0;
-  border-top: 1px solid #f0f0f0;
+  border-top: 1px solid var(--border-color);
 }
 
 .profile-tabs :deep(.el-pagination) {

@@ -30,8 +30,13 @@
               :class="{ 'read': notification.isRead }"
           >
             <div class="notification-content">
-              <div class="notification-time">{{ formatRelativeTime(notification.createTime) }}</div>
-              <div class="notification-text">{{ notification.content }}</div>
+              <div class="notification-header">
+                <span class="notification-type">{{ getNotificationType(notification.messageType) }}</span>
+                <div class="notification-time">{{ formatRelativeTime(notification.createTime) }}</div>
+              </div>
+              <div class="notification-text">
+                {{notification.content}}
+              </div>
             </div>
             <div class="notification-actions">
               <el-button
@@ -83,9 +88,12 @@
 <script setup>
 import {ref, onMounted} from 'vue'
 import {ElMessage} from 'element-plus'
+import {useRouter} from 'vue-router'
 import MainLayout from '../../components/layout/MainLayout.vue'
-import {notificationApi} from '../../api/index.js'
-import {formatRelativeTime} from '../../utils/date/index.js'
+import {notificationApi} from '@/api/index.js'
+import {formatRelativeTime} from '@/utils/date/index.js'
+
+const router = useRouter()
 
 // 通知列表数据
 const notifications = ref([])
@@ -111,6 +119,28 @@ const loadNotifications = async () => {
   } finally {
     loading.value = false
   }
+}
+
+// 根据messageType获取通知类型名称
+const getNotificationType = (messageType) => {
+  const typeMap = {
+    1: '系统通知',
+    2: '系统通知', // 点赞通知
+    3: '系统通知', // 评论通知
+    4: '系统通知', // 关注通知
+    5: '系统通知' // 收藏通知
+  }
+  return typeMap[messageType] || '系统通知'
+}
+
+// 跳转到文章详情页
+const goToArticle = (articleId) => {
+  router.push(`/article/${articleId}`)
+}
+
+// 跳转到用户主页
+const goToUser = (userId) => {
+  router.push(`/user/${userId}`)
 }
 
 // 标记通知为已读
@@ -199,20 +229,20 @@ onMounted(() => {
   align-items: center;
   margin-bottom: 20px;
   padding-bottom: 15px;
-  border-bottom: 2px solid #f0f0f0;
+  border-bottom: 2px solid var(--border-color);
 }
 
 .page-title {
   margin: 0;
   font-size: 24px;
   font-weight: 600;
-  color: #303133;
+  color: var(--text-color);
 }
 
 .notifications-content {
-  background-color: #ffffff;
+  background-color: var(--card-background);
   border-radius: 8px;
-  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-md);
   padding: 20px;
 }
 
@@ -227,15 +257,15 @@ onMounted(() => {
   justify-content: space-between;
   align-items: flex-start;
   padding: 16px;
-  background-color: #fafafa;
+  background-color: var(--card-background);
   border-radius: 8px;
   transition: all 0.3s ease;
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--border-color);
 }
 
 .notification-item:hover {
-  background-color: #f5f7fa;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  background-color: var(--hover-background);
+  box-shadow: var(--shadow-md);
 }
 
 .notification-item.read {
@@ -247,17 +277,33 @@ onMounted(() => {
   min-width: 0;
 }
 
+.notification-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.notification-type {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--primary-color);
+  background-color: var(--primary-light);
+  padding: 2px 8px;
+  border-radius: 12px;
+}
+
 .notification-time {
   font-size: 12px;
-  color: #909399;
-  margin-bottom: 8px;
+  color: var(--text-tertiary-color);
 }
 
 .notification-text {
   font-size: 14px;
-  color: #303133;
+  color: var(--text-color);
   line-height: 1.6;
   word-break: break-word;
+  margin-left: 10px;
 }
 
 .notification-actions {
@@ -275,6 +321,34 @@ onMounted(() => {
 .empty-state {
   text-align: center;
   padding: 40px 0;
+}
+
+/* 通知链接样式 */
+.notification-link {
+  color: var(--primary-color);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.notification-link:hover {
+  color: var(--primary-color);
+  opacity: 0.9;
+  text-decoration: underline;
+}
+
+.article-link {
+  font-weight: 500;
+}
+
+.user-link {
+  font-weight: 500;
+  color: var(--success-color);
+}
+
+.user-link:hover {
+  color: var(--success-color);
+  opacity: 0.9;
 }
 
 @media (max-width: 768px) {

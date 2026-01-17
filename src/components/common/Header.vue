@@ -48,26 +48,26 @@
       </div>
 
       <div class="user-actions">
+        <!-- 主题切换按钮 - 所有用户可见 -->
+        <el-tooltip :content="themeStore.isDarkMode ? '切换日间模式' : '切换夜间模式'" placement="bottom" effect="dark">
+          <div class="theme-toggle" @click="themeStore.toggleTheme">
+            <font-awesome-icon :icon="themeStore.isDarkMode ? ['fas', 'sun'] : ['fas', 'moon']" size="1x"></font-awesome-icon>
+          </div>
+        </el-tooltip>
+        
         <!-- 未登录状态显示登录注册按钮-->
         <template v-if="!authStore.isLoggedIn">
           <el-button type="primary" size="default" @click="handleLogin">登录</el-button>
           <el-button type="success" size="default" @click="handleRegister">注册</el-button>
         </template>
 
-        <!-- 已登录状态显示通知, 私信, 主题切换和用户头像下拉框 -->
+        <!-- 已登录状态显示通知和用户头像下拉框 -->
         <template v-else>
           <!-- 通知图标 -->
           <el-tooltip content="通知" placement="bottom" effect="dark">
             <div class="notification-icon" @click="goToNotifications">
               <font-awesome-icon :icon="['fas', 'bell']" size="1x"></font-awesome-icon>
               <span v-if="unreadCount > 0" class="unread-badge">{{ unreadCount }}</span>
-            </div>
-          </el-tooltip>
-          
-          <!-- 主题切换按钮 -->
-          <el-tooltip :content="themeStore.isDarkMode ? '切换日间模式' : '切换夜间模式'" placement="bottom" effect="dark">
-            <div class="theme-toggle" @click="themeStore.toggleTheme">
-              <font-awesome-icon :icon="themeStore.isDarkMode ? ['fas', 'sun'] : ['fas', 'moon']" size="1x"></font-awesome-icon>
             </div>
           </el-tooltip>
           
@@ -135,6 +135,15 @@
                 热门
               </router-link>
             </li>
+            
+            <!-- 移动端主题切换 - 所有用户可见 -->
+            <li @click="themeStore.toggleTheme; showMobileMenu = false">
+              <div class="mobile-user-item">
+                <font-awesome-icon :icon="themeStore.isDarkMode ? ['fas', 'sun'] : ['fas', 'moon']" class="menu-icon"/>
+                <span>{{ themeStore.isDarkMode ? '切换日间模式' : '切换夜间模式' }}</span>
+              </div>
+            </li>
+            
             <!-- 移动端未登录状态-->
             <template v-if="!authStore.isLoggedIn">
               <li>

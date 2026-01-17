@@ -16,6 +16,20 @@ export const getCurrentUserInfo = () => {
 };
 
 /**
+ * 根据用户id获取用户信息
+ * @param id 用户id
+ * @returns {Promise} 用户信息
+ */
+export const getUserInfo = (id) => {
+    return request({
+        url: `${BASE_URL}/${id}`,
+        method: 'GET'
+    });
+};
+
+
+
+/**
  * 更新用户资料
  * @param {Object} data - 用户资料数据
  * @returns {Promise} - 更新结果
@@ -170,6 +184,7 @@ export const getFollowerList = (userId, page = 1, pageSize = 10) => {
 // 用户相关API集合
 export const userApi = {
     getCurrentUserInfo,
+    getUserInfo,
     updateUserProfile,
     updatePassword,
     bindPhone,

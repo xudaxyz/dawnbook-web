@@ -35,13 +35,15 @@
         <div class="article-meta">
           <!-- 作者信息-->
           <div class="author-info">
-            <img
-                :src="article.avatar || defaultAvatar"
-                :alt="article.nickname"
-                class="author-avatar"
-                v-if="showAuthorAvatar"
-            />
-            <span class="author-name">{{ article.nickname || article.username }}</span>
+            <router-link :to="`/user/${article.userId || article.id}`" class="author-link">
+              <img
+                  :src="article.avatar || defaultAvatar"
+                  :alt="article.nickname"
+                  class="author-avatar"
+                  v-if="showAuthorAvatar"
+              />
+              <span class="author-name">{{ article.nickname || article.username }}</span>
+            </router-link>
           </div>
 
           <!-- 发布时间 -->

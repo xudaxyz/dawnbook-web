@@ -49,7 +49,7 @@
                 <!-- 作者信息栏 -->
                 <div class="article-meta">
                   <div class="meta-left">
-                    <span class="user-name">{{ article.nickname || article.username || '' }}</span>
+                    <router-link :to="`/user/${article.userId || article.id}`" class="user-name">{{ article.nickname || article.username || '' }}</router-link>
                     <el-tag size="small" type="primary">{{ article.original ? '原创' : '转载' }}</el-tag>
                     <span class="article-category">{{ article.categoryName }}</span>
                     <span class="publish-time">{{ formatDate(article.publishTime) }}</span>
@@ -129,7 +129,9 @@
               </div>
               <div class="user-details">
                 <!-- 显示用户名或昵称, 如果有昵称优先显示昵称-->
-                <h3 class="user-name">{{ article?.nickname || article?.username || '未知用户' }}</h3>
+                <h3 class="user-name">
+                  <router-link :to="`/user/${article?.userId || article?.id}`">{{ article?.nickname || article?.username || '未知用户' }}</router-link>
+                </h3>
                 <p class="user-bio">{{ article?.profile || '暂无简介' }}</p>
                 <el-button
                     type="primary"

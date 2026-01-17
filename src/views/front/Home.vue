@@ -46,7 +46,7 @@
               <h3 class="banner-title">{{ article.title }}</h3>
               <p class="banner-summary">{{ article.summary }}</p>
               <div class="banner-meta">
-                <span class="banner-author">{{ article.username }}</span>
+                <router-link :to="`/user/${article.userId || article.id}`" class="banner-author">{{ article.username }}</router-link>
                 <span class="banner-date">{{ formatDate(article.publishTime) }}</span>
                 <span class="banner-views">{{ article.viewCount }} 阅读</span>
               </div>

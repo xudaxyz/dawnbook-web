@@ -137,6 +137,15 @@ const routes = [
         }
     },
     {
+        path: '/user/:id',
+        name: 'FrontUserDetail',
+        component: () => import('../views/front/UserDetail.vue'),
+        meta: {
+            title: '用户详情 - Dawn Web博客论坛',
+            requiresAuth: false // 不需要登录
+        }
+    },
+    {
         path: '/article-stats',
         name: 'ArticleStats',
         component: () => import('../views/front/ArticleStats.vue'),
@@ -209,11 +218,17 @@ const routes = [
                 meta: {requiresAuth: true, isAdmin: true, title: '编辑用户 - Dawn Web博客论坛'}
             },
             {
-                path: 'settings',
-                name: 'SystemSettings',
-                component: () => import('../views/admin/SystemSettings.vue'),
-                meta: {requiresAuth: true, isAdmin: true, title: '系统设置 - Dawn Web博客论坛'}
-            }
+               path: 'settings',
+               name: 'SystemSettings',
+               component: () => import('../views/admin/SystemSettings.vue'),
+               meta: {requiresAuth: true, isAdmin: true, title: '系统设置 - Dawn Web博客论坛'}
+           },
+           {
+               path: 'report',
+               name: 'ReportManagement',
+               component: () => import('../views/admin/ReportManagement.vue'),
+               meta: {requiresAuth: true, isAdmin: true, title: '文章举报管理 - Dawn Web博客论坛'}
+           }
         ]
     }
 ]

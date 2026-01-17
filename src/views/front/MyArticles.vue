@@ -404,7 +404,7 @@ onMounted(async () => {
 .my-articles-layout :deep(.main-content) {
   grid-template-columns: 1fr !important;
   gap: 0 !important;
-  background-color: #f5f7fa;
+  background-color: var(--background-color);
 }
 
 .my-articles-container {
@@ -412,6 +412,7 @@ onMounted(async () => {
   margin: 0 auto;
   padding: 30px 60px;
   min-height: calc(100vh - 100px);
+  background-color: var(--background-color);
 }
 
 /* 页面头部 */
@@ -421,14 +422,14 @@ onMounted(async () => {
   align-items: center;
   margin-bottom: 24px;
   padding-bottom: 20px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .page-title {
   margin: 0;
   font-size: 28px;
   font-weight: 700;
-  color: #303133;
+  color: var(--text-color);
   letter-spacing: -0.3px;
 }
 
@@ -437,15 +438,16 @@ onMounted(async () => {
   padding: 10px 24px;
   font-size: 14px;
   font-weight: 500;
-  background-color: #667eea;
+  background-color: var(--primary-color);
   border: none;
   transition: all 0.3s ease;
 }
 
 .create-btn:hover {
-  background-color: #5c6bc0;
+  background-color: var(--primary-color);
+  opacity: 0.9;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: var(--shadow-md);
 }
 
 .article-filter {
@@ -455,8 +457,8 @@ onMounted(async () => {
 .filter-card {
   border: none;
   border-radius: 8px;
-  background-color: #ffffff;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  background-color: var(--card-background);
+  box-shadow: var(--shadow-md);
 }
 
 .filter-header {
@@ -474,13 +476,13 @@ onMounted(async () => {
 }
 
 .status-tabs :deep(.el-tabs__nav) {
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .status-tabs :deep(.el-tabs__item) {
   font-size: 15px;
   font-weight: 500;
-  color: #606266;
+  color: var(--text-secondary-color);
   padding: 12px 24px;
   transition: all 0.2s ease;
 }
@@ -512,10 +514,10 @@ onMounted(async () => {
 .search-input :deep(.el-input__wrapper) {
   height: 40px;
   border-radius: 20px;
-  border: 1px solid #e4e7ed;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-sm);
   transition: all 0.3s ease;
-  background-color: #ffffff;
+  background-color: var(--card-background);
   padding: 0 16px;
 }
 
@@ -533,7 +535,7 @@ onMounted(async () => {
   height: 40px;
   line-height: 40px;
   font-size: 14px;
-  color: #303133;
+  color: var(--text-color);
   border: none;
   background: transparent;
 }
@@ -543,7 +545,7 @@ onMounted(async () => {
   padding: 0 24px;
   margin-left: -40px;
   border-radius: 0 20px 20px 0;
-  background-color: #667eea;
+  background-color: var(--primary-color);
   color: #ffffff;
   border: none;
   font-size: 14px;
@@ -553,14 +555,16 @@ onMounted(async () => {
 }
 
 .search-input :deep(.el-button:hover) {
-  background-color: #5c6bc0;
+  background-color: var(--primary-color);
+  opacity: 0.9;
   transform: none;
-  box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+  box-shadow: var(--shadow-md);
 }
 
 .search-input :deep(.el-button:active) {
-  background-color: #4c51bf;
-  box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+  background-color: var(--primary-color);
+  opacity: 0.8;
+  box-shadow: var(--shadow-sm);
 }
 
 .search-input :deep(.el-input-group__append) {
@@ -576,7 +580,7 @@ onMounted(async () => {
 }
 
 .empty-articles {
-  background-color: #ffffff;
+  background-color: var(--card-background);
   border-radius: 8px;
   padding: 60px 0;
   margin-top: 20px;
@@ -584,17 +588,17 @@ onMounted(async () => {
 
 .article-item {
   border-radius: 8px;
-  border: 1px solid #ebeef5;
+  border: 1px solid var(--border-color);
   box-shadow: none;
   transition: all 0.3s ease;
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: var(--card-background);
 }
 
 .article-item:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-  border-color: #e0e6ed;
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-color);
 }
 
 .article-header {
@@ -608,7 +612,7 @@ onMounted(async () => {
 .article-title {
   font-size: 19px;
   font-weight: 600;
-  color: #303133;
+  color: var(--text-color);
   flex: 1;
   margin: 0;
   line-height: 1.5;
@@ -658,7 +662,7 @@ onMounted(async () => {
   align-items: center;
   gap: 24px;
   margin-bottom: 16px;
-  color: #909399;
+  color: var(--text-secondary-color);
   font-size: 13px;
   flex-wrap: wrap;
 }
@@ -676,7 +680,7 @@ onMounted(async () => {
 
 .meta-icon {
   font-size: 12px;
-  color: #c0c4cc;
+  color: var(--text-tertiary-color);
   transition: color 0.2s ease;
 }
 
@@ -685,7 +689,7 @@ onMounted(async () => {
 }
 
 .article-summary {
-  color: #606266;
+  color: var(--text-color);
   line-height: 1.6;
   margin-bottom: 20px;
   font-size: 14px;
@@ -701,7 +705,7 @@ onMounted(async () => {
   justify-content: flex-end;
   gap: 16px;
   padding-top: 16px;
-  border-top: 1px solid #f5f7fa;
+  border-top: 1px solid var(--border-color);
 }
 
 .action-btn {
@@ -721,7 +725,8 @@ onMounted(async () => {
 }
 
 .edit-btn:hover {
-  color: #5c6bc0;
+  color: var(--primary-color);
+  opacity: 0.9;
 }
 
 .view-btn {
@@ -729,7 +734,8 @@ onMounted(async () => {
 }
 
 .view-btn:hover {
-  color: #529b2e;
+  color: var(--success-color);
+  opacity: 0.9;
 }
 
 .preview-btn {
@@ -745,7 +751,8 @@ onMounted(async () => {
 }
 
 .delete-btn:hover {
-  color: #cf4647;
+  color: var(--error-color);
+  opacity: 0.9;
 }
 
 .pagination {
@@ -753,13 +760,13 @@ onMounted(async () => {
   display: flex;
   justify-content: center;
   padding: 24px 0;
-  background-color: #ffffff;
+  background-color: var(--card-background);
   border-radius: 8px;
   margin-bottom: 20px;
 }
 
 .pagination :deep(.el-pagination__total) {
-  color: #606266;
+  color: var(--text-secondary-color);
   font-size: 13px;
 }
 
@@ -770,7 +777,7 @@ onMounted(async () => {
 @media (max-width: 768px) {
   .my-articles-container {
     padding: 20px;
-    background-color: #ffffff;
+    background-color: var(--background-color);
   }
 
   .page-header {
@@ -826,6 +833,14 @@ onMounted(async () => {
   .status-tabs :deep(.el-tabs__item) {
     font-size: 14px;
     padding: 12px 16px;
+  }
+  
+  /* 夜间模式下的标签页样式 */
+  [data-theme="dark"] .status-tabs :deep(.el-tabs) {
+    --el-tabs-item-color: var(--text-secondary-color);
+    --el-tabs-item-active-color: var(--primary-color);
+    --el-tabs-active-bar-color: var(--primary-color);
+    --el-tabs-header-bottom-border-color: var(--border-color);
   }
 }
 
