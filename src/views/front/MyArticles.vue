@@ -23,6 +23,7 @@
             <el-tabs v-model="activeTab" @tab-change="handleTabChange" class="status-tabs">
               <el-tab-pane label="全部创作" name="全部创作"></el-tab-pane>
               <el-tab-pane label="已发布" name="已发布"></el-tab-pane>
+              <el-tab-pane label="已下架" name="已下架"></el-tab-pane>
               <el-tab-pane label="草稿箱" name="草稿箱"></el-tab-pane>
               <el-tab-pane label="回收站" name="回收站"></el-tab-pane>
             </el-tabs>
@@ -175,7 +176,7 @@ import {formatDate} from '@/utils/date/index.js'
 const router = useRouter()
 // 使用layout store管理选项卡状态
 const layoutStore = useLayoutStore()
-// 从layout store中读取选项卡状态，确保组件初始化时就有正确的状态
+// 从layout store中读取选项卡状态, 确保组件初始化时就有正确的状态
 const activeTab = ref(layoutStore.myArticlesActiveTab)
 const searchQuery = ref('')
 const articles = ref([])
@@ -200,12 +201,14 @@ const getArticles = async () => {
     let isRecycled = false
     if (activeTab.value === '已发布') {
       statusList = [2] // 2: 已发布
+    } else if (activeTab.value === '已下架') {
+      statusList = [3] // 3: 已下架
     } else if (activeTab.value === '草稿箱') {
       statusList = [0] // 0: 草稿
     } else if (activeTab.value === '全部创作') {
       statusList = [0, 1, 2, 3] // 0: 草稿, 1: 待审核, 2: 已发布, 3: 下架
     } else if (activeTab.value === '回收站') {
-      statusList = [4] // 0: 回收站
+      statusList = [4] // 4: 回收站
     }
 
     // 调用后端 API 获取文章列表 - 传递当前登录用户的ID、状态、搜索关键词和分页参数

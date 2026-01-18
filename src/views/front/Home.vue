@@ -244,12 +244,17 @@ const handleCategorySelected = async (category) => {
   currentPage.value = 1; // 重置到第一页
   loading.value = true;
   try {
-    const response = await articleApi.getArticleList({
+    // 构建查询参数, 当category为0时不传递categoryId, 实现"全部分类"功能
+    const queryParams = {
       pageNum: currentPage.value,
       pageSize: pageSize.value,
-      categoryId: category,
       statusList: [1, 2] // 1: 待审核, 2: 已发布
-    });
+    };
+    // 只有当category不为0时才添加categoryId参数
+    if (category !== 0) {
+      queryParams.categoryId = category;
+    }
+    const response = await articleApi.getArticleList(queryParams);
     if (response.code !== 200) {
       ElMessage.warning(response.message)
     }

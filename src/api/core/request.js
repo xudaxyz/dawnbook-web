@@ -43,12 +43,12 @@ service.interceptors.request.use(
 
         // 获取AccessToken并添加到请求头
         let accessToken = sessionStorage.getItem('accessToken');
-        
+
         // 检查是否是后台API请求
         if (config.url.startsWith('/admin') && !accessToken) {
             accessToken = sessionStorage.getItem('adminAccessToken');
         }
-        
+
         if (accessToken) {
             config.headers['Authorization'] = `Bearer ${accessToken}`;
         }
@@ -91,6 +91,20 @@ service.interceptors.response.use(
     async error => {
         const originalRequest = error.config;
 
+        // 首先检查是否有后端返回的业务错误码
+        if (error.response && error.response.data) {
+            const errorData = error.response.data;
+            // 如果是业务错误(有code字段), 则直接返回, 让调用方处理
+            if (errorData.code !== undefined) {
+                // 登录接口的用户名密码错误, 直接返回错误信息
+                if (originalRequest.url === '/auth/login' || originalRequest.url === '/auth/login-email') {
+                    return Promise.reject(errorData);
+                }
+                // 其他接口的业务错误, 直接返回
+                return Promise.reject(errorData);
+            }
+        }
+
         if (error.response && error.response.status === 401) {
             const errorData = error.response.data;
             if (errorData && (errorData.message === 'AccessToken expired' || errorData.message === 'Token expired')) {
@@ -107,8 +121,8 @@ service.interceptors.response.use(
 
                 try {
                     const {refreshToken} = await import('../services/common/auth.js');
-                    
-                    const refreshResponse = await refreshToken();
+
+                    const refreshResponse = await refreshToken('');
                     if (refreshResponse.code === 200) {
                         const newAccessToken = refreshResponse.data.accessToken;
 
@@ -137,6 +151,9 @@ service.interceptors.response.use(
                 } finally {
                     isRefreshing = false;
                 }
+            } else if (errorData && errorData.message) {
+                // 其他401错误, 带有具体错误信息
+                return Promise.reject(errorData);
             } else {
                 // 其他401错误(如token无效、未登录等)
                 ElMessage.error('登录出错了, 请重新登录!!!');
@@ -151,8 +168,7 @@ service.interceptors.response.use(
 
                 if (data && data.message) {
                     errorMessage = data.message;
-                }
-                else {
+                } else {
                     errorMessage = `请求失败 (${status})`;
                 }
             } else if (error.request) {

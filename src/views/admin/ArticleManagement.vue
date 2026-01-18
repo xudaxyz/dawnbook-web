@@ -252,7 +252,7 @@ const rejectVisible = ref(false)
 // 当前文章
 const currentArticle = ref(null)
 
-// 当前文章ID（用于拒绝操作）
+// 当前文章ID (用于拒绝操作)
 const currentArticleId = ref(null)
 
 // 拒绝表单
@@ -373,13 +373,13 @@ const confirmReject = async () => {
 // 切换置顶状态
 const handleToggleTop = async (row, command) => {
   try {
-    // 检查当前状态，避免重复操作
+    // 检查当前状态, 避免重复操作
     if (command === 'toggleTop' && row.top) {
-      ElMessage.info('文章已经置顶，无需重复操作')
+      ElMessage.info('文章已经置顶, 无需重复操作')
       return
     }
     if (command === 'cancelTop' && !row.top) {
-      ElMessage.info('文章已经取消置顶，无需重复操作')
+      ElMessage.info('文章已经取消置顶, 无需重复操作')
       return
     }
     

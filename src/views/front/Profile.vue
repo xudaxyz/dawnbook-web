@@ -265,6 +265,76 @@
             </div>
           </el-tab-pane>
 
+          <el-tab-pane label="我的举报">
+            <div class="reports-section">
+              <div class="reports-container">
+                <el-empty v-if="reports.length === 0" description="暂无举报记录" />
+
+                <el-card
+                    v-for="report in reports"
+                    :key="report.id"
+                    class="report-item"
+                    shadow="hover"
+                >
+                  <div class="report-header">
+                    <h3 class="report-article-title">{{ report.articleTitle || '未知文章' }}</h3>
+                    <div class="report-status" :class="getReportStatusClass(report.status)">
+                      {{ getReportStatusText(report.status) }}
+                    </div>
+                  </div>
+
+                  <div class="report-meta">
+                    <span class="meta-item">
+                      <font-awesome-icon :icon="['fas', 'calendar-alt']"></font-awesome-icon>
+                      举报于 {{ formatDate(report.reportTime) }}
+                    </span>
+                    <span class="meta-item" v-if="report.handleTime">
+                      <font-awesome-icon :icon="['fas', 'check-circle']"></font-awesome-icon>
+                      处理于 {{ formatDate(report.handleTime) }}
+                    </span>
+                    <span class="meta-item">
+                      <el-tag size="small" effect="light">{{ report.reportReasonText }}</el-tag>
+                    </span>
+                  </div>
+
+                  <div class="report-description" v-if="report.reportDescription">
+                    <h4 class="section-title">举报描述：</h4>
+                    <p class="description-content">{{ report.reportDescription }}</p>
+                  </div>
+
+                  <div class="report-handle-result" v-if="report.handleResult">
+                    <h4 class="section-title">处理结果：</h4>
+                    <p class="result-content">{{ report.handleResult }}</p>
+                  </div>
+
+                  <div class="report-actions">
+                    <el-button
+                        type="default"
+                        link
+                        @click="viewReportedArticle(report.articleId)"
+                    >
+                      <font-awesome-icon :icon="['fas', 'eye']"></font-awesome-icon>
+                      查看文章
+                    </el-button>
+                  </div>
+                </el-card>
+              </div>
+              
+              <!-- 举报列表分页 -->
+              <div class="pagination-container" v-if="reportsTotal > 0">
+                <el-pagination
+                    v-model:current-page="reportsPage"
+                    v-model:page-size="reportsPageSize"
+                    :page-sizes="[5, 10, 20, 50]"
+                    layout="total, sizes, prev, pager, next, jumper"
+                    :total="reportsTotal"
+                    @size-change="handleReportsSizeChange"
+                    @current-change="handleReportsCurrentChange"
+                />
+              </div>
+            </div>
+          </el-tab-pane>
+
           <el-tab-pane label="账号安全">
             <div class="security-section">
               <div class="security-container">
@@ -333,7 +403,7 @@
 import {ref, reactive, onMounted} from 'vue'
 import {useRouter} from 'vue-router'
 import {ElMessage} from 'element-plus'
-import {articleApi, userApi, articleCollectionApi} from '@/api/index.js'
+import {articleApi, userApi, articleCollectionApi, articleReportApi} from '@/api/index.js'
 import { useLayoutStore } from '@/stores/layoutState.js'
 import MainLayout from '../../components/layout/MainLayout.vue'
 import {formatDate} from '@/utils/date/index.js'
@@ -361,6 +431,12 @@ const collections = ref([])
 const collectionsTotal = ref(0)
 const collectionsPage = ref(1)
 const collectionsPageSize = ref(5)
+
+// 举报相关数据
+const reports = ref([])
+const reportsTotal = ref(0)
+const reportsPage = ref(1)
+const reportsPageSize = ref(5)
 
 // 密码对话框
 const passwordDialogVisible = ref(false)
@@ -516,16 +592,34 @@ const loadCollections = async () => {
   }
 }
 
+// 获取用户举报历史记录
+const loadReports = async () => {
+  try {
+    const response = await articleReportApi.getUserReportHistory(reportsPage.value, reportsPageSize.value)
+    if (response.code === 200) {
+      reports.value = response.data.record || []
+      reportsTotal.value = response.data.total || 0
+    } else {
+      ElMessage.error(response.message || '获取举报记录失败')
+    }
+  } catch (error) {
+    ElMessage.error('获取举报记录失败')
+  }
+}
+
 // 处理标签页变化, 加载对应内容
 const handleTabChange = (tabName) => {
   // 保存选项卡状态到layout store
-layoutStore.setProfileActiveTab(tabName)
+  layoutStore.setProfileActiveTab(tabName)
   if (tabName === '0') {
     // 我的文章
     loadArticles()
   } else if (tabName === '1') {
     // 我的收藏
     loadCollections()
+  } else if (tabName === '2') {
+    // 我的举报
+    loadReports()
   }
 }
 
@@ -594,6 +688,18 @@ const handleCollectionsCurrentChange = (current) => {
   loadCollections()
 }
 
+// 举报列表分页处理
+const handleReportsSizeChange = (size) => {
+  reportsPageSize.value = size
+  reportsPage.value = 1
+  loadReports()
+}
+
+const handleReportsCurrentChange = (current) => {
+  reportsPage.value = current
+  loadReports()
+}
+
 // 获取文章状态样式类
 const getStatusClass = (status) => {
   const classMap = {
@@ -616,6 +722,33 @@ const getStatusText = (status) => {
     4: '已删除'
   }
   return textMap[status] || '未知状态'
+}
+
+// 获取举报状态样式类
+const getReportStatusClass = (status) => {
+  const classMap = {
+    0: 'status-pending',
+    1: 'status-processed',
+    2: 'status-ignored'
+  }
+  return classMap[status] || ''
+}
+
+// 获取举报状态文本
+const getReportStatusText = (status) => {
+  const textMap = {
+    0: '待处理',
+    1: '已处理',
+    2: '已忽略'
+  }
+  return textMap[status] || '未知状态'
+}
+
+// 查看被举报文章
+const viewReportedArticle = (articleId) => {
+  if (articleId) {
+    router.push(`/article/${articleId}`)
+  }
 }
 
 // 修改密码
@@ -691,6 +824,9 @@ onMounted(async () => {
   } else if (activeTab.value === '1') {
     // 我的收藏
     await loadCollections()
+  } else if (activeTab.value === '2') {
+    // 我的举报
+    await loadReports()
   }
 })
 </script>
@@ -1482,5 +1618,120 @@ onMounted(async () => {
   .profile-tabs :deep(.el-pagination__jump) {
     margin-left: 0;
   }
+}
+
+/* 举报相关样式 */
+.reports-section {
+  padding: 0;
+}
+
+.reports-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.report-item {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  background-color: var(--card-background);
+}
+
+.report-item:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--border-color);
+}
+
+.report-header {
+  margin-bottom: 12px;
+}
+
+.report-article-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0;
+  line-height: 1.5;
+  transition: color 0.3s ease;
+  word-break: break-word;
+}
+
+.report-article-title:hover {
+  color: var(--primary-color);
+}
+
+.report-status {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  margin-top: 8px;
+}
+
+.status-pending {
+  background-color: #fffbe6;
+  color: #faad14;
+}
+
+.status-processed {
+  background-color: #f0f9ff;
+  color: #1890ff;
+}
+
+.status-ignored {
+  background-color: #f5f7fa;
+  color: #909399;
+}
+
+.report-meta {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 16px;
+  color: var(--text-tertiary-color);
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+
+.report-description,
+.report-handle-result {
+  margin: 16px 0;
+  padding: 16px;
+  background-color: var(--card-background);
+  border-radius: 6px;
+  border-left: 4px solid var(--border-color);
+}
+
+.section-title {
+  margin: 0 0 8px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.description-content,
+.result-content {
+  margin: 0;
+  font-size: 14px;
+  color: var(--text-secondary-color);
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.result-content {
+  color: var(--text-color);
+}
+
+.report-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
 }
 </style>

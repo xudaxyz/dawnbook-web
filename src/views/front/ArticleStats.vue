@@ -8,7 +8,7 @@
       <div class="container">
         <!-- 页面标题 -->
         <div class="page-header">
-          <p class="page-subtitle">了解你的文章表现，优化创作策略</p>
+          <p class="page-subtitle">了解你的文章表现, 优化创作策略</p>
         </div>
 
         <!-- 统计时间范围选择 -->
@@ -226,7 +226,7 @@
                 <font-awesome-icon :icon="['fas', 'chart-bar']"></font-awesome-icon>
               </div>
               <h3 class="insight-title">内容表现</h3>
-              <p class="insight-content">你的文章平均阅读量为 {{ formatNumber(overview.avgViews) }} 次，继续保持优质内容的创作。</p>
+              <p class="insight-content">你的文章平均阅读量为 {{ formatNumber(overview.avgViews) }} 次, 继续保持优质内容的创作。</p>
             </div>
 
             <div class="insight-card">
@@ -234,7 +234,7 @@
                 <font-awesome-icon :icon="['fas', 'comments']"></font-awesome-icon>
               </div>
               <h3 class="insight-title">互动分析</h3>
-              <p class="insight-content">每篇文章平均获得 {{ formatNumber(overview.avgComments) }} 条评论，建议积极回应用户评论，增强互动。</p>
+              <p class="insight-content">每篇文章平均获得 {{ formatNumber(overview.avgComments) }} 条评论, 建议积极回应用户评论, 增强互动。</p>
             </div>
 
             <div class="insight-card">
@@ -242,7 +242,7 @@
                 <font-awesome-icon :icon="['fas', 'fire']"></font-awesome-icon>
               </div>
               <h3 class="insight-title">热门趋势</h3>
-              <p class="insight-content">根据趋势数据，继续关注热门话题，保持创作频率，提高文章曝光度。</p>
+              <p class="insight-content">根据趋势数据, 继续关注热门话题, 保持创作频率, 提高文章曝光度。</p>
             </div>
           </div>
         </div>
@@ -255,7 +255,7 @@
         <div class="footer-content">
           <div class="footer-info">
             <h3 class="footer-logo">Dawn Book</h3>
-            <p class="footer-description">发现知识的曙光，开启智慧的旅程</p>
+            <p class="footer-description">发现知识的曙光, 开启智慧的旅程</p>
           </div>
           <div class="footer-links">
             <div class="link-group">
@@ -338,7 +338,7 @@ let articleChartInstance = null
 let interactionChartInstance = null
 let interactionTypeChartInstance = null
 
-// 格式化数字（添加千位分隔符）
+// 格式化数字 (添加千位分隔符)
 const formatNumber = (num) => {
   return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
 }
@@ -362,7 +362,7 @@ const calculateTrendWidth = (value) => {
     overview.value.totalShares || 0
   )
   if (maxValue === 0) return '10%'
-  // 计算相对宽度，最大100%
+  // 计算相对宽度, 最大100%
   const width = Math.min((value / maxValue) * 100, 100)
   return `${width}%`
 }
@@ -380,7 +380,7 @@ const fetchStats = async () => {
   // 检查是否在1分钟内已经刷新过数据
   const now = Date.now()
   if (lastFetchTime.value > 0 && now - lastFetchTime.value < MIN_REFRESH_INTERVAL) {
-    ElMessage.warning('数据刷新过于频繁，请稍后再试')
+    ElMessage.warning('数据刷新过于频繁, 请稍后再试')
     return
   }
   
@@ -417,7 +417,7 @@ const fetchStats = async () => {
       // 更新趋势数据
       trends.value = statsData.trends || []
       
-      // 生成热门文章列表（基于真实文章数据）
+      // 生成热门文章列表 (基于真实文章数据)
       await generateTopArticles()
 
       

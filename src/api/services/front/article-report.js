@@ -22,9 +22,27 @@ export const submitReport = (articleId, reportReason, reportDescription) => {
     });
 };
 
+/**
+ * 获取用户举报历史记录
+ * @param {Number} page - 页码
+ * @param {Number} pageSize - 每页条数
+ * @returns {Promise} - 举报历史列表
+ */
+export const getUserReportHistory = (page = 1, pageSize = 10) => {
+    return request({
+        url: `${BASE_URL}/user/history`,
+        method: 'GET',
+        params: {
+            page,
+            pageSize
+        }
+    });
+};
+
 // 前台文章举报相关API集合
 export const articleReportApi = {
-    submitReport
+    submitReport,
+    getUserReportHistory
 };
 
 // 默认导出

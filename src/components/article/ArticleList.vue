@@ -409,6 +409,12 @@ const handleShare = (articleId) => {
   gap: 10px;
 }
 
+.author-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .author-avatar {
   width: 32px;
   height: 32px;
@@ -424,8 +430,8 @@ const handleShare = (articleId) => {
 
 .author-name {
   color: var(--text-color);
-  font-weight: 500;
   transition: var(--transition-colors);
+  line-height: 32px;
 }
 
 .article-item:hover .author-name {

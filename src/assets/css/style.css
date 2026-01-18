@@ -85,7 +85,7 @@
     --scrollbar-thumb: #475569;
     --scrollbar-thumb-hover: #64748b;
     --empty-background: #1e293b;
-    --footer-background: #1e293b; /* 新增：页脚背景（暗色主题） */
+    --footer-background: #1e293b; /* 新增：页脚背景 (暗色主题)  */
 
     --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
     --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);

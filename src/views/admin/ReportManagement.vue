@@ -26,12 +26,14 @@
               v-model="searchForm.reportType"
               placeholder="请选择类型"
               clearable
-              style="width: 120px"
+              style="width: 150px"
           >
-            <el-option label="违规内容" :value="1"/>
-            <el-option label="抄袭内容" :value="2"/>
-            <el-option label="广告内容" :value="3"/>
-            <el-option label="其他原因" :value="4"/>
+            <el-option label="违规内容" :value="0"/>
+            <el-option label="广告垃圾" :value="1"/>
+            <el-option label="政治敏感" :value="2"/>
+            <el-option label="抄袭侵权" :value="3"/>
+            <el-option label="诈骗信息" :value="4"/>
+            <el-option label="其他" :value="5"/>
           </el-select>
         </el-form-item>
         <el-form-item label="举报状态">
@@ -39,12 +41,25 @@
               v-model="searchForm.status"
               placeholder="请选择状态"
               clearable
-              style="width: 120px"
+              style="width: 150px"
           >
             <el-option label="待处理" :value="0"/>
             <el-option label="已处理" :value="1"/>
             <el-option label="已忽略" :value="2"/>
           </el-select>
+        </el-form-item>
+        <el-form-item label="举报时间">
+          <el-date-picker
+              v-model="searchForm.timeRange"
+              type="daterange"
+              range-separator="至"
+              start-placeholder="开始日期"
+              end-placeholder="结束日期"
+              clearable
+              style="width: 240px"
+              value-format="YYYY-MM-DD"
+          >
+          </el-date-picker>
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">搜索</el-button>
@@ -95,7 +110,7 @@
       >
         <el-table-column type="selection" width="45"/>
         <el-table-column type="index" label="序号" width="55"/>
-        <el-table-column prop="articleTitle" label="文章标题" min-width="200">
+        <el-table-column prop="articleTitle" label="文章标题" min-width="200" max-width="300">
           <template #default="scope">
             <router-link
                 :to="`/article/${scope.row.articleId}`"
@@ -106,7 +121,7 @@
             </router-link>
           </template>
         </el-table-column>
-        <el-table-column prop="reporterName" label="举报人" width="120"/>
+        <el-table-column prop="reporterName" label="举报人" width="150"/>
         <el-table-column prop="reportReason" label="举报类型" width="100" align="center">
           <template #default="scope">
             <el-tag :type="getReportTypeTagType(scope.row.reportReason)">
@@ -119,14 +134,33 @@
             {{ formatDate(scope.row.reportTime) }}
           </template>
         </el-table-column>
-        <el-table-column prop="status" label="处理状态" width="120" align="center">
+        <el-table-column prop="reportDescription" label="举报描述" min-width="250" max-width="350">
+          <template #default="scope">
+            <div class="report-description-cell">
+              {{ scope.row.reportDescription || '无描述' }}
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="handleResult" label="处理结果" width="100">
+          <template #default="scope">
+            <div class="handle-result-cell">
+              {{ scope.row.handleResult || '未处理' }}
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column prop="status" label="处理状态" width="100" align="center">
           <template #default="scope">
             <el-tag :type="getStatusTagType(scope.row.status)">
               {{ getStatusText(scope.row.status) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="300" fixed="right" header-align="center">
+        <el-table-column prop="handleTime" label="处理时间" width="150">
+          <template #default="scope">
+            {{ scope.row.handleTime ? formatDate(scope.row.handleTime) : '未处理' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="250" fixed="right" header-align="center">
           <template #default="scope">
             <el-button
                 type="primary"
@@ -170,53 +204,99 @@
     </el-card>
     
     <!-- 处理举报弹窗 -->
-    <el-dialog v-model="processVisible" title="处理举报" width="50%" :close-on-click-modal="false">
-      <el-form :model="processForm" label-position="top">
-        <el-form-item label="文章标题" disabled>
-          <el-input v-model="processForm.articleTitle" readonly></el-input>
-        </el-form-item>
-        <el-form-item label="举报类型" disabled>
-          <el-select v-model="processForm.reportType" disabled>
-            <el-option
-                v-for="type in reportTypeOptions"
-                :key="type.value"
-                :label="type.label"
-                :value="type.value"
-            ></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="举报内容" disabled>
-          <el-input
-            v-model="processForm.content"
-            type="textarea"
-            :rows="4"
-            readonly
-          ></el-input>
-        </el-form-item>
-        <el-form-item label="处理结果" required>
-          <el-select v-model="processForm.result" placeholder="请选择处理结果">
-            <el-option label="已处理" :value="1"></el-option>
-            <el-option label="已忽略" :value="2"></el-option>
-          </el-select>
-        </el-form-item>
-        <el-form-item label="处理备注">
-          <el-input
-            v-model="processForm.remark"
-            type="textarea"
-            :rows="4"
-            placeholder="请输入处理备注"
-            maxlength="200"
-            show-word-limit
-          ></el-input>
-        </el-form-item>
-      </el-form>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="processVisible = false">取消</el-button>
-          <el-button type="primary" @click="confirmProcess">确认处理</el-button>
-        </div>
-      </template>
-    </el-dialog>
+  <el-dialog 
+    v-model="processVisible" 
+    title="处理举报" 
+    width="60%" 
+    :close-on-click-modal="false"
+    class="process-report-dialog"
+  >
+    <el-form :model="processForm" label-position="top" size="large">
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="文章标题" disabled>
+            <el-input 
+              v-model="processForm.articleTitle" 
+              readonly 
+              class="form-item-input"
+            ></el-input>
+          </el-form-item>
+        </el-col>
+        <el-col :span="12">
+          <el-form-item label="举报类型" disabled>
+            <el-select 
+              v-model="processForm.reportType" 
+              disabled 
+              class="form-item-select"
+            >
+              <el-option
+                  v-for="type in reportTypeOptions"
+                  :key="type.value"
+                  :label="type.label"
+                  :value="type.value"
+              ></el-option>
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="举报内容" disabled>
+        <el-input
+          v-model="processForm.content"
+          type="textarea"
+          :rows="6"
+          readonly
+          class="form-item-textarea"
+        ></el-input>
+      </el-form-item>
+      <el-row :gutter="20">
+        <el-col :span="12">
+          <el-form-item label="处理结果" required>
+            <el-select 
+              v-model="processForm.result" 
+              placeholder="请选择处理结果"
+              class="form-item-select"
+            >
+              <el-option label="待处理" :value="0"></el-option>
+              <el-option label="已处理" :value="1"></el-option>
+              <el-option label="已忽略" :value="2"></el-option>
+            </el-select>
+          </el-form-item>
+        </el-col>
+      </el-row>
+      <el-form-item label="处理备注">
+        <el-input
+          v-model="processForm.remark"
+          type="textarea"
+          :rows="5"
+          placeholder="请输入处理备注, 例如: 删除违规内容/警告作者/封禁账号等"
+          maxlength="200"
+          show-word-limit
+          class="form-item-textarea"
+        ></el-input>
+      </el-form-item>
+    </el-form>
+    <template #footer>
+      <div class="dialog-footer">
+        <el-button 
+          @click="processVisible = false" 
+          size="large"
+          class="cancel-btn"
+        >取消</el-button>
+        <el-button 
+          type="warning" 
+          @click="handleIgnoreInDialog" 
+          size="large"
+          class="ignore-btn"
+        >忽略</el-button>
+        <el-button 
+          type="primary" 
+          @click="confirmProcess"
+          size="large"
+          class="confirm-btn"
+        >确认处理</el-button>
+      </div>
+    </template>
+  </el-dialog>
   </div>
 </template>
 
@@ -224,7 +304,6 @@
 import {ref, reactive, onMounted} from 'vue'
 import {ElMessage, ElMessageBox} from 'element-plus'
 import {formatDate} from '@/utils/date/index.js'
-import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome"
 import {
   getReportList,
   handleReport,
@@ -234,13 +313,25 @@ import {
   batchIgnoreReports,
   batchDeleteReports
 } from '@/api/services/admin/report'
+import { useAuthStore } from '@/stores/auth.js'
+
+// 初始化authStore, 用于获取当前登录管理员信息
+const authStore = useAuthStore()
+
+// 获取当前登录管理员ID的辅助函数
+const getCurrentAdminId = () => {
+  // 从authStore获取当前管理员信息, 如果没有则返回默认值1
+  return authStore.adminUserInfo?.id || 1
+}
 
 // 举报类型选项
 const reportTypeOptions = [
-  { value: 1, label: '违规内容' },
-  { value: 2, label: '抄袭内容' },
-  { value: 3, label: '广告内容' },
-  { value: 4, label: '其他原因' }
+  { value: 0, label: '违规内容' },
+  { value: 1, label: '广告垃圾' },
+  { value: 2, label: '政治敏感' },
+  { value: 3, label: '抄袭侵权' },
+  { value: 4, label: '诈骗信息' },
+  { value: 5, label: '其他' }
 ]
 
 // 搜索表单
@@ -248,7 +339,8 @@ const searchForm = reactive({
   articleTitle: '',
   reporterName: '',
   reportType: null,
-  status: null
+  status: null,
+  timeRange: null
 })
 
 // 分页信息
@@ -273,13 +365,14 @@ const processForm = reactive({
   articleTitle: '',
   reportType: '',
   content: '',
-  result: 1, // 默认已处理
+  result: 0, // 默认待处理
   remark: ''
 })
 
 // 加载举报列表
 const loadReports = async () => {
   try {
+    // 构建查询参数
     const params = {
       pageNum: pagination.currentPage,
       pageSize: pagination.pageSize,
@@ -287,6 +380,12 @@ const loadReports = async () => {
       reporterName: searchForm.reporterName,
       reportType: searchForm.reportType,
       status: searchForm.status
+    }
+    
+    // 处理时间范围
+    if (searchForm.timeRange && searchForm.timeRange.length === 2) {
+      params.startTime = searchForm.timeRange[0]
+      params.endTime = searchForm.timeRange[1]
     }
     
     const response = await getReportList(params)
@@ -311,9 +410,11 @@ const loadReports = async () => {
 const getReportTypeText = (type) => {
   const typeMap = {
     0: '违规内容',
-    1: '抄袭内容',
-    2: '广告内容',
-    3: '其他原因'
+    1: '广告垃圾',
+    2: '政治敏感',
+    3: '抄袭侵权',
+    4: '诈骗信息',
+    5: '其他'
   }
   return typeMap[type] || '未知类型'
 }
@@ -324,7 +425,9 @@ const getReportTypeTagType = (type) => {
     0: 'danger',
     1: 'warning',
     2: 'info',
-    3: 'primary'
+    3: 'warning',
+    4: 'danger',
+    5: 'primary'
   }
   return typeMap[type] || 'default'
 }
@@ -362,6 +465,7 @@ const resetSearch = () => {
   searchForm.reporterName = ''
   searchForm.reportType = null
   searchForm.status = null
+  searchForm.timeRange = null
   
   pagination.currentPage = 1
   loadReports()
@@ -382,7 +486,7 @@ const handleCurrentChange = (currentPage) => {
 
 // 排序改变
 const handleSortChange = (sort) => {
-  // 这里暂时不实现排序功能，因为后端没有提供排序参数
+  // 这里暂时不实现排序功能, 因为后端没有提供排序参数
   ElMessage.info('排序功能开发中')
 }
 
@@ -392,17 +496,33 @@ const handleSelectionChange = (rows) => {
 }
 
 // 处理举报
-const handleProcess = (row) => {
-  // 打开处理弹窗
-  processForm.id = row.id
-  processForm.articleTitle = row.articleTitle
-  processForm.reportType = row.reportType
-  processForm.content = row.content
-  processForm.result = 1
-  processForm.remark = ''
-  
-  processVisible.value = true
-}
+   const handleProcess = (row) => {
+     // 打开处理弹窗, 修复数据字段匹配问题
+     processForm.id = row.id
+     processForm.articleTitle = row.articleTitle
+     processForm.reportType = row.reportReason // 使用reportReason替代reportType
+     processForm.content = row.reportDescription || '无举报描述' // 使用reportDescription替代content
+     processForm.result = row.status || 0 // 如果已经处理过, 使用原有状态, 否则默认待处理
+     processForm.remark = ''
+
+     processVisible.value = true
+   }
+
+   // 在处理弹窗中直接忽略举报
+   const handleIgnoreInDialog = async () => {
+     try {
+       const response = await ignoreReport(processForm.id, getCurrentAdminId()) // 使用当前登录管理员ID
+       if (response.code === 200) {
+         ElMessage.success(response.message || '忽略成功')
+         processVisible.value = false
+         await loadReports()
+       } else {
+         ElMessage.error(response.message || '忽略失败')
+       }
+     } catch (error) {
+       ElMessage.error('忽略举报失败, 请稍后重试')
+     }
+   }
 
 // 批量处理
 const handleBatchProcess = async () => {
@@ -418,11 +538,11 @@ const handleBatchProcess = async () => {
       ids,
       status: 1,
       handleResult: '已处理',
-      handlerId: 1 // 这里需要从登录信息中获取实际的处理人ID
+      handlerId: getCurrentAdminId() // 使用当前登录管理员ID
     })
     
-    if (response.success) {
-      ElMessage.success('批量处理成功')
+    if (response.code === 200) {
+      ElMessage.success(response.message || '批量处理成功')
       selectedReports.value = []
       await loadReports()
     } else {
@@ -446,7 +566,7 @@ const handleBatchIgnore = async () => {
     const ids = selectedReports.value.map(item => item.id)
     const response = await batchIgnoreReports({
       ids,
-      handlerId: 1 // 这里需要从登录信息中获取实际的处理人ID
+      handlerId: getCurrentAdminId() // 使用当前登录管理员ID
     })
     
     if (response.success) {
@@ -476,8 +596,8 @@ const handleBatchDelete = async () => {
       ids
     })
     
-    if (response.success) {
-      ElMessage.success('批量删除成功')
+    if (response.code === 200) {
+      ElMessage.success(response.message || '批量删除成功')
       selectedReports.value = []
       await loadReports()
     } else {
@@ -496,9 +616,9 @@ const handleIgnore = (row) => {
     cancelButtonText: '取消',
     type: 'warning'
   }).then(async () => {
-    const response = await ignoreReport(row.id, 1) // 这里需要从登录信息中获取实际的处理人ID
-    if (response.success) {
-      ElMessage.success('忽略成功')
+    const response = await ignoreReport(row.id, getCurrentAdminId()) // 使用当前登录管理员ID
+    if (response.code === 200) {
+      ElMessage.success(response.message || '忽略成功')
       await loadReports()
     } else {
       ElMessage.error(response.message || '忽略失败')
@@ -514,8 +634,8 @@ const handleDelete = (row) => {
     type: 'warning'
   }).then(async () => {
     const response = await deleteReport(row.id)
-    if (response.success) {
-      ElMessage.success('删除成功')
+    if (response.code === 200) {
+      ElMessage.success(response.message || '删除成功')
       await loadReports()
     } else {
       ElMessage.error(response.message || '删除失败')
@@ -534,12 +654,12 @@ const confirmProcess = async () => {
     id: processForm.id,
     status: processForm.result,
     handleResult: processForm.result === 1 ? '已处理' : '已忽略',
-    handlerId: 1, // 这里需要从登录信息中获取实际的处理人ID
+    handlerId: getCurrentAdminId(), // 使用当前登录管理员ID
     remark: processForm.remark
   })
   
-  if (response.success) {
-    ElMessage.success('处理成功')
+  if (response.code === 200) {
+    ElMessage.success(response.message || '处理成功')
     processVisible.value = false
     await loadReports()
   } else {
@@ -594,9 +714,76 @@ onMounted(() => {
   text-decoration: underline;
 }
 
+/* 表格内容单元格样式 */
+.report-description-cell,
+.handle-result-cell {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.5;
+}
+
 .pagination-container {
   margin-top: 20px;
   display: flex;
   justify-content: center;
+}
+
+/* 处理举报弹窗样式优化 */
+.process-report-dialog {
+  /* 弹窗整体样式 */
+}
+
+.process-report-dialog .el-dialog__body {
+  padding: 20px;
+}
+
+.process-report-dialog .el-form {
+  margin: 0;
+}
+
+.process-report-dialog .el-form-item {
+  margin-bottom: 20px;
+}
+
+.process-report-dialog .el-form-item__label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #303133;
+  margin-bottom: 10px;
+}
+
+.process-report-dialog .form-item-input,
+.process-report-dialog .form-item-select {
+  width: 100%;
+}
+
+.process-report-dialog .form-item-textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.process-report-dialog .el-textarea__inner {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.process-report-dialog .el-dialog__footer {
+  border-top: 1px solid #ebeef5;
+  padding: 15px 20px;
+}
+
+.process-report-dialog .dialog-footer {
+  text-align: right;
+}
+
+.process-report-dialog .cancel-btn {
+  margin-right: 10px;
+}
+
+.process-report-dialog .confirm-btn {
+  font-weight: 600;
 }
 </style>

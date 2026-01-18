@@ -267,7 +267,7 @@ const onAvatarChange = (e) => {
   const reader = new FileReader()
   reader.onload = (e) => {
     imageEditorSrc.value = e.target.result
-    // 延迟显示，确保DOM已更新
+    // 延迟显示, 确保DOM已更新
     setTimeout(() => {
       showImageEditor.value = true
     }, 100)
@@ -325,7 +325,7 @@ const handleCropChanged = (cropData) => {
 
 // 处理图片加载错误
 const handleImageError = (error) => {
-  ElMessage.error('图片加载失败，请重试');
+  ElMessage.error('图片加载失败, 请重试');
   showImageEditor.value = false;
 }
 
@@ -370,7 +370,7 @@ const uploadAvatarFile = async (formData) => {
     if (response.code === 200) {
       // 更新头像URL
       profileForm.avatar = typeof response.data.avatar === 'object' ? response.data.avatar.url || '' : response.data.avatar;
-      // 更新authStore中的用户信息，确保Header中的头像同步更新
+      // 更新authStore中的用户信息, 确保Header中的头像同步更新
       if (response.data && authStore.isLoggedIn) {
         authStore.userInfo = response.data;
         // 同时更新存储中的用户信息

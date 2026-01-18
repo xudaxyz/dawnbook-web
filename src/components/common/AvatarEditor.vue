@@ -74,7 +74,7 @@ const handleImageError = () => {
   emit('image-error', new Error('图片加载失败'))
 }
 
-// 处理鼠标按下（拖动图片）
+// 处理鼠标按下 (拖动图片)
 const handleMouseDown = (e) => {
   if (!previewImage.value) return
   
@@ -86,7 +86,7 @@ const handleMouseDown = (e) => {
   document.addEventListener('mouseup', handleMouseUp)
 }
 
-// 处理鼠标移动（拖动图片）
+// 处理鼠标移动 (拖动图片)
 const handleMouseMove = (e) => {
   if (!isDragging.value || !previewImage.value) return
   
@@ -178,17 +178,17 @@ const getCroppedImage = (outputSize = 300) => {
       const containerWidth = previewContainer.value.offsetWidth
       const containerHeight = previewContainer.value.offsetHeight
       
-      // 计算图片的实际显示尺寸（考虑object-fit: contain）
+      // 计算图片的实际显示尺寸 (考虑object-fit: contain)
       const imgAspectRatio = imgWidth / imgHeight
       const containerAspectRatio = containerWidth / containerHeight
       
       let imgDisplayWidth, imgDisplayHeight
       if (imgAspectRatio > containerAspectRatio) {
-        // 图片较宽，以容器宽度为基准
+        // 图片较宽, 以容器宽度为基准
         imgDisplayWidth = containerWidth
         imgDisplayHeight = containerWidth / imgAspectRatio
       } else {
-        // 图片较高，以容器高度为基准
+        // 图片较高, 以容器高度为基准
         imgDisplayHeight = containerHeight
         imgDisplayWidth = containerHeight * imgAspectRatio
       }
@@ -200,7 +200,7 @@ const getCroppedImage = (outputSize = 300) => {
       const cropSize = props.cropSize
       const actualCropSize = cropSize * imgScale
       
-      // 计算图片在容器中的偏移量（居中显示）
+      // 计算图片在容器中的偏移量 (居中显示)
       const imgOffsetX = (containerWidth - imgDisplayWidth) / 2
       const imgOffsetY = (containerHeight - imgDisplayHeight) / 2
       
@@ -208,7 +208,7 @@ const getCroppedImage = (outputSize = 300) => {
       const draggedImgX = imgOffsetX + imageOffsetX.value
       const draggedImgY = imgOffsetY + imageOffsetY.value
       
-      // 计算截取框在容器中的位置（中心）
+      // 计算截取框在容器中的位置 (中心)
       const cropCenterX = containerWidth / 2
       const cropCenterY = containerHeight / 2
       

@@ -160,9 +160,9 @@ const handleShare = async (articleId) => {
     // 实现复制链接功能
     const articleUrl = `${window.location.origin}/article/${articleId}`;
     await navigator.clipboard.writeText(articleUrl);
-    ElMessage.success('分享成功，链接已复制到剪贴板');
+    ElMessage.success('分享成功, 链接已复制到剪贴板');
   } catch (error) {
-    ElMessage.error('分享失败，请稍后重试');
+    ElMessage.error('分享失败, 请稍后重试');
   }
 };
 

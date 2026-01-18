@@ -217,33 +217,48 @@
   <el-dialog
       v-model="showReportDialog"
       title="举报文章"
-      width="500px"
+      width="600px"
       destroy-on-close
+      center
+    :close-on-click-modal="false"
   >
-    <el-form>
-      <el-form-item label="举报原因" required>
-        <el-select v-model="reportReason" placeholder="请选择举报原因">
+    <el-form :model="reportForm" :rules="reportRules" ref="reportFormRef">
+      <el-form-item label="举报原因" prop="reportReason" required>
+        <el-select 
+          v-model="reportForm.reportReason" 
+          placeholder="请选择举报原因"
+          @change="onReasonChange"
+          class="report-reason-select"
+        >
           <el-option
               v-for="reason in reportReasons"
               :key="reason.value"
               :label="reason.label"
               :value="reason.value"
-          ></el-option>
+          >
+            <div class="report-option-content">
+              <div class="report-option-label">{{ reason.label }}</div>
+              <div class="report-option-desc">{{ reason.desc }}</div>
+            </div>
+          </el-option>
         </el-select>
+        <div class="current-reason-desc" v-if="selectedReasonDesc">{{ selectedReasonDesc }}</div>
       </el-form-item>
-      <el-form-item label="举报描述">
+      <el-form-item label="详细描述" prop="reportDescription">
         <el-input
-            v-model="reportDescription"
+            v-model="reportForm.reportDescription"
             type="textarea"
-            :rows="4"
+            :rows="6"
             placeholder="请详细描述您的举报原因, 以便我们更好地处理"
+            maxlength="500"
+            show-word-limit
         ></el-input>
       </el-form-item>
     </el-form>
     <template #footer>
       <span class="dialog-footer">
         <el-button @click="showReportDialog = false">取消</el-button>
-        <el-button type="primary" @click="submitReport">提交举报</el-button>
+        <el-button type="primary" @click="submitReport" :loading="reportLoading">提交举报</el-button>
       </span>
     </template>
   </el-dialog>
@@ -530,48 +545,101 @@ const handleShare = async () => {
 
 // 举报文章
 const showReportDialog = ref(false)
-const reportReason = ref('')
-const reportDescription = ref('')
+const reportFormRef = ref(null)
+const reportLoading = ref(false)
+const selectedReasonDesc = ref('')
 const reportReasons = [
-  {value: '0', label: '违规内容'},
-  {value: '1', label: '广告垃圾'},
-  {value: '2', label: '政治敏感'},
-  {value: '3', label: '其他'}
+  {value: '0', label: '违规内容', desc: '包含暴力、色情、赌博等违法违规内容'},
+  {value: '1', label: '广告垃圾', desc: '包含虚假广告、恶意推广、垃圾信息'},
+  {value: '2', label: '政治敏感', desc: '包含敏感政治内容或不当言论'},
+  {value: '3', label: '抄袭侵权', desc: '未经授权抄袭他人作品'},
+  {value: '4', label: '诈骗信息', desc: '包含欺诈、钓鱼等恶意内容'},
+  {value: '5', label: '其他', desc: '其他违反社区规则的内容'}
 ]
+
+// 举报表单数据
+const reportForm = ref({
+  reportReason: '',
+  reportDescription: ''
+})
+
+// 举报表单验证规则
+const reportRules = {
+  reportReason: [
+    { required: true, message: '请选择举报原因', trigger: 'change' }
+  ],
+  reportDescription: [
+    { max: 500, message: '举报描述不能超过500个字符', trigger: 'blur' }
+  ]
+}
 
 // 打开举报对话框
 const handleReport = () => {
   if (!authStore.ensureLoggedIn()) {
     return
   }
-  reportReason.value = ''
-  reportDescription.value = ''
+  // 重置表单
+  reportForm.value = {
+    reportReason: '',
+    reportDescription: ''
+  }
+  selectedReasonDesc.value = ''
+  if (reportFormRef.value) {
+    reportFormRef.value.resetFields()
+  }
   showReportDialog.value = true
+}
+
+// 举报原因变化处理
+const onReasonChange = (value) => {
+  const selectedReason = reportReasons.find(reason => reason.value === value)
+  if (selectedReason) {
+    selectedReasonDesc.value = selectedReason.desc
+  } else {
+    selectedReasonDesc.value = ''
+  }
 }
 
 // 提交举报
 const submitReport = async () => {
-  if (!reportReason.value) {
-    ElMessage.warning('请选择举报原因')
-    return
-  }
-
-  try {
-    const result = await articleReportApi.submitReport(
-        articleId.value,
-        parseInt(reportReason.value),
-        reportDescription.value
-    )
-
-    if (result.code === 200) {
-      ElMessage.success('举报提交成功, 我们会尽快处理')
-      showReportDialog.value = false
-    } else {
-      ElMessage.error(result.message || '举报提交失败, 请稍后重试')
+  // 表单验证
+  await reportFormRef.value.validate(async (valid) => {
+    if (!valid) {
+      return
     }
-  } catch (error) {
-    ElMessage.error('举报提交失败, 请稍后重试')
-  }
+
+    reportLoading.value = true
+    try {
+      const result = await articleReportApi.submitReport(
+          articleId.value,
+          parseInt(reportForm.value.reportReason),
+          reportForm.value.reportDescription
+      )
+
+      if (result.code === 200) {
+        ElMessage.success({
+          message: '举报提交成功, 我们会尽快处理',
+          duration: 3000,
+          showClose: true
+        })
+        showReportDialog.value = false
+      } else {
+        ElMessage.error({
+          message: result.message || '举报提交失败, 请稍后重试',
+          duration: 3000,
+          showClose: true
+        })
+      }
+    } catch (error) {
+      ElMessage.error({
+        message: '举报提交失败, 请稍后重试',
+        duration: 3000,
+        showClose: true
+      })
+    } finally {
+      reportLoading.value = false
+    }
+  })
 }
 
 // 关注/取消关注用户
@@ -1230,16 +1298,18 @@ watchEffect(async () => {
 }
 /* 举报对话框样式优化 */
 :deep(.el-dialog__body) {
-  padding: 20px;
+  padding: 30px;
 }
 
 :deep(.el-form-item) {
-  margin-bottom: 20px;
+  margin-bottom: 25px;
 }
 
 :deep(.el-form-item__label) {
-  width: 80px;
+  width: 100px;
   text-align: right;
+  font-weight: 500;
+  color: #303133;
 }
 
 :deep(.el-select),
@@ -1248,7 +1318,54 @@ watchEffect(async () => {
 }
 
 :deep(.el-dialog__footer) {
-  padding: 15px 20px;
+  padding: 20px 30px;
   border-top: 1px solid #ebeef5;
+}
+
+/* 举报原因选择器样式 */
+.report-reason-select {
+  width: 100%;
+}
+
+:deep(.el-select-dropdown__item) {
+  padding: 12px 16px;
+}
+
+.report-option-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.report-option-label {
+  font-weight: 500;
+  color: #303133;
+  font-size: 14px;
+}
+
+.report-option-desc {
+  color: #909399;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.current-reason-desc {
+  margin-top: 8px;
+  color: #606266;
+  font-size: 13px;
+  padding: 8px 12px;
+  background-color: #f5f7fa;
+  border-radius: 4px;
+  border-left: 3px solid #409eff;
+}
+
+:deep(.el-textarea__inner) {
+  resize: vertical;
+  min-height: 120px;
+}
+
+:deep(.el-input__count) {
+  color: #909399;
+  font-size: 12px;
 }
 </style>

@@ -185,7 +185,7 @@
                         <font-awesome-icon :icon="['fas', 'plus']" class="cover-upload-icon"/>
                         <div class="cover-upload-text">点击上传封面</div>
                         <div class="cover-upload-hint">建议尺寸: 1200 x 630px</div>
-                        <div class="cover-upload-tip">支持 JPG、PNG、WEBP 格式，最大 10MB</div>
+                        <div class="cover-upload-tip">支持 JPG、PNG、WEBP 格式, 最大 10MB</div>
                       </div>
                     </el-upload>
                   </div>
@@ -305,7 +305,7 @@ const coverPreviewUrl = ref('')
 const uploadProgress = ref(0)
 // 上传状态: idle, uploading, success, error
 const uploadStatus = ref('idle')
-// 保存旧的封面图URL，用于替换时删除
+// 保存旧的封面图URL, 用于替换时删除
 const oldCoverImageUrl = ref('')
 
 // 控制组件卸载时是否保存草稿的标志位
@@ -399,7 +399,7 @@ const handleCoverImgUpload = async (file) => {
     }
     reader.readAsDataURL(file)
 
-    // 保存旧的封面图URL，用于后续删除
+    // 保存旧的封面图URL, 用于后续删除
     oldCoverImageUrl.value = article.coverImage
 
     // 开始上传
@@ -416,7 +416,7 @@ const handleCoverImgUpload = async (file) => {
       article.coverImage = uploadResponse.data
       uploadStatus.value = 'success'
 
-      // 如果有旧的封面图，删除它
+      // 如果有旧的封面图, 删除它
       if (oldCoverImageUrl.value) {
         try {
           await fileApi.deleteFile(oldCoverImageUrl.value)
@@ -533,7 +533,7 @@ const loadArticleData = async (id) => {
         publishTime: articleData.publishTime || null
       })
 
-      // 如果有封面图，设置预览URL
+      // 如果有封面图, 设置预览URL
       if (article.coverImage) {
         coverPreviewUrl.value = article.coverImage
       }
@@ -553,7 +553,7 @@ const loadArticleData = async (id) => {
   }
 }
 
-// 提交文章（发布或保存草稿）
+// 提交文章 (发布或保存草稿)
 const submitArticle = async (status) => {
   if (!authStore.ensureLoggedIn()) {
     return
@@ -665,7 +665,7 @@ const submitArticle = async (status) => {
       }
     }
 
-    // 无论是发布还是保存草稿，都清除草稿缓存并返回首页
+    // 无论是发布还是保存草稿, 都清除草稿缓存并返回首页
     shouldSaveDraftOnUnmount.value = false
     // 清除草稿缓存
     localStorage.removeItem('article-draft-content')

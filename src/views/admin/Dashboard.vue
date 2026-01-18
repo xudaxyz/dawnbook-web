@@ -173,7 +173,7 @@ const latestUsers = ref([])
 // 初始化数据
 const initData = async () => {
   try {
-    // 并行获取所有数据，提高性能
+    // 并行获取所有数据, 提高性能
     const [dashboardStats, articleList, userList] = await Promise.all([
       // 获取仪表盘统计数据
       dashboardApi.getDashboardStats(),
